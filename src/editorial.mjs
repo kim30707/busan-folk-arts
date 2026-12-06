@@ -3,7 +3,7 @@ import { arts, board, email, history, info, media, services } from './catalog.mj
 import { contactBand, escape, questions, records } from './layout.mjs';
 import { feeFor, fees, amount, note, policy, terms } from './pricing.mjs';
 import { programmes, archive } from './home.mjs';
-import { quickBoard } from './news.mjs';
+import { boardList, quickBoard } from './news.mjs';
 import { artFilm } from './spotlight.mjs';
 import { destinations } from './routes.mjs';
 
@@ -23,6 +23,7 @@ function renderSlot(c, name, key, field) {
   }
   if (name === 'policy') return policy(c);
   if (name === 'terms') return terms(c);
+  if (name === 'home-notices') return boardList(c,true);
   if (name === 'photo-source') return link(media[arts[c.slug].photos[0]].post,'2022년 동래민속예술축제 · 협회 사진 기록 보기');
   if (name === 'art-source') return link(info(arts[c.slug].intro),'협회 전승 종목 해설 읽기');
   if (name === 'about-links') return '<div class="edition-references">' + link(history,'협회 연혁') + link('visit.html','예술관 교통·주차 안내') + link('mailto:' + email,'사무국 이메일') + '</div>';
@@ -58,7 +59,7 @@ function programmeLinks(c, keys) {
 function supplementary(c) {
   const {slug} = c;
   if (arts[slug]) return artFilm(c) + questions(c,c.data.heritage[slug].facts) + programmeLinks(c, arts[slug].related) + contactBand(c,slug);
-  if (slug === 'index') return quickBoard(c) + (c.lang === 'en' ? programmes(c) + archive(c) : '') + contactBand(c);
+  if (slug === 'index') return (c.lang === 'en' ? quickBoard(c) + programmes(c) + archive(c) : '') + contactBand(c);
   if (slug === 'programs') return programmeLinks(c,Object.keys(services)) + contactBand(c);
   if (slug === 'schools') return questions(c,c.data.services.schools.facts) + contactBand(c,slug);
   if (slug === 'news') return archive(c);
