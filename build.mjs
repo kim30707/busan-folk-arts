@@ -8,7 +8,7 @@ import { programme, tradition, visit } from './src/pages.mjs';
 
 import { enquiries } from './src/enquiry.mjs';
 import { portal } from './src/portal.mjs';
-import { fees } from './src/pricing.mjs';
+import { fees, selection } from './src/pricing.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -29,6 +29,24 @@ const canonical = (lang, slug) => new URL((lang === 'en' ? 'en/' : '') + (slug =
 const alternates = (slug) => [...languages, 'x-default'].map(lang => ({
   lang, url: canonical(lang === 'x-default' ? 'ko' : lang, slug),
 }));
+
+function programmeOffers(c, page, seller) {
+  const types = [
+    ['admission', c.t('1인 관람·체험', 'Per participant')],
+    ['invitation', c.t('단체·초청 1회', 'Per engagement')],
+  ];
+  return selection(c.slug).flatMap(row => types
+    .filter(([field]) => Number.isInteger(row[field]))
+    .map(([field, label]) => ({
+      '@type': 'Offer',
+      name: c.v(row.name) + ' · ' + label,
+      description: c.v(row.note),
+      price: row[field],
+      priceCurrency: 'KRW',
+      url: page + '#fees',
+      seller,
+    })));
+}
 
 function publicMeta(c) {
   if (!base) return '<meta name="robots" content="noindex, nofollow">';
@@ -53,11 +71,26 @@ function publicMeta(c) {
     { '@type':'ListItem', position:2, name:heading(c), item:page },
   ]});
   const item=arts[c.slug], service=services[c.slug];
-  if (item) graph.push({'@type':'CreativeWork','@id':page+'#tradition',name:c.v(item.name),alternateName:c.lang==='ko'?item.name[1]:item.name[0],description:c.data.heritage[c.slug].desc,genre:c.v(item.kind),inLanguage:c.lang,spatialCoverage:id('arts-center'),mainEntityOfPage:page,image:new URL('media/'+item.photos[0]+'.jpg',base).href,subjectOf:{'@type':'VideoObject',name:c.v(item.name),url:'https://www.youtube.com/watch?v='+item.video,embedUrl:'https://www.youtube-nocookie.com/embed/'+item.video,thumbnailUrl:'https://i.ytimg.com/vi/'+item.video+'/hqdefault.jpg',duration:'PT'+item.seconds+'S'}});
-  if (service) graph.push({'@type':'Service',name:c.v(service.title),description:c.data.services[c.slug].lead,provider:id('association'),areaServed:'Busan',url:page});
+  if (item) graph.push({'@type':'CreativeWork','@id':page+'#tradition',name:c.v(item.name),alternateName:c.lang==='ko'?item.name[1]:item.name[0],description:c.data.heritage[c.slug].desc,genre:c.v(item.kind),inLanguage:c.lang,spatialCoverage:id('arts-center'),mainEntityOfPage:page,image:new URL('media/'+item.photos[0]+'.jpg',base).href,offers:programmeOffers(c,page,id('association')),subjectOf:{'@type':'CreativeWork',name:c.v(item.name),url:'https://www.youtube.com/watch?v='+item.video}});
+  if (service) graph.push({'@type':'Service','@id':page+'#programme',name:c.v(service.title),description:c.data.services[c.slug].lead,provider:id('association'),areaServed:'Busan',url:page,mainEntityOfPage:page,offers:programmeOffers(c,page,id('association'))});
   const faqs=item?c.data.heritage[c.slug].facts:service?c.data.services[c.slug].facts:[];
   if(faqs.length) graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   if(['traditions','programs'].includes(c.slug)) graph.push({'@type':'ItemList','@id':page+'#list',itemListElement:Object.entries(c.slug==='traditions'?arts:services).map(([key,item],i)=>({'@type':'ListItem',position:i+1,name:c.v(item.name),url:canonical(c.lang,key)}))});
+  if (c.slug === 'films') {
+    const films=[
+      ['shorts',c.t('동래의 다섯 마당 · 쇼츠','Five traditions · short film'),24],
+      ['highlights',c.t('다섯 종목의 공연 장면 · 하이라이트','Five performance scenes · highlights'),44],
+      ['ad',c.t('동래의 마당을 초대하세요 · 공연 초청 광고','Invite Dongnae to your stage · promotional film'),20]
+    ];
+    for (const [key,name,seconds] of films) graph.push({
+      '@type':'VideoObject','@id':page+'#'+key,name,
+      description:c.t('2022년 5월 7일 동래민속예술축제 현장사진으로 만든 '+name+'.',name+' edited from photographs taken at the Dongnae Folk Arts Festival on 7 May 2022.'),
+      contentUrl:new URL('media/films/'+key+'.mp4',base).href,
+      thumbnailUrl:new URL('media/films/'+key+'-poster.jpg',base).href,
+      uploadDate:'2026-12-06T16:25:32+09:00',duration:'PT'+seconds+'S',
+      inLanguage:'ko',publisher:id('association'),isPartOf:{'@id':page+'#webpage'}
+    });
+  }
   const json = JSON.stringify({'@context':'https://schema.org', '@graph':graph}).replace(/</g, '\\u003c');
   return [
     `<link rel="canonical" href="${escape(page)}">`,

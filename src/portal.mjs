@@ -42,9 +42,8 @@ export function portal(c) {
     case 'fees': body=feePage(c);break;
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
-    case 'admin': body=`<div class="wrap section-pad"><section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p><h2>${t('관리자 로그인','Administrator sign-in')}</h2><p>${t('협회 전용 Google 계정으로 로그인하면 접수 내역과 처리 상태, 1인 체험비와 단체 초청비, 홈페이지 소식과 일정을 수정할 수 있습니다.','Sign in with the authorised Google account to manage enquiries, edit participant and hosting fees, and publish notices.')}</p>${button(connection.adminApp,t('Google 계정으로 관리 화면 열기','Open Google-authenticated dashboard'),'vermilion')}</section></div>`;break;
+    case 'admin': body=`<div class="wrap section-pad"><section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p><h2>${t('관리자 로그인','Administrator sign-in')}</h2><p>${t('협회 전용 Google 계정으로 로그인하면 접수 내역과 처리 상태, 1인 체험비와 단체 초청비, 홈페이지 소식과 일정을 수정할 수 있습니다.','Sign in with the authorised Google account to manage enquiries, edit participant and hosting fees, and publish notices.')}</p>${button(connection.adminApp,t('Google 계정으로 관리 화면 열기','Open Google-authenticated dashboard'),'vermilion')}<p>${t('여러 Google 계정 사용 중 웹앱이 열리지 않으면 아래에서 협회 운영 시트를 선택한 뒤 상단의 ‘홈페이지 관리 → 관리자 열기’를 누르세요. 시트의 공연요금 탭에서도 금액을 직접 수정할 수 있습니다.','If Google’s account switcher interrupts the web app, open the operating sheet below and choose 홈페이지 관리 → 관리자 열기. You can also edit amounts in its 공연요금 tab.')}</p>${button('https://drive.google.com/drive/search?q='+encodeURIComponent('부산민속예술보존협회 홈페이지 운영'),t('내 Drive에서 협회 운영 시트 열기','Find the operating sheet in my Drive'),'outline')}</section></div>`;break;
     default: throw Error('Unknown section '+c.slug);
   }
   return banner(c)+body;
 }
-

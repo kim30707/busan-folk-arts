@@ -7,7 +7,8 @@ export const feeFor = key => fees.find(row => row.key === key);
 export const selection = group => fees.filter(row => group === 'traditions' ? arts[row.key] : row.key === group || row.key.startsWith(group + '.'));
 export const feeGroup = key => key.split('.')[0];
 export function price(c,value) {
-  if (value === null || value === '') return c.t('해당 없음','Not applicable');
+  if (value === null) return c.t('해당 없음','Not applicable');
+  if (value === '') return c.t('사무국 확인','Contact office');
   if (Number(value) === 0) return c.t('무료','Free');
   return c.t(Number(value).toLocaleString('ko-KR') + '원','₩' + Number(value).toLocaleString('en-US'));
 }
