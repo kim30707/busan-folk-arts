@@ -137,7 +137,7 @@ const entries = languages.flatMap(lang => pages.map(slug => {
 const source = join(root,'src');
 await mkdir(join(output,'en'),{recursive:true});
 await cp(join(source,'media'),join(output,'media'),{recursive:true});
-await Promise.all(['site.css','portal.css','site.js','connection.js'].map(name => cp(join(source,name),join(output,name))));
+await Promise.all(['site.css','portal.css','performance.css','performance.js','site.js','connection.js'].map(name => cp(join(source,name),join(output,name))));
 await Promise.all(entries.map(([file,html]) => writeFile(join(output,file),html)));
 if (base) {
   const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin').map(slug =>

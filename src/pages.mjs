@@ -1,5 +1,5 @@
 import { address, arts, email, hall, info, inquiry, level, map, media, notices, org, phone, services, tel } from './catalog.mjs';
-import { artIntro, artGuide } from './spotlight.mjs';
+import { artFilm, artGallery, artGuide, artIntro, artOverview } from './spotlight.mjs';
 import { sectionFees } from './pricing.mjs';
 import { button, contactBand, crumbs, escape, heading, photo, photoCredit, questions, records } from './layout.mjs';
 
@@ -28,19 +28,10 @@ function video(c, key) {
 }
 
 export function tradition(c) {
-  const {data,slug,t,v} = c;
-  const art = arts[slug], item = data.heritage[slug];
-  const first = artIntro(c);
-  return first + `<section id="overview" class="wrap story-grid section-pad"><div><p class="overline">${t('종목 해설', 'About the tradition')}</p>
-    <h2>${t('이 공연을 보는 법', 'Watching the performance')}</h2><p class="story-copy">${escape(item.desc)}</p>
-    <a class="text-link" href="${escape(info(art.intro))}">${t('협회 종목 해설 원문', 'Association notes in Korean')}</a></div>
-    <aside class="note-panel"><h3>${t('눈여겨볼 대목', 'What to look for')}</h3>${list(item.points)}</aside></section>
-    ${artGuide(c)}<section id="gallery" class="detail-gallery"><div class="wrap section-pad"><div class="section-heading"><div><p class="overline">${t('제57주년 동래민속예술축제', 'Dongnae Folk Arts Festival')}</p>
-      <h2>${t('공연 사진', 'In photographs')}</h2></div><a class="text-link" href="${escape(media[art.photos[0]].post)}">${t('협회 사진 기록', 'Original gallery')}</a></div>
-      <div class="gallery-pair">${art.photos.slice(1).map(key => `<figure><a href="${c.asset(`media/${key}.jpg`)}" aria-label="${escape(t('사진 크게 보기', 'Enlarge photograph') + ' · ' + v(media[key].alt))}">${photo(c,key)}</a>
-        <figcaption>${escape(v(media[key].alt))} · 2022.05.07</figcaption></figure>`).join('')}</div>
-      <div id="watch">${video(c,slug)}</div></div></section>`
-    + sectionFees(c,slug) + questions(c, item.facts) + related(c, art.related, 'services') + contactBand(c, slug);
+  const {slug} = c, item = c.data.heritage[slug];
+  return '<article class="performance-page work-' + slug + '">' +
+    artIntro(c) + artOverview(c) + artGuide(c) + artGallery(c) + artFilm(c) + sectionFees(c,slug) +
+    questions(c,item.facts) + related(c,arts[slug].related,'services') + contactBand(c,slug) + '</article>';
 }
 
 function presenterSheet(c) {

@@ -82,14 +82,19 @@ function setUpFilm(button) {
   button.addEventListener('click', () => {
     const frame = document.createElement('iframe');
     frame.title = button.dataset.title;
-    frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?cc_load_policy=1`;
+    const stage = button.closest('[data-film-stage]');
+    frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?cc_load_policy=1${stage ? '&autoplay=1' : ''}`;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.tabIndex = 0;
     frame.className = 'film-frame';
-    button.closest('.video-block').append(frame);
-    button.hidden = true;
+    if (stage) {
+      stage.replaceChildren(frame);
+    } else {
+      button.closest('.video-block').append(frame);
+      button.hidden = true;
+    }
     frame.focus();
   });
   button.hidden = false;
