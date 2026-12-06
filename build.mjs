@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arts, connection, email, hall, map, media, official, org, pages, sections, services } from './src/catalog.mjs';
 import { browserAssetNames, context, description, documentShell, escape, heading } from './src/layout.mjs';
-import { home } from './src/home.mjs';
+import { landing, homeQuestions } from './src/landing.mjs';
 import { programme, tradition, visit } from './src/pages.mjs';
 import { editorialPage } from './src/editorial.mjs';
 import { audiences, learning, artQuestions } from './src/learning.mjs';
@@ -59,8 +59,12 @@ function publicMeta(c) {
   const id = (key) => ({'@id': site + '#' + key});
   const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : 'fan-close');
   const graph = [
-    { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[connection.youtube],
-      telephone:'+82-51-555-0092', email, location:id('arts-center') },
+    { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[official, connection.youtube],
+      foundingDate:'1965', logo:new URL('media/association.png',base).href, image:new URL('media/fan-close.jpg',base).href,
+      description:c.t('부산 동래의 국가무형유산 동래야류와 부산시 무형유산 동래학춤·동래지신밟기·동래고무·동래한량춤을 전승하고 공연·체험·초청 공연을 운영하는 단체','Keeps Dongnae Yaryu (national intangible heritage) and four Busan intangible heritage traditions, and presents performances, workshops and invited shows.'),
+      knowsAbout:Object.values(arts).flatMap(item => item.name), areaServed:[{'@type':'City',name:c.t('부산광역시','Busan')},{'@type':'Country',name:'KR'}],
+      telephone:'+82-51-555-0092', email, location:id('arts-center'),
+      contactPoint:[{'@type':'ContactPoint',contactType:c.t('공연·체험 초청 문의','Performance and workshop bookings'),telephone:'+82-51-555-0092',email,availableLanguage:['ko'],areaServed:'KR',url:canonical(c.lang,'inquire')}] },
     { '@type':'Place', ...id('arts-center'), name:hall[0], alternateName:hall[1], hasMap: map,
       address:{'@type':'PostalAddress', streetAddress:'우장춘로 195-46', addressLocality:'동래구', addressRegion:'부산광역시', addressCountry:'KR'} },
     { '@type':'WebSite', ...id('website'), url:site, name:c.v(org), inLanguage:languages, publisher:id('association') },
@@ -70,6 +74,17 @@ function publicMeta(c) {
       ...(arts[c.slug] ? { mainEntity:{'@id':page+'#tradition'} } : {}),
       ...(c.slug === 'index' ? {} : { breadcrumb:{'@id':page + '#breadcrumb'} }) },
   ];
+  if (c.slug === 'index') {
+    // The home page shows these fees, questions and traditions in its own visible text and tables.
+    graph.push({'@type':'OfferCatalog','@id':page+'#booking-fees',name:c.t('동래 전통공연 초청 정찰가','Fixed fees for booking Dongnae performances'),
+      provider:id('association'),itemListElement:Object.keys(arts).map(key => fees.find(row => row.key === key)).map(row => ({
+        '@type':'Offer',name:c.v(row.name)+' · '+c.t('단체·초청 1회','Per engagement'),description:c.v(row.note),price:row.invitation,priceCurrency:'KRW',
+        url:canonical(c.lang,row.key)+'#fees',seller:id('association')}))});
+    graph.push({'@type':'ItemList','@id':page+'#traditions',name:c.t('동래 다섯 마당','Five traditions of Dongnae'),itemListElement:Object.entries(arts).map(([key,item],i)=>({'@type':'ListItem',position:i+1,name:c.v(item.name),url:canonical(c.lang,key)}))});
+    graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:homeQuestions(c).map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+    graph[3].about = id('association');
+    graph[3].mainEntity = id('association');
+  }
   if (c.slug !== 'index') graph.push({ '@type':'BreadcrumbList','@id':page + '#breadcrumb',itemListElement:[
     { '@type':'ListItem', position:1, name:c.t('홈','Home'), item:canonical(c.lang,'index') },
     { '@type':'ListItem', position:2, name:heading(c), item:page },
@@ -113,12 +128,49 @@ function publicMeta(c) {
     `<meta property="og:url" content="${escape(page)}">`,
     `<meta property="og:image" content="${escape(new URL(`media/${selectedImage}.jpg`,base).href)}">`,
     `<meta property="og:image:alt" content="${escape(c.v(media[selectedImage].alt))}">`,
+    `<meta property="og:image:width" content="${media[selectedImage].width}"><meta property="og:image:height" content="${media[selectedImage].height}">`,
     `<script type="application/ld+json">${json}</script>`,
   ].join('\n');
 }
 
+// A plain-text fact sheet for answer engines; every line repeats what the public pages already show.
+function answerSheet(site) {
+  const url = (slug, lang = 'ko') => canonical(lang, slug);
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const lines = [
+    '# 부산민속예술보존협회 (Busan Folklore Conservation Association)',
+    '',
+    '> 부산 동래의 무형유산 다섯 종목을 전승하는 단체입니다. 학교·축제·기업·극장·해외 행사 초청 공연과 체험을 운영하고 정찰가를 공개합니다. 부산민속예술관(부산광역시 동래구 우장춘로 195-46, 금강공원)을 거점으로 합니다. 1965년 창립.',
+    '',
+    '## 연락처',
+    `- 전화: ${'051-555-0092'} (+82 51 555 0092)`,
+    `- 이메일: ${email}`,
+    `- 온라인 문의·빈 날짜 달력: ${url('inquire')}`,
+    `- 협회 공식 홈페이지: ${official}`,
+    '',
+    '## 전승 종목과 초청 정찰가 (부산 시내 한 장소·한 회 기준)',
+    ...Object.entries(arts).map(([key,item]) => { const row = fees.find(r => r.key === key); return `- [${item.name[0]} ${item.name[1]}](${url(key)}): ${item.kind[0]} · ${key === 'yaryu' ? '국가무형유산' : '부산광역시 무형유산'} · 초청 1회 ${won(row.invitation)} · ${row.note[0]}`; }),
+    '',
+    '## 대상별 초청',
+    ...Object.entries(services).map(([key,item]) => `- [${item.title[0]}](${url(key)}): ` + fees.filter(r => r.key.startsWith(key + '.')).slice(0,3).map(r => `${r.name[0]} ${r.invitation != null ? won(r.invitation) : '1인 ' + won(r.admission)}`).join(', ')),
+    '',
+    '## 자주 쓰는 페이지',
+    `- 전체 정찰가표 (33개 항목): ${url('fees')}`,
+    `- 오시는 길·주차: ${url('visit')}`,
+    `- 공연 영상: ${url('films')}`,
+    `- 소식·일정: ${url('news')}`,
+    `- English: ${url('index','en')}`,
+    '',
+    '## 참고',
+    '- 문의만으로 날짜가 예약되지 않으며 사무국 회신 후 확정됩니다.',
+    '- 공지된 개별 공연과 지원사업은 해당 회차의 공식 요금이 우선합니다.',
+    '',
+  ];
+  return lines.join('\n');
+}
+
 function render(c) {
-  if (c.slug === 'index') return home(c);
+  if (c.slug === 'index') return landing(c);
   if (arts[c.slug]) return tradition(c);
   if (services[c.slug]) return programme(c);
   if (sections[c.slug]) return portal(c,venueDates);
@@ -167,6 +219,7 @@ if (base) {
   await writeFile(join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml.join('\n') + '\n</urlset>\n');
   await writeFile(join(output,'a903ee91c43c4a79a7c035fff02e0786.txt'),'a903ee91c43c4a79a7c035fff02e0786');
   await writeFile(join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',base).href}\n`);
+  await writeFile(join(output,'llms.txt'),answerSheet(base));
 } else {
   await rm(join(output,'sitemap.xml'),{force:true});
   await writeFile(join(output,'robots.txt'),'User-agent: *\nDisallow: /\n');

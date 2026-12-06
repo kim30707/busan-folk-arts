@@ -67,6 +67,8 @@ function supplementary(c) {
 }
 
 export function editorialPage(c) {
+  // The home page is built by landing.mjs as the enquiry desk; its old editorial templates are no longer routed.
+  if (c.slug === 'index') return null;
   if (arts[c.slug]) return audienceGuide(c, c.lang === 'ko' ? templates.get(c.slug) : '', dialogs(c));
   const key = c.lang === 'en' ? (c.slug === 'index' ? 'home-en' : '') : c.slug;
   const template = templates.get(key);

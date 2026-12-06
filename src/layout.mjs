@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { learning } from './learning.mjs';
 import { readFileSync } from 'node:fs';
+import { fees } from './pricing.mjs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
-export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','editorial.css','editorial.js'];
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','editorial.css','editorial.js','frame.css','home.css','home.js'];
 const calendarTools=readFileSync(new URL('../backend/MonthCalendar.html',import.meta.url),'utf8');
 const assetVersions = new Map(browserAssetNames.map(file => {
   const bytes = readFileSync(new URL(file, import.meta.url));
@@ -51,7 +52,7 @@ export function heading(c, slug = c.slug) {
   if (sections[slug]) return c.v(sections[slug].name);
   if (slug === 'visit') return c.t('부산민속예술관 방문 안내', 'Visit the Busan Folk Arts Center');
   if (slug === 'inquire') return c.t('공연·체험 문의', 'Performance & workshop enquiries');
-  return c.t('부산 동래 전통예술', 'Folk arts of Dongnae, Busan');
+  return c.t('부산 동래 전통공연 초청·체험', 'Dongnae folk performances for events in Busan');
 }
 
 export function description(c) {
@@ -60,17 +61,20 @@ export function description(c) {
   if (sections[c.slug]) return c.v(sections[c.slug].desc);
   if (c.slug === 'visit') return c.t('부산 동래구 부산민속예술관의 주소, 온천장역에서 오는 길, 주차와 공연 관람 방법을 확인하세요.', 'Find the Busan Folk Arts Center in Dongnae, with directions from Oncheonjang Station, parking information and performance notices.');
   if (c.slug === 'inquire') return c.t('달력에서 부산 동래 전통공연·체험의 문의 가능일, 시간 협의일, 마감일을 확인하고 희망일과 프로그램을 사무국에 보내세요.', 'Check available dates for Dongnae folk performances and workshops, then send your preferred date and programme to the association.');
-  return c.t('부산민속예술보존협회가 전승하는 동래야류·학춤·지신밟기·고무·한량춤을 실제 공연 사진과 영상으로 만나고, 초청과 체험·관람을 문의하세요.', 'Explore five folk arts of Dongnae, Busan through performance photographs, videos and programmes from the Busan Folklore Conservation Association.');
+  const from = Math.min(...Object.keys(arts).map(key => fees.find(row => row.key === key).invitation));
+  return c.t(`국가무형유산 동래야류와 동래학춤·지신밟기·고무·한량춤. 학교·축제·기업·극장·해외 행사 초청 정찰가(${(from/10000).toLocaleString('ko-KR')}만원부터)와 빈 날짜를 확인하고 부산민속예술보존협회에 바로 문의하세요.`, `Dongnae Yaryu mask theatre and four Busan heritage traditions. See fixed booking fees from ₩${from.toLocaleString('en-US')} for schools, festivals, companies, theatres and overseas events, check open dates and enquire.`);
 }
 
 function header(c) {
   const { t, v, slug, asset } = c;
+  // Ordered by what a presenter needs before writing: what, for whom, how much, proof, then who and where.
   const navItems = [
-    ['about.html', t('협회 소개', 'About')],
     ['traditions.html', t('전승 종목', 'Traditions')],
-    ['programs.html', t('공연·체험', 'Programmes')],
+    ['programs.html', t('대상별 초청', 'Book for events')],
+    ['fees.html', t('정찰가', 'Fees')],
+    ['films.html', t('영상', 'Films')],
     ['news.html', t('소식·일정', 'News')],
-    ['routes.html', t('동래 여행', 'Explore')],
+    ['about.html', t('협회 소개', 'About')],
     ['visit.html', t('오시는 길', 'Visit')],
   ];
   const navLinks = navItems.map(([url, title]) => `<a href="${url}"${url === slug + '.html' ? ' aria-current="page"' : ''}>${title}</a>`).join('');
@@ -79,7 +83,7 @@ function header(c) {
       <a class="brand" href="index.html" aria-label="${escape(v(org))} · ${t('홈', 'Home')}">
         <img src="${asset('media/association.png')}" alt="${escape(v(org))}" width="870" height="156"></a>
       <nav id="main-nav" class="main-nav" aria-label="${t('주 메뉴', 'Main navigation')}">${navLinks}
-        <a class="mobile-contact" href="inquire.html">${t('공연 문의', 'Enquiries')}</a></nav>
+        <a class="nav-extra" href="routes.html">${t('동래 여행', 'Explore')}</a><a class="mobile-contact" href="inquire.html">${t('공연 문의', 'Enquiries')}</a></nav>
       <div class="mast-actions">
         <a class="language" data-language href="${c.lang === 'ko' ? 'en/' : '../'}${slug}.html"
           hreflang="${t('en','ko')}" lang="${t('en','ko')}" aria-label="${t('View this page in English', '이 페이지를 한국어로 보기')}"><span class="globe" aria-hidden="true"></span>${t('EN', '한국어')}</a>
@@ -123,6 +127,24 @@ function footer(c) {
     <a href="#top">${t('맨 위로', 'Back to top')}</a></div></footer>`;
 }
 
+// Brand faces load without blocking the first paint; system faces stand in until they arrive.
+const fontSheets = [
+  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
+  'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;800&display=swap',
+];
+const fontLinks = '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+  fontSheets.map(href => `<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`).join('') +
+  `<noscript>${fontSheets.map(href => `<link rel="stylesheet" href="${href}">`).join('')}</noscript>`;
+
+// A thumb-reach bar on phones: call, compare fees or open the enquiry calendar from any page.
+function actionBar(c) {
+  if (['inquire','admin'].includes(c.slug)) return '';
+  const {t} = c;
+  return `<nav class="action-bar" aria-label="${t('빠른 문의','Quick contact')}"><a href="${tel}"><span class="ab-icon ab-call" aria-hidden="true"></span>${t('전화','Call')}</a>
+    <a href="fees.html"><span class="ab-icon ab-fee" aria-hidden="true"></span>${t('정찰가','Fees')}</a>
+    <a class="ab-primary" href="inquire.html#calendar">${t('빈 날짜 보고 문의','Check dates & enquire')}<span aria-hidden="true">→</span></a></nav>`;
+}
+
 export function documentShell(c, body, metadata, editorial = false) {
   const title = `${arts[c.slug] ? c.v(learning[c.slug].search) : heading(c)} | ${c.v(org)}`;
   return `<!doctype html>
@@ -134,8 +156,9 @@ export function documentShell(c, body, metadata, editorial = false) {
 <meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(c.v(org))}">
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
-<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}">${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
+${fontLinks}
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${c.slug === 'index' ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
 ${editorial ? `<link rel="stylesheet" href="${c.asset('editorial.css')}"><script defer src="${c.asset('editorial.js')}"></script>` : ''}
-</head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}</body></html>
+</head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}${actionBar(c)}</body></html>
 `;
 }
