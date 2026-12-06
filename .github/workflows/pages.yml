@@ -2,6 +2,12 @@ name: Publish association website
 on:
   push:
     branches: [main]
+    paths:
+      - src/**
+      - backend/MonthCalendar.html
+      - build.mjs
+      - scripts/**
+      - .github/workflows/pages.yml
   workflow_dispatch:
   schedule:
     - cron: '23 18 * * *'

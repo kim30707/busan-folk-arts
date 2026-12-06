@@ -27,7 +27,7 @@ function admin(c,venueDates) {
   const approval = new URL(connection.adminApp);
   approval.searchParams.set('view', 'authorize');
   const operatingSheet = 'https://drive.google.com/drive/search?q=' + encodeURIComponent('부산민속예술보존협회 홈페이지 운영');
-  return `<div class="wrap section-pad admin-calendar-layout">${calendarPanel(c,venueDates,connection.adminApp)}<section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
+  return `<div class="wrap section-pad admin-calendar-layout">${calendarPanel(c,venueDates,connection.adminApp,operatingSheet)}<section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
     <h2>${t('관리자 로그인','Administrator sign-in')}</h2>
     <p>${t('관리자 달력에서 날짜를 누르면 마감이나 시간 협의를 지정할 수 있습니다. 문의 접수함·공연요금·소식도 이곳에서 관리하세요.','Choose a date in the dashboard calendar to close it or arrange a time. You can also manage enquiries, fees and notices.')}</p>
     <p>${t('휴대폰의 Safari 또는 Chrome에서 관리자 달력을 열고 협회 운영 시트 소유자 계정으로 로그인하세요. 처음 접속하면 Google이 권한을 확인합니다.','Open the dashboard in Safari or Chrome and sign in as the owner of the operating sheet. Google requests authorisation on first use.')}</p>

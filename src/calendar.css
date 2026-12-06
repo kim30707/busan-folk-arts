@@ -41,3 +41,4 @@
 .admin-calendar-layout .admin-entry {border-radius:12px}.admin-calendar-layout .enquiry-calendar {margin:0}
 .admin-calendar-layout #cal-manage {font-size:.85rem;min-height:2.5rem;padding:.5rem .8rem}
 @media(max-width:800px){.admin-calendar-layout{grid-template-columns:minmax(0,1fr)}}
+.calendar-sheet-access{margin:.65rem clamp(.65rem,2vw,1.5rem);font-size:.85rem}.calendar-sheet-access a{color:#254675;font-weight:700}.calendar-sheet-access span{display:block;color:#4a5970}
