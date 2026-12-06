@@ -89,6 +89,8 @@ export const slides = [
   { art: 'hallyangchum', image: 'fan-close', intro: ['부채와 도포자락으로 그리는 동래의 풍류.', 'A folding fan traces the rhythm of a solo dance.'] },
   { art: 'gomu', image: 'drum-yard', intro: ['큰북을 에워싼 여덟 무원의 북춤.', 'Eight dancers circle a great drum.'] },
   { art: 'hakchum', image: 'crane', intro: ['흰 도포의 소매로 펼치는 학의 날갯짓.', 'White sleeves unfold like a crane’s wings.'] },
+  { art: 'yaryu', image: 'mask', intro: ['춤과 재담으로 양반을 풍자하는 탈놀이.', 'Masked dancers poke fun at the gentry with jokes and dance.'] },
+  { art: 'jisinbalgi', image: 'village', intro: ['풍물패가 집집을 돌며 한 해의 복을 빕니다.', 'A percussion troupe goes door to door offering New Year blessings.'] },
 ];
 export const sections = readContent('sections');
 export const pages = ['index', ...Object.keys(arts), ...Object.keys(services), ...Object.keys(sections), 'visit', 'inquire'];

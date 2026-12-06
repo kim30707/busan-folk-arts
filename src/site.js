@@ -71,12 +71,36 @@ function setUpCover(controls) {
     cover.classList.add('cover-browsed');
   }
 
+  function step(direction) {
+    show((requested + direction + scenes.length) % scenes.length);
+  }
+
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    const index = button.hasAttribute('data-index') ? Number(button.dataset.index)
-      : (requested + Number(button.dataset.step) + scenes.length) % scenes.length;
-    show(index);
+    if (button.hasAttribute('data-index')) show(Number(button.dataset.index));
+    else step(Number(button.dataset.step));
+  });
+  controls.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    step(event.key === 'ArrowRight' ? 1 : -1);
+    if (event.target.hasAttribute('data-index')) choices[requested].focus();
+  });
+
+  let touchStart = null;
+  cover.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return;
+    touchStart = event.isPrimary && !event.target.closest('a, button')
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+  });
+  cover.addEventListener('pointercancel', () => { touchStart = null; });
+  cover.addEventListener('pointerup', event => {
+    if (event.pointerId !== touchStart?.id) return;
+    const dx = event.clientX - touchStart.x;
+    const dy = event.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
   });
   controls.hidden = false;
 }

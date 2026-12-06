@@ -43,11 +43,12 @@
     "original": "https://www.busanminsok.or.kr/data/editor/2205/21f11e92b16bc01f5b26e04f5e10024e_1652592216_5856.JPG"
   },
   "mask": {
-    "width": 1040,
-    "height": 694,
+    "width": 1760,
+    "height": 1175,
     "widths": [
       576,
-      1040
+      1040,
+      1760
     ],
     "alt": [
       "흰 도포 차림의 인물과 붉은 옷의 탈 쓴 인물이 마주한 장면",
@@ -128,11 +129,12 @@
     "original": "https://www.busanminsok.or.kr/data/editor/2205/21f11e92b16bc01f5b26e04f5e10024e_1652590794_3703.jpg"
   },
   "village": {
-    "width": 1040,
-    "height": 694,
+    "width": 1760,
+    "height": 1175,
     "widths": [
       576,
-      1040
+      1040,
+      1760
     ],
     "alt": [
       "색색의 고깔을 쓴 풍물패와 붉은 옷의 연희자가 어울린 장면",

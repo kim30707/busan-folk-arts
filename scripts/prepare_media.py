@@ -40,7 +40,7 @@ PHOTOS = [
     ("hall", "동래고무", 7, "나무 사이 부산민속예술관 앞 놀이마당에서 열린 동래고무 공연", "A drum dance in the tree-lined courtyard in front of the Busan Folk Arts Center."),
     ("musicians", "동래고무", 5, "야외 천막 아래에 앉아 동래고무 반주를 연주하는 악사들", "Musicians seated together under a canopy, accompanying the drum dance."),
 ]
-HEROES = {"fan-close", "drum-yard", "crane"}
+HEROES = {"fan-close", "drum-yard", "crane", "mask", "village"}
 BOOKLETS = [
     ("joint-2026", "2026_부산시_무형유산_합동공개행사.pdf", 59),
     ("festival-2026", "동래민속예술축제_금강미래연희동행.pdf", 68),

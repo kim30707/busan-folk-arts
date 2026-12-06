@@ -11,8 +11,11 @@ export function cover(c) {
       data-intro="${escape(v(intro))}" data-href="${art}.html"${index ? ' hidden' : ''}>
       ${index ? `<template>${picture}</template>` : picture}</div>`;
   }).join('');
-  const choices = slides.map(({ art }, index) => `<button type="button" data-index="${index}"
-    aria-label="${escape(v(arts[art].name))}" aria-pressed="${index === 0}"><span aria-hidden="true"></span></button>`).join('');
+  const choices = slides.map(({ art }, index) => {
+    const name = escape(v(arts[art].name));
+    return `<button type="button" data-index="${index}" title="${name}"
+      aria-label="${name}" aria-pressed="${index === 0}"><span aria-hidden="true"></span></button>`;
+  }).join('');
   return `<section class="cover" aria-label="${t('추천 공연', 'Featured performances')}">${scenes}
     <div class="wrap cover-content"><div class="cover-copy">
       <h1 id="cover-title">${escape(v(arts[first.art].name))}</h1>

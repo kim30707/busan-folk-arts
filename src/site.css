@@ -88,6 +88,7 @@ figcaption a { margin-inline-start: .4rem; }
 .cover {
   position: relative;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
   display: grid;
   align-items: end;
   min-height: clamp(22rem, 74vh, 44rem);
@@ -101,6 +102,8 @@ figcaption a { margin-inline-start: .4rem; }
 .scene-fan-close img { object-position: 42% 13%; filter: brightness(1.12); }
 .scene-drum-yard img { object-position: 50% 58%; }
 .scene-crane img { object-position: 54% 45%; }
+.scene-mask img { object-position: 50% 30%; }
+.scene-village img { object-position: 51% 35%; }
 .cover::after {
   content: '';
   position: absolute;
@@ -349,6 +352,7 @@ textarea::placeholder { color: #626b63; }
   .main-nav a { font-size: .95rem; }
   .cover { min-height: clamp(23rem, 68vh, 36rem); min-height: clamp(23rem, 68svh, 36rem); }
   .scene-fan-close img { object-position: 12% 13%; }
+  .scene-mask img { object-position: 78% 30%; }
   .cover::after { background: linear-gradient(0deg, #08121ff2, #08121fb0 23%, #08121f00 65%); }
   .cover-content { padding-block: 1.65rem; }
   .cover h1 { font-size: clamp(2.8rem, 11vw, 4rem); }
