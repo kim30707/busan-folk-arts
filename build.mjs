@@ -11,7 +11,9 @@ import { audiences, learning, artQuestions } from './src/learning.mjs';
 import { venueCalendar } from './scripts/venue-calendar.mjs';
 import { enquiries } from './src/enquiry.mjs';
 import { portal } from './src/portal.mjs';
-import { fees, selection } from './src/pricing.mjs';
+import { costQuestion, feeQuestions, fees, selection } from './src/pricing.mjs';
+import { pageModified } from './src/freshness.mjs';
+import { briefingPage } from './src/briefing.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -85,6 +87,17 @@ function publicMeta(c) {
     graph[3].about = id('association');
     graph[3].mainEntity = id('association');
   }
+  if (c.slug === 'fees') {
+    // The fee board prints every fee and these questions in its own text.
+    const kinds = [['admission',c.t('1인','Per participant')],['invitation',c.t('단체·초청 1회','Per engagement')]];
+    graph.push({'@type':'OfferCatalog','@id':page+'#fee-catalog',name:c.t('공연·체험 정찰가','Performance and workshop fees'),provider:id('association'),
+      itemListElement:fees.flatMap(row => kinds.filter(([field]) => Number.isInteger(row[field])).map(([field,label]) => ({
+        '@type':'Offer',name:c.v(row.name)+' · '+label,description:c.v(row.note),price:row[field],priceCurrency:'KRW',
+        url:canonical(c.lang,row.key.split('.')[0])+'#fees',seller:id('association')})))});
+    graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:feeQuestions(c).map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+  }
+  const modified = pageModified(c.slug);
+  if (modified) graph[3].dateModified = modified;
   if (c.slug !== 'index') graph.push({ '@type':'BreadcrumbList','@id':page + '#breadcrumb',itemListElement:[
     { '@type':'ListItem', position:1, name:c.t('홈','Home'), item:canonical(c.lang,'index') },
     { '@type':'ListItem', position:2, name:heading(c), item:page },
@@ -103,7 +116,7 @@ function publicMeta(c) {
     });
   }
   if (service) graph.push({'@type':'Service','@id':page+'#programme',name:c.v(service.title),description:c.data.services[c.slug].lead,provider:id('association'),areaServed:'Busan',url:page,mainEntityOfPage:page,offers:programmeOffers(c,page,id('association'))});
-  const faqs=item?[...artQuestions(c),...c.data.heritage[c.slug].facts]:service?c.data.services[c.slug].facts:[];
+  const faqs=item?[...artQuestions(c),...costQuestion(c,c.slug),...c.data.heritage[c.slug].facts]:service?c.data.services[c.slug].facts:[];
   if(faqs.length) graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   if(['traditions','programs'].includes(c.slug)) graph.push({'@type':'ItemList','@id':page+'#list',itemListElement:Object.entries(c.slug==='traditions'?arts:services).map(([key,item],i)=>({'@type':'ListItem',position:i+1,name:c.v(item.name),url:canonical(c.lang,key)}))});
   if (c.slug === 'films') {
@@ -213,9 +226,11 @@ await writeFile(join(output,'venue-calendar.json'),JSON.stringify(venueDates)+'\
 await cp(join(source,'media'),join(output,'media'),{recursive:true});
 await Promise.all(browserAssetNames.map(name => cp(join(source,name),join(output,name))));
 await Promise.all(entries.map(([file,html]) => writeFile(join(output,file),html)));
+// A one-page request for the association office. Unlinked, noindex and left out of the sitemap.
+await writeFile(join(output,'briefing.html'),briefingPage());
 if (base) {
   const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin').map(slug =>
-    `  <url><loc>${escape(canonical(lang,slug))}</loc>${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
+    `  <url><loc>${escape(canonical(lang,slug))}</loc>${pageModified(slug)?`<lastmod>${pageModified(slug)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
   await writeFile(join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml.join('\n') + '\n</urlset>\n');
   await writeFile(join(output,'a903ee91c43c4a79a7c035fff02e0786.txt'),'a903ee91c43c4a79a7c035fff02e0786');
   await writeFile(join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',base).href}\n`);

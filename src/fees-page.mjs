@@ -1,8 +1,9 @@
 // The fee board: every published fee as a card, the five traditions with their photographs,
 // what can add to the base price, and the way to an automatic estimate on the enquiry page.
 import { arts, board, services, inquiry, media } from './catalog.mjs';
-import { escape, photo } from './layout.mjs';
-import { fees, feeGroup, selection, amount, note, policy, terms } from './pricing.mjs';
+import { escape, photo, questions } from './layout.mjs';
+import { fees, feeGroup, selection, amount, note, policy, terms, feeQuestions } from './pricing.mjs';
+import { feeAsOf } from './freshness.mjs';
 import { learning } from './learning.mjs';
 import { sheets } from './show-sheet.mjs';
 
@@ -106,12 +107,12 @@ export function feeBoard(c) {
     '<header class="fb-hero"><div class="fb-wrap"><p class="fb-eyebrow">FIXED FEES · '+fees.length+t('개 항목 공개',' published fees')+'</p>'+
     '<h1>'+t('공연·체험 정찰가','Performance and workshop fees')+'</h1>'+
     '<p class="fb-lead">'+t('모든 공연·체험의 기본 금액을 공개합니다. 날짜와 내용을 고르면 문의 화면에서 예상 금액이 바로 계산됩니다.','Every base fee is published. Pick a date and a programme on the enquiry page and the estimate is calculated for you.')+'</p>'+
-    '<dl class="fb-stats"><div><dt>'+t('공연 초청','Performances')+'</dt><dd>'+shortWon(c,fromShow)+t('부터',' and up')+'</dd></div>'+
+    (feeAsOf ? '<p class="fb-asof">'+t('요금 기준일 ','Fees as of ')+'<time datetime="'+feeAsOf+'">'+feeAsOf.replaceAll('-','.')+'</time></p>' : '')+'<dl class="fb-stats"><div><dt>'+t('공연 초청','Performances')+'</dt><dd>'+shortWon(c,fromShow)+t('부터',' and up')+'</dd></div>'+
     '<div><dt>'+t('체험 1인','Workshops per person')+'</dt><dd>'+shortWon(c,fromWorkshop)+t('부터',' and up')+'</dd></div>'+
     '<div><dt>'+t('기본 기준','Base')+'</dt><dd>'+t('부산 시내 한 장소·한 회','One session, one Busan venue')+'</dd></div></dl>'+
     '<div class="fb-hero-actions"><a class="fb-cta" href="inquire.html#calendar">'+t('예상 금액 계산하기','Calculate an estimate')+' →</a><a class="fb-link" href="#fee-extra">'+t('추가 금액 안내','Extra charges')+' ↓</a></div></div></header>'+
     '<nav class="fb-jumps" aria-label="'+t('요금 분류','Fee categories')+'"><div class="fb-wrap">'+groups.map(([key,name,count]) => '<a href="#fee-'+key+'">'+escape(name)+'<b>'+count+'</b></a>').join('')+'</div></nav>'+
-    traditions(c)+categories(c)+extras(c)+steps(c)+
+    traditions(c)+categories(c)+extras(c)+steps(c)+questions(c,feeQuestions(c))+
     '<section class="fb-section fb-policy"><div class="fb-wrap">'+policy(c)+terms(c)+
     '<p class="fb-course">'+t('모집 중인 정규 문화대학 강좌는 공지된 수강료를 적용합니다.','The continuing education course follows its published tuition.')+' <a href="'+escape(board('education',29))+'">'+t('문화대학 수강 안내','Course tuition and enrolment')+' ↗</a></p>'+credit+'</div></section></div>';
 }

@@ -1,6 +1,6 @@
 import { arts, info, level, media } from './catalog.mjs';
 import { escape, photo, questions } from './layout.mjs';
-import { feeFor, amount, note, policy, terms } from './pricing.mjs';
+import { feeFor, amount, note, policy, terms, costQuestion } from './pricing.mjs';
 import { artGallery, artGuide, artFilm } from './spotlight.mjs';
 import { audiences, learning, artQuestions } from './learning.mjs';
 import { showSheet, showTags, showStory } from './show-sheet.mjs';
@@ -99,5 +99,5 @@ export function audienceGuide(c, drawings, dialogs) {
     '<nav class="learning-nav" aria-label="'+t('공연 안내 목차','Performance guide navigation')+'"><div class="learn-wrap">'+guideLinks.map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('')+'</div></nav>'+
     showStory(c)+groupExamples(c)+artGuide(c)+detail+'<div id="sec-gallery">'+artGallery(c)+'</div><div class="learn-wrap learn-credits"><a class="guide-link" href="'+escape(info(arts[slug].intro))+'">'+t('협회 종목 해설','Association heritage notes')+' ↗</a>'+
     '<a class="guide-link" href="'+poster+'" data-enlarge="'+poster+'" data-caption="'+escape(c.v(arts[slug].name)+t(' · 공연 안내 포스터',' · editorial poster'))+'">'+t('공연 포스터 확대','Enlarge poster')+' ↗</a></div>'+
-    artFilm(c)+feeGuide(c)+questions(c,[...artQuestions(c),...c.data.heritage[slug].facts])+dialogs+'</article>';
+    artFilm(c)+feeGuide(c)+questions(c,[...artQuestions(c),...costQuestion(c,slug),...c.data.heritage[slug].facts])+dialogs+'</article>';
 }

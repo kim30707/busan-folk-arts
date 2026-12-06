@@ -63,7 +63,7 @@ function hero(c) {
     <div class="lp-wrap lp-hero-grid">
       <div class="lp-hero-copy">
         <p class="lp-kicker" data-enter="1"><span class="lp-bars" aria-hidden="true">${bars(toneDark)}</span>${escape(v(org))} · ${t('부산 동래','Dongnae, Busan')}</p>
-        <h1 id="lp-title" data-enter="2"><span class="lp-line"><span>${t('함께 보고 함께 노는','Watch, join and celebrate')}</span></span><span class="lp-line"><span>${t('동래의 다섯 마당','the five arts of Dongnae')}</span></span></h1>
+        <h1 id="lp-title" data-enter="2"><span class="lp-line"><span>${t('함께 보고 함께 노는','Watch, join and celebrate')}</span></span> <span class="lp-line"><span>${t('동래의 다섯 마당','the five arts of Dongnae')}</span></span></h1>
         <p class="lp-lead" data-enter="3">${t('국가무형유산 동래야류부터 학춤·지신밟기·고무·한량춤까지, 1965년부터 이어 온 부산 동래의 전통공연입니다. 부산민속예술관에 보러 오셔도 좋고, 학교·축제·기업 행사로 모셔 가셔도 좋습니다.','From Dongnae Yaryu, a national intangible heritage, to the crane dance, Jisinbalgi, Gomu and Hallyangchum, kept in Busan since 1965. See them at the Busan Folk Arts Center, or invite them to your school, festival or company event.')}</p>
         <div class="lp-actions" data-enter="4">
           <a class="lp-btn lp-btn-red" href="inquire.html#calendar">${t('빈 날짜 확인하고 문의','Check dates & enquire')}<span aria-hidden="true">→</span></a>
