@@ -2,7 +2,7 @@
 .fee-board,.quote-box {--fb-ink:#111318;--fb-navy:#0e1733;--fb-blue:#2644a0;--fb-green:#00662d;--fb-red:#c0261d;--fb-sky:#eef2fb;--fb-paper:#f2f4f8;--fb-line:#e0e4ec;--fb-muted:#586070}
 .editorial.edition-fees {background:#fff}
 .fee-board {color:var(--fb-ink);font-family:var(--sans);word-break:keep-all}
-.fb-wrap {width:min(1240px,calc(100% - clamp(2rem,7vw,6rem)));margin-inline:auto}
+.fb-wrap {width:min(1280px,calc(100% - var(--gutter) * 2));margin-inline:auto}
 .fee-board h1,.fee-board h2,.fee-board h3 {font-family:var(--sans);margin:0}
 .fb-eyebrow {margin:0 0 .6rem;font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--fb-blue)}
 .fb-section {padding-block:clamp(3rem,6vw,5.2rem)}
@@ -111,7 +111,7 @@
 
 .fb-policy {padding-block:clamp(2.4rem,5vw,3.6rem);background:#fff}
 .fb-policy .fee-policy {margin:0 0 1rem;border-left:4px solid var(--fb-blue);background:var(--fb-paper);padding:1.1rem 1.4rem}
-.fb-policy .fee-terms,.fb-course,.fb-credit {max-width:62rem;font-size:.88rem;line-height:1.65;color:var(--fb-muted)}
+.fb-policy .fee-terms,.fb-course,.fb-credit {max-width:46rem;font-size:.88rem;line-height:1.65;color:var(--fb-muted)}
 .fee-board .fb-course a,.fee-board .fb-credit a {color:var(--fb-blue);text-decoration:underline;text-underline-offset:.2em}
 
 @media (max-width:1100px) {

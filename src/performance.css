@@ -229,12 +229,18 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 
 /* The five performance guides use the same reading order, with a colour for each tradition. */
 .learning-page {--learn-ink:#162338;--learn-accent:var(--accent,#264fab);--learn-wash:#eaf1fa;--learn-paper:#fff;background:#fff}
-.learning-page.edition-yaryu {--learn-wash:#faeaf0;--learn-accent:#852b52}
-.learning-page.edition-hakchum {--learn-wash:#e2f4f2;--learn-accent:#126469}
-.learning-page.edition-jisinbalgi {--learn-wash:#e5edff;--learn-accent:#234cad}
-.learning-page.edition-gomu {--learn-wash:#eee8fd;--learn-accent:#59347f}
-.learning-page.edition-hallyangchum {--learn-wash:#e1f3e9;--learn-accent:#166451}
-.learn-wrap {width:min(1190px,calc(100% - clamp(2rem,8vw,7rem)));margin-inline:auto}
+/* --stage is the dark ground of the film band and picture captions, a deep shade of the tradition's own colour;
+   --on-stage is the light colour for small text and the play button on that ground. */
+.learning-page.edition-yaryu {--learn-wash:#faeaf0;--learn-accent:#852b52;--stage:#6b2242;--on-stage:#ffd3e3}
+.learning-page.edition-hakchum {--learn-wash:#e2f4f2;--learn-accent:#126469;--stage:#0c4f53;--on-stage:#b2f0e6}
+.learning-page.edition-jisinbalgi {--learn-wash:#e5edff;--learn-accent:#234cad;--stage:#16357f;--on-stage:#c3d6ff}
+.learning-page.edition-gomu {--learn-wash:#eee8fd;--learn-accent:#59347f;--stage:#42265f;--on-stage:#e3d3ff}
+.learning-page.edition-hallyangchum {--learn-wash:#e1f3e9;--learn-accent:#166451;--stage:#0f4637;--on-stage:#bdebd4}
+.learning-page .screen-copy .programme-kicker,.learning-page .screen-copy>p,.learning-page .performance-player>p {color:var(--on-stage,#dfe6f5)}
+.learning-page .film-start>span {background:var(--on-stage,#fff);color:var(--stage)}
+.learning-page .film-start:focus-visible {outline-color:var(--on-stage,#fff)}
+.learning-page .programme-plates figure:first-child figcaption {border-top-color:var(--on-stage,#fff)}
+.learn-wrap {width:min(1280px,calc(100% - var(--gutter) * 2));margin-inline:auto}
 .learning-hero {background:linear-gradient(110deg,#fff 35%,var(--learn-wash));color:var(--learn-ink)}
 .learn-breadcrumb {display:flex;align-items:center;gap:.65rem;min-height:3.4rem;color:#41516a;font-size:.83rem}
 .learn-breadcrumb a:hover {text-decoration:underline}
@@ -269,7 +275,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .learning-page .learn-audiences h2,.learning-page .learn-fees h2 {font-size:clamp(1.7rem,3vw,2.6rem);font-weight:760;letter-spacing:-.055em;line-height:1.22;margin:0 0 1.05rem;color:var(--learn-ink)}
 .learn-footnote {margin:.6rem 0 0;color:#536478;font-size:.82rem}
 .learning-page .programme-guide {background:#f4f7fc;padding-block:clamp(2.4rem,5vw,4rem)}
-.learning-page .programme-guide .wrap,.learning-page .programme-gallery,.learning-page .programme-screen .wrap,.learning-page .questions {width:min(1190px,calc(100% - clamp(2rem,8vw,7rem)))}
+.learning-page .programme-guide .wrap,.learning-page .programme-gallery,.learning-page .programme-screen .wrap,.learning-page .questions {width:min(1280px,calc(100% - var(--gutter) * 2))}
 .learn-diagrams {padding-block:.5rem 1.75rem}
 .learn-disclosure {border-bottom:1px solid #bdccdb}
 .learn-disclosure>summary {cursor:pointer;font-weight:700;color:#263e55;padding:.88rem .2rem}
@@ -295,7 +301,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 }
 @media(max-width:420px){
   .learning-page .learn-title h1 {font-size:2.8rem}
-  .learn-wrap,.learning-page .programme-guide .wrap,.learning-page .programme-gallery,.learning-page .programme-screen .wrap,.learning-page .questions {width:calc(100% - 1.6rem)}
+  .learn-wrap,.learning-page .programme-guide .wrap,.learning-page .programme-gallery,.learning-page .programme-screen .wrap,.learning-page .questions {width:calc(100% - var(--gutter) * 2)}
   .learn-breadcrumb {min-height:2.7rem}
   .learn-subtitle {margin-top:.5rem}
 }

@@ -7,9 +7,10 @@ import { learning } from './learning.mjs';
 import { boardList } from './news.mjs';
 
 // Five colours taken from the association's own five-bar emblem.
-export const tone = { yaryu:'#971014', hakchum:'#3a3638', jisinbalgi:'#c45f0a', gomu:'#2644a0', hallyangchum:'#00662d' };
+// The same five colours as the tradition pages, the fee board and the traditions index.
+export const tone = { yaryu:'#852b52', hakchum:'#126469', jisinbalgi:'#234cad', gomu:'#59347f', hallyangchum:'#166451' };
 // On dark grounds the charcoal bar reads as the white robe of the crane dance.
-const toneDark = { ...tone, yaryu:'#d23a35', hakchum:'#ece6da', jisinbalgi:'#f57b13', gomu:'#5b7be0', hallyangchum:'#2fa463' };
+const toneDark = { ...tone, yaryu:'#ef86ad', hakchum:'#5cc8c6', jisinbalgi:'#86a6f5', gomu:'#b796ec', hallyangchum:'#5cc99c' };
 const bars = (set) => Object.values(set).map(x => `<i style="--tone:${x}"></i>`).join('');
 const heroOrder = [
   ['hallyangchum','fan-close'], ['gomu','drum-yard'], ['hakchum','crane'], ['yaryu','mask'], ['jisinbalgi','village'],
@@ -204,7 +205,7 @@ function record(c) {
   const purposeOf = Object.fromEntries(Object.entries(services).flatMap(([k,s]) => s.cases.map(x => [x,k])));
   const list = Object.entries(cases).sort((a,b) => b[1][0].localeCompare(a[1][0]));
   return `<section class="lp-sec lp-record" id="record" aria-labelledby="record-title"><div class="lp-wrap">
-    ${head(c,'record',t('공연 기록','Track record'),t('학교·축제·극장·해외 무대 기록','Schools, festivals, theatres and abroad'))}
+    ${head(c,'record',t('공연 기록','Track record'),t('<span class="lp-nw">학교·축제·극장·해외</span> 무대 기록','Schools, festivals, theatres and abroad'))}
     <div class="lp-record-grid">
       <ol class="lp-timeline" data-reveal>${list.map(([key,[date,title,url]],i) => `<li style="--i:${i}"><time>${date}</time><a href="${escape(url)}">${escape(v(title))}${ext}</a><span class="lp-tag">${escape(v(services[purposeOf[key]].name))}</span></li>`).join('')}</ol>
       <aside class="lp-news" aria-labelledby="news-title"><div class="lp-news-head"><h3 id="news-title">${t('협회 소식','Latest notices')}</h3><a href="news.html">${t('전체','All')} →</a></div>
