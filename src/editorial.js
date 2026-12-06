@@ -127,7 +127,7 @@
     viewer.querySelector('[data-image-caption]').textContent = img.alt;
     viewer.showModal();
   }));
-  all('dialog').forEach(dialog => {
+  all('dialog.edition-dialog').forEach(dialog => {
     dialog.querySelector('[data-dismiss]').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',event=>{
       if (event.target !== dialog) return;

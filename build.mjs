@@ -6,6 +6,7 @@ import { browserAssetNames, context, description, documentShell, escape, heading
 import { home } from './src/home.mjs';
 import { programme, tradition, visit } from './src/pages.mjs';
 import { editorialPage } from './src/editorial.mjs';
+import { audiences, learning, artQuestions } from './src/learning.mjs';
 
 import { venueCalendar } from './scripts/venue-calendar.mjs';
 import { enquiries } from './src/enquiry.mjs';
@@ -56,7 +57,7 @@ function publicMeta(c) {
   const site = base.href;
   const page = canonical(c.lang, c.slug);
   const id = (key) => ({'@id': site + '#' + key});
-  const selectedImage = arts[c.slug]?.photos[0] ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : 'fan-close');
+  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : 'fan-close');
   const graph = [
     { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[connection.youtube],
       telephone:'+82-51-555-0092', email, location:id('arts-center') },
@@ -66,6 +67,7 @@ function publicMeta(c) {
     { '@type':'WebPage', '@id':page + '#webpage', url:page, name:heading(c), description:description(c),
       inLanguage:c.lang, isPartOf:id('website'), publisher:id('association'),
       ...(c.slug === 'visit' ? { about:id('arts-center') } : {}),
+      ...(arts[c.slug] ? { mainEntity:{'@id':page+'#tradition'} } : {}),
       ...(c.slug === 'index' ? {} : { breadcrumb:{'@id':page + '#breadcrumb'} }) },
   ];
   if (c.slug !== 'index') graph.push({ '@type':'BreadcrumbList','@id':page + '#breadcrumb',itemListElement:[
@@ -73,9 +75,20 @@ function publicMeta(c) {
     { '@type':'ListItem', position:2, name:heading(c), item:page },
   ]});
   const item=arts[c.slug], service=services[c.slug];
-  if (item) graph.push({'@type':'CreativeWork','@id':page+'#tradition',name:c.v(item.name),alternateName:c.lang==='ko'?item.name[1]:item.name[0],description:c.data.heritage[c.slug].desc,genre:c.v(item.kind),inLanguage:c.lang,spatialCoverage:id('arts-center'),mainEntityOfPage:page,image:new URL('media/'+item.photos[0]+'.jpg',base).href,offers:programmeOffers(c,page,id('association')),subjectOf:{'@type':'CreativeWork',name:c.v(item.name),url:'https://www.youtube.com/watch?v='+item.video}});
+  if (item) {
+    const guide = learning[c.slug];
+    graph.push({
+      '@type':'CreativeWork','@id':page+'#tradition',name:c.v(item.name),
+      alternateName:c.lang==='ko'?item.name[1]:item.name[0],description:c.v(guide.meaning),
+      genre:c.v(item.kind),inLanguage:c.lang,spatialCoverage:id('arts-center'),mainEntityOfPage:page,
+      teaches:c.v(guide.learn),audience:Object.values(audiences).map(label=>({'@type':'Audience',audienceType:c.v(label)})),
+      citation:new URL('bbs/content.php?co_id='+item.intro,official).href,
+      image:new URL('media/'+selectedImage+'.jpg',base).href,offers:programmeOffers(c,page,id('association')),
+      subjectOf:{'@type':'CreativeWork',name:c.v(item.name),url:'https://www.youtube.com/watch?v='+item.video}
+    });
+  }
   if (service) graph.push({'@type':'Service','@id':page+'#programme',name:c.v(service.title),description:c.data.services[c.slug].lead,provider:id('association'),areaServed:'Busan',url:page,mainEntityOfPage:page,offers:programmeOffers(c,page,id('association'))});
-  const faqs=item?c.data.heritage[c.slug].facts:service?c.data.services[c.slug].facts:[];
+  const faqs=item?[...artQuestions(c),...c.data.heritage[c.slug].facts]:service?c.data.services[c.slug].facts:[];
   if(faqs.length) graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   if(['traditions','programs'].includes(c.slug)) graph.push({'@type':'ItemList','@id':page+'#list',itemListElement:Object.entries(c.slug==='traditions'?arts:services).map(([key,item],i)=>({'@type':'ListItem',position:i+1,name:c.v(item.name),url:canonical(c.lang,key)}))});
   if (c.slug === 'films') {

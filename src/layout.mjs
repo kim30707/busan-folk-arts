@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { learning } from './learning.mjs';
 import { readFileSync } from 'node:fs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
@@ -54,7 +55,7 @@ export function heading(c, slug = c.slug) {
 }
 
 export function description(c) {
-  if (arts[c.slug]) return c.data.heritage[c.slug].lead;
+  if (arts[c.slug]) return c.v(learning[c.slug].desc);
   if (services[c.slug]) return c.data.services[c.slug].lead;
   if (sections[c.slug]) return c.v(sections[c.slug].desc);
   if (c.slug === 'visit') return c.t('부산 동래구 부산민속예술관의 주소, 온천장역에서 오는 길, 주차와 공연 관람 방법을 확인하세요.', 'Find the Busan Folk Arts Center in Dongnae, with directions from Oncheonjang Station, parking information and performance notices.');
@@ -123,7 +124,7 @@ function footer(c) {
 }
 
 export function documentShell(c, body, metadata, editorial = false) {
-  const title = `${heading(c)} | ${c.v(org)}`;
+  const title = `${arts[c.slug] ? c.v(learning[c.slug].search) : heading(c)} | ${c.v(org)}`;
   return `<!doctype html>
 <html lang="${c.lang}" id="top"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

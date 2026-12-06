@@ -353,3 +353,12 @@ textarea::placeholder { color: #626b63; }
   .presenter-sheet h2 { font-size: 24pt; }
   .brief-columns { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 }
+.example-links {padding-block:clamp(1.7rem,4vw,3.2rem)}
+.example-links h2 {margin:0 0 1rem;font-size:clamp(1.4rem,2.4vw,1.9rem);color:#182c43}
+.example-links>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.example-links a {display:grid;grid-template-columns:clamp(3.7rem,7vw,5rem) 1fr auto;align-items:center;gap:.85rem;padding:.55rem .85rem .55rem .55rem;background:#fff;border:1px solid #c3d2df;border-radius:.7rem;text-decoration:none;color:#172d44}
+.example-links a:hover,.example-links a:focus-visible {border-color:#3e68a0}
+.example-links picture {aspect-ratio:1.18;background:#dce6f0;border-radius:.35rem;overflow:hidden}
+.example-links img {height:100%;width:100%;display:block;object-fit:cover}
+.example-links strong,.example-links small {display:block}.example-links small{color:#425d76;font-size:.78rem}.example-links strong{font-size:1rem;line-height:1.4}.example-links b{color:#2f597e}
+@media(max-width:700px){.example-links>div{grid-template-columns:1fr}.example-links a{gap:.6rem}}

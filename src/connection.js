@@ -79,12 +79,17 @@
       fields.details.value = t('견적함 선택 항목','Selected programmes') + '\n' +
         estimate.map(option => '• ' + option.textContent.trim()).join('\n');
     }
+    const audience=query.get('audience'), initialProgram=fields.program.value;
+    const scenarios=JSON.parse(document.getElementById('inquiry-scenarios')?.textContent || '{}');
+    const scene=Object.hasOwn(scenarios,initialProgram) && Object.hasOwn(scenarios[initialProgram],audience) ? scenarios[initialProgram][audience] : '';
+    if (scene && !fields.details.value.trim()) fields.details.value=t('초청 구성 문의','Enquiry about this format')+' · '+scene;
     showSelectedFee();
     const language=document.querySelector('[data-language]'), other=language.getAttribute('href');
     function syncLanguage() {
       const q=new URLSearchParams();
       for(const k of ['program','offer','route','date']) if(fields[k].value)q.set(k,fields[k].value);
       if(estimate.length)q.set('items',estimate.map(option=>option.value).join(','));
+      if(scene && initialProgram===fields.program.value)q.set('audience',audience);
       language.href=other+'?'+q.toString();
     }
     syncLanguage();fields.program.addEventListener('change',filterOffers);

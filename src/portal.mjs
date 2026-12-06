@@ -6,6 +6,7 @@ import { button, crumbs, escape, heading, photo, records } from './layout.mjs';
 import { policy, pricingTable, terms } from './pricing.mjs';
 import { routeContent } from './routes.mjs';
 import { filmContent } from './films.mjs';
+import { exampleLinks } from './audience-guide.mjs';
 
 function banner(c) {
   return `<header class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(c.v(org))}</p><h1>${escape(heading(c))}</h1><p>${escape(c.v(sections[c.slug].desc))}</p></div></header>`;
@@ -52,7 +53,7 @@ export function portal(c,venueDates) {
   switch (c.slug) {
     case 'about': body=about(c);break;
     case 'traditions': body=collection(c);break;
-    case 'programs': body=programmes(c)+`<div class="wrap link-aside">${button('fees.html',t('프로그램별 전체 정찰가','All programme fees'),'outline')} ${button('routes.html',t('연계 여행 코스','Local itineraries'),'outline')}</div>`;break;
+    case 'programs': body=exampleLinks(c,'programs')+programmes(c)+`<div class="wrap link-aside">${button('fees.html',t('프로그램별 전체 정찰가','All programme fees'),'outline')} ${button('routes.html',t('연계 여행 코스','Local itineraries'),'outline')}</div>`;break;
     case 'news': body=`<section class="wrap section-pad"><h2>${t('공연과 교육 소식','Performance and education notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
     case 'routes': body=routeContent(c);break;
     case 'fees': body=feePage(c);break;

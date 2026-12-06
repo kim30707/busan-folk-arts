@@ -1,6 +1,7 @@
 import { address, arts, email, hall, info, inquiry, level, map, media, notices, org, phone, services, tel } from './catalog.mjs';
 import { artFilm, artGallery, artGuide, artIntro, artOverview } from './spotlight.mjs';
 import { sectionFees } from './pricing.mjs';
+import { exampleLinks } from './audience-guide.mjs';
 import { button, contactBand, crumbs, escape, heading, photo, photoCredit, questions, records } from './layout.mjs';
 
 const list = (rows) => `<ul class="plain-list">${rows.map(row => `<li>${escape(row)}</li>`).join('')}</ul>`;
@@ -63,7 +64,7 @@ export function programme(c) {
     <aside class="note-panel"><h3>${t('문의 전 준비할 내용', 'Before you enquire')}</h3>${list(item.prep)}
     <p>${t('기본 편성의 비용은 정찰가 표에서 확인하고 희망 일정과 장소는 사무국에 알려주세요.', 'See the fixed fees for the standard format, then contact the office about your dates and venue.')}</p></aside></div></section>`;
   const supplement = slug === 'venues' ? presenterSheet(c) : slug === 'international' ? `<div class="wrap film-note">${video(c,'yaryu')}</div>` : '';
-  return first + format + sectionFees(c,slug) + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts) + related(c,entry.related,'arts') + contactBand(c,slug);
+  return first + exampleLinks(c,slug) + format + sectionFees(c,slug) + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts) + related(c,entry.related,'arts') + contactBand(c,slug);
 }
 
 export function visit(c) {

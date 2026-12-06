@@ -3,15 +3,19 @@ import { escape, button, crumbs, heading } from './layout.mjs';
 import { feeGroup, fees, price } from './pricing.mjs';
 import { calendarPanel } from './calendar-panel.mjs';
 import { trails } from './routes.mjs';
+import { learning, audiences } from './learning.mjs';
 
 export function enquiries(c,venueDates) {
  const {t,v}=c;
+ const scenarios = Object.fromEntries(Object.entries(learning).map(([slug,entry])=>[slug,
+   Object.fromEntries(Object.entries(entry.scenes).map(([key,scene])=>[key,v(audiences[key])+' · '+v(scene)[0]]))]));
  const categories=[['general',t('일반 문의','General enquiry')],...Object.entries(arts).map(([k,a])=>[k,v(a.name)]),...Object.entries(services).map(([k,a])=>[k,v(a.name)]),['visit',t('예술관 방문','Visit the arts centre')]];
  const field=(label,field,full=false)=>`<label class="field ${full?'full':''}"><span>${escape(label)}</span>${field}</label>`;
  return `<section class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(v(org))}</p><h1>${heading(c)}</h1><p>${t('달력에서 문의 가능한 날짜를 확인하고 희망 공연이나 체험을 알려주세요.','Check the calendar for available dates, then tell us about your performance or workshop.')}</p></div></section>
  <section class="wrap enquiry-layout section-pad"><div>
  <noscript><p>${t('온라인 접수에는 자바스크립트가 필요합니다. 사무국 전화 또는 이메일로도 문의할 수 있습니다.','Enable JavaScript to use the form, or contact the office by phone or email.')}</p></noscript>
  <form id="inquiry-form" hidden>
+ <script id="inquiry-scenarios" type="application/json">${JSON.stringify(scenarios).replace(/</g,'\\u003c')}</script>
  ${calendarPanel(c,venueDates)}
  <h2 id="enquiry-fields">${t('문의 내용','Enquiry details')}</h2><div class="form-grid">
  ${field(t('문의 유형','Enquiry type'),`<select name="program">${categories.map(([key,name])=>`<option value="${key}">${escape(name)}</option>`).join('')}</select>`)}
