@@ -1,4 +1,8 @@
-"""Render the three photo films from the approved Gemini edit list."""
+"""Render the three photo films from the approved Gemini edit list.
+
+When scripts/narration/<film>.flac exists (one Gemini TTS take per film, read with a
+clear pause between lines), each spoken line is cut at its pauses, placed at the start
+of its shot and the soundtrack is lowered beneath it. Captions follow the narration."""
 import json
 import math
 import subprocess
@@ -14,12 +18,14 @@ MEDIA = ROOT / "src/media"
 OUT = MEDIA / "films"
 OUT.mkdir(exist_ok=True)
 EDITS = json.loads((ROOT / "src/content/film-edits.json").read_text())
+NARRATION = ROOT / "scripts/narration"
 FONT = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
 SERIF = "/System/Library/Fonts/Supplemental/AppleMyungjo.ttf"
 STYLES = {"shorts": (720, 1280, "동래의 다섯 마당", "SHORT FILM"),
           "highlights": (1280, 720, "다섯 종목의 공연 장면", "PERFORMANCE ARCHIVE"),
           "ad": (1280, 720, "동래의 마당을 초대하세요", "PERFORMANCES & WORKSHOPS")}
 FPS = 25
+RATE = 24000
 
 
 def ffmpeg(*args):
@@ -84,9 +90,9 @@ def frame(work, kind, i, cuts):
     return dest
 
 
-def soundtrack(path, duration, kind):
+def soundtrack(duration, kind):
     """Original, softly struck tones. No samples or performance audio."""
-    rate=24000
+    rate=RATE
     mix=np.zeros(rate*duration)
     beat={"shorts":.49,"highlights":.86,"ad":.52}[kind]
     tones=[146.83,220,293.66,329.63,220,196]
@@ -98,8 +104,57 @@ def soundtrack(path, duration, kind):
         wavelet=(np.sin(2*np.pi*tone*t)+.35*np.sin(2*np.pi*tone*2.004*t))*envelope
         mix[int(start*rate):int(start*rate)+n]+=wavelet*(.058 if i%2 else .083)
     mix*=np.minimum(1,np.arange(len(mix))[::-1]/(rate*1.4))
+    return mix
+
+
+def spoken_lines(path, count):
+    """Split one narration take into its lines at pauses of 0.9 s or more."""
+    pcm=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-i",str(path),"-f","s16le",
+                        "-ac","1","-ar",str(RATE),"-"],check=True,stdout=subprocess.PIPE).stdout
+    voice=np.frombuffer(pcm,"<i2").astype(float)/32768
+    hop=RATE//100
+    loud=np.abs(voice[:len(voice)//hop*hop]).reshape(-1,hop).max(axis=1)>10**(-38/20)
+    spans,start,quiet=[],None,0
+    for i,on in enumerate(loud):
+        if on:
+            if start is None: start=i
+            quiet,end=0,i+1
+        elif start is not None:
+            quiet+=1
+            if quiet>=90: spans.append((start,end)); start=None
+    if start is not None: spans.append((start,end))
+    if len(spans)!=count:
+        raise SystemExit(f"{path.name}: heard {len(spans)} lines, expected {count}")
+    return [voice[max(0,a*hop-RATE*6//100):b*hop+RATE*12//100] for a,b in spans]
+
+
+def narrate(kind, cuts, music):
+    """Place each spoken line at its shot and duck the soundtrack about 12 dB beneath it."""
+    take=NARRATION/(kind+".flac")
+    if not take.exists() or not all("narration" in c for c in cuts):
+        return music
+    voice=np.zeros_like(music)
+    duck=np.ones_like(music)
+    offset=0
+    for shot,line in zip(cuts,spoken_lines(take,len(cuts))):
+        room=shot["seconds"]-len(line)/RATE
+        if room<.1:
+            raise SystemExit(f"{kind}: “{shot['narration'][0]}” runs {len(line)/RATE:.2f}s in a {shot['seconds']}s shot")
+        at=int((offset+min(.3,max(.05,room-.1)))*RATE)
+        voice[at:at+len(line)]+=line*.89
+        a,b=max(0,at-RATE//4),min(len(music),at+len(line)+RATE*35//100)
+        ramp=RATE//4
+        shape=np.full(b-a,.25)
+        shape[:ramp]=np.linspace(1,.25,ramp)
+        shape[-ramp:]=np.linspace(.25,1,ramp)
+        duck[a:b]=np.minimum(duck[a:b],shape)
+        offset+=shot["seconds"]
+    return np.clip(music*duck+voice,-1,1)
+
+
+def write_wav(path, mix):
     with wave.open(str(path),"wb") as audio:
-        audio.setparams((1,2,rate,0,"NONE","not compressed"))
+        audio.setparams((1,2,RATE,0,"NONE","not compressed"))
         audio.writeframes((mix*32767).astype("<i2").tobytes())
 
 
@@ -113,7 +168,7 @@ for kind,cuts in EDITS.items():
         files=[frame(work,kind,i,cuts) for i in range(len(cuts))]
         (work/"list.txt").write_text("".join(f"file '{p.name}'\n" for p in files))
         seconds=sum(c["seconds"] for c in cuts)
-        soundtrack(work/"audio.wav",seconds,kind)
+        write_wav(work/"audio.wav",narrate(kind,cuts,soundtrack(seconds,kind)))
         ffmpeg("-f","concat","-safe","0","-i",work/"list.txt","-i",work/"audio.wav",
                "-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","96k",
                "-movflags","+faststart","-t",seconds,OUT/(kind+".mp4"))
@@ -121,7 +176,8 @@ for kind,cuts in EDITS.items():
             lines=["WEBVTT",""]
             offset=0
             for shot in cuts:
-                lines.extend([f"{stamp(offset)} --> {stamp(offset+shot['seconds'])}",shot["caption"][col],""])
+                text=shot.get("narration",shot["caption"])[col]
+                lines.extend([f"{stamp(offset)} --> {stamp(offset+shot['seconds'])}",text,""])
                 offset+=shot["seconds"]
             (OUT/f"{kind}-{lang}.vtt").write_text("\n".join(lines)+"\n")
         print(kind,seconds,(OUT/(kind+".mp4")).stat().st_size,flush=True)

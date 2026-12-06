@@ -8,7 +8,7 @@ Node.js 22에서 `node build.mjs`를 실행하면 한국어·영어 정적 홈�
 
 공개할 소스와 웹용 이미지·영상만 이 저장소에서 관리합니다. 원본 자료, 스프레드시트 식별자를 담은 배포용 Runtime.gs, 로컬 배포 설정과 실제 문의는 프로젝트의 비공개 운영 환경에 있습니다. `backend/`는 배포한 웹앱 소스입니다. 여러 Google 계정으로 로그인한 경우 관리자 입구에서 내 Drive의 운영 시트를 열 수 있습니다. 시트 상단의 **홈페이지 관리 → 관리자 열기**와 **공연요금** 탭을 제공합니다. 웹앱에는 배포 환경에서 `spreadsheetId_()`가 제공됩니다. 공개 접수 API의 매니페스트는 `backend/appsscript.json`입니다. 소유자용 배포는 `backend/owner/appsscript.json`을 사용하며 `MYSELF` 접근과 `USER_ACCESSING` 실행 방식을 적용합니다. 관리자 입구에서 **Google 권한 승인하기**를 누르면 휴대폰 브라우저에서도 Google 계정의 권한을 확인한 뒤 관리자 화면으로 들어갑니다.
 
-영상관의 쇼츠·하이라이트·초청 광고는 2022년 5월 7일 협회 축제 사진을 바탕으로 제작했습니다. Gemini가 컷 순서와 자막 초안을 구성했고 검토한 편집표는 `src/content/film-edits.json`에 있습니다. 재생 파일에는 별도로 제작한 편집용 음향을 사용합니다. 실황 영상은 원래 게시한 유튜브 플레이어와 협회 공식 채널로 연결합니다.
+영상관의 쇼츠·하이라이트·초청 광고는 2022년 5월 7일 협회 축제 사진을 바탕으로 제작했습니다. Gemini가 컷 순서와 자막 초안을 구성했고 검토한 편집표는 `src/content/film-edits.json`에 있습니다. 재생 파일에는 별도로 제작한 음향과 Google AI Studio의 Gemini TTS(gemini-3.8-flash-tts, 목소리 Zali)로 만든 한국어 나레이션을 넣었습니다. 영상별 나레이션 원본은 `scripts/narration/`에, 문장과 영어 번역은 편집표의 `narration`에 있으며, `uv run --with numpy --with pillow python scripts/render_films.py`가 문장을 쉼 단위로 잘라 컷 시작에 배치하고 그 아래 음향을 약 12dB 낮춥니다. 한국어·영어 자막(VTT)은 나레이션 문장을 따릅니다. 실황 영상은 원래 게시한 유튜브 플레이어와 협회 공식 채널로 연결합니다.
 
 ## 홈페이지(문의 창구) 구성
 
