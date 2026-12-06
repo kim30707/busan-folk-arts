@@ -1,0 +1,126 @@
+import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
+
+export const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[ch]));
+
+export function context(lang, slug) {
+  const v = (pair) => tr(lang, pair);
+  return {
+    lang, slug, v, t: (ko, en) => v([ko, en]), data: content[lang],
+    asset: (file) => (lang === 'en' ? '../' : '') + file,
+    home: (id) => (slug === 'index' ? '' : 'index.html') + '#' + id,
+  };
+}
+
+export function photo(c, key, { sizes = '(max-width: 700px) 93vw, 50vw', high = false, decorative = false } = {}) {
+  const item = media[key];
+  const prefix = c.asset('media/' + key);
+  const candidates = item.widths.map((w) => `${prefix}-${w}.webp ${w}w`).join(', ');
+  return `<picture><source type="image/webp" srcset="${candidates}" sizes="${sizes}">
+    <img src="${prefix}.jpg" width="${item.width}" height="${item.height}" alt="${decorative ? '' : escape(c.v(item.alt))}"
+      ${high ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}></picture>`;
+}
+
+export function photoCredit(c, key) {
+  return `<figcaption>${c.t('제57주년 동래민속예술축제 · 2022.05.07', 'Dongnae Folk Arts Festival · 7 May 2022')}
+    <a href="${escape(media[key].post)}">${c.t('협회 사진 기록', 'Association photo archive')}</a></figcaption>`;
+}
+
+export function button(href, title, variant = '') {
+  return `<a class="button ${variant}" href="${escape(href)}">${escape(title)}</a>`;
+}
+
+export function heading(c, slug = c.slug) {
+  if (arts[slug]) return c.v(arts[slug].name);
+  if (services[slug]) return c.v(services[slug].title);
+  if (sections[slug]) return c.v(sections[slug].name);
+  if (slug === 'visit') return c.t('부산민속예술관 방문 안내', 'Visit the Busan Folk Arts Center');
+  if (slug === 'inquire') return c.t('공연·체험 문의', 'Performance & workshop enquiries');
+  return c.t('부산 동래 전통예술', 'Folk arts of Dongnae, Busan');
+}
+
+export function description(c) {
+  if (arts[c.slug]) return c.data.heritage[c.slug].lead;
+  if (services[c.slug]) return c.data.services[c.slug].lead;
+  if (sections[c.slug]) return c.v(sections[c.slug].desc);
+  if (c.slug === 'visit') return c.t('부산 동래구 부산민속예술관의 주소, 온천장역에서 오는 길, 주차와 공연 관람 방법을 확인하세요.', 'Find the Busan Folk Arts Center in Dongnae, with directions from Oncheonjang Station, parking information and performance notices.');
+  if (c.slug === 'inquire') return c.t('학교·축제·기관 초청과 동래 전통예술 체험을 문의하세요. 희망 날짜와 프로그램을 선택해 사무국에 직접 접수할 수 있습니다.', 'Send an enquiry for the Busan Folklore Conservation Association about a school visit, festival performance, workshop or group visit.');
+  return c.t('부산민속예술보존협회가 전승하는 동래야류·학춤·지신밟기·고무·한량춤을 실제 공연 사진과 영상으로 만나고, 초청과 체험·관람을 문의하세요.', 'Explore five folk arts of Dongnae, Busan through performance photographs, videos and programmes from the Busan Folklore Conservation Association.');
+}
+
+function header(c) {
+  const { t, v, slug, asset } = c;
+  const navItems = [
+    ['about.html', t('협회 소개', 'About')],
+    ['traditions.html', t('전승 종목', 'Traditions')],
+    ['programs.html', t('공연·체험', 'Programmes')],
+    ['news.html', t('소식·일정', 'News')],
+    ['routes.html', t('동래 여행', 'Explore')],
+    ['visit.html', t('오시는 길', 'Visit')],
+  ];
+  const navLinks = navItems.map(([url, title]) => `<a href="${url}"${url === slug + '.html' ? ' aria-current="page"' : ''}>${title}</a>`).join('');
+  return `<a class="skip" href="#main">${t('본문 바로가기', 'Skip to main content')}</a>
+    <header class="mast"><div class="wrap mast-inner">
+      <a class="brand" href="index.html" aria-label="${escape(v(org))} · ${t('홈', 'Home')}">
+        <img src="${asset('media/association.png')}" alt="${escape(v(org))}" width="870" height="156"></a>
+      <nav id="main-nav" class="main-nav" aria-label="${t('주 메뉴', 'Main navigation')}">${navLinks}
+        <a class="mobile-contact" href="inquire.html">${t('공연 문의', 'Enquiries')}</a></nav>
+      <div class="mast-actions">
+        <a class="language" data-language href="${c.lang === 'ko' ? 'en/' : '../'}${slug}.html"
+          hreflang="${t('en','ko')}" lang="${t('en','ko')}" aria-label="${t('View this page in English', '이 페이지를 한국어로 보기')}"><span class="globe" aria-hidden="true"></span>${t('EN', '한국어')}</a>
+        <a class="top-contact" href="inquire.html"${slug === 'inquire' ? ' aria-current="page"' : ''}>${t('공연 문의', 'Enquiries')}</a>
+        <button type="button" class="menu-button" aria-expanded="false" aria-controls="main-nav" aria-label="${t('메뉴', 'Menu')}"><i></i><i></i><i></i></button>
+      </div></div></header>`;
+}
+
+export function crumbs(c) {
+  return `<nav class="breadcrumbs" aria-label="${c.t('현재 위치', 'Breadcrumb')}"><a href="index.html">${c.t('홈', 'Home')}</a>
+    <span aria-hidden="true">/</span><span aria-current="page">${escape(heading(c))}</span></nav>`;
+}
+
+export function questions(c, pairs) {
+  return `<section class="wrap questions section-pad"><div class="question-heading"><h2>${c.t('자주 묻는 질문', 'Common questions')}</h2></div>
+    <div class="qa">${pairs.map(([q, answer]) => `<details><summary>${escape(q)}</summary><p>${escape(answer)}</p></details>`).join('')}</div></section>`;
+}
+
+export function records(c, keys) {
+  return `<ul class="records">${keys.map((key) => {
+    const [date, title, url] = cases[key];
+    return `<li><span class="record-date">${date}</span><a href="${escape(url)}">${escape(c.v(title))}</a></li>`;
+  }).join('')}</ul>`;
+}
+
+export function contactBand(c, key = 'general') {
+  return `<section class="contact-band"><div class="wrap contact-inner"><div><h2>${c.t('공연을 초청하고 싶으신가요?', 'Would you like to host a performance?')}</h2>
+    <p>${c.t('희망 날짜와 장소, 관객 규모를 알려주시면 가능한 구성을 함께 살펴봅니다.', 'Share a date, a setting and an audience size to discuss a programme with the association.')}</p></div>
+    ${button(inquiry(key), c.t('초청·체험 문의', 'Plan an enquiry'), 'light')}</div></section>`;
+}
+
+function footer(c) {
+  const {t,v} = c;
+  return `<footer class="footer"><div class="wrap footer-main"><div><p class="footer-name">${escape(v(org))}</p>
+    <p>${escape(v(hall))} · ${escape(v(address))}</p>
+    <div class="footer-contact"><a href="${tel}">${c.lang === 'en' ? '+82 51 555 0092' : phone}</a><a href="mailto:${email}">${email}</a></div></div>
+    <nav aria-label="${t('관련 사이트', 'Official resources')}">
+      <a href="${official}">${t('협회 공식 홈페이지', 'Association website')}</a><a href="${escape(notices)}">${t('공식 공연 일정', 'Performance notices')}</a>
+      <a href="${escape(history)}">${t('협회 연혁', 'Association history')}</a><a href="${escape(map)}">${t('오시는 길', 'Official directions')}</a></nav>
+    </div><div class="wrap footer-utility"><a href="films.html">${t('영상관','Films')}</a><a href="fees.html">${t('공연·체험 정찰가','Fees')}</a><a href="routes.html">${t('연계 여행 코스','Local itineraries')}</a><a href="privacy.html">${t('문의 개인정보 안내','Enquiry privacy')}</a><a href="admin.html">${t('관리자','Administration')}</a></div><div class="wrap footer-line"><span>${t('부산 동래 전통예술 · 공연 및 관람 안내', 'Dongnae folk arts · Performance and visitor guide')}</span>
+    <a href="#top">${t('맨 위로', 'Back to top')}</a></div></footer>`;
+}
+
+export function documentShell(c, body, metadata) {
+  const title = `${heading(c)} | ${c.v(org)}`;
+  return `<!doctype html>
+<html lang="${c.lang}" id="top"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f8f5">
+<title>${escape(title)}</title><meta name="description" content="${escape(description(c))}">
+<meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description(c))}">
+<meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(c.v(org))}">
+<meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
+<meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
+</head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}</body></html>
+`;
+}

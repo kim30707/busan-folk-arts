@@ -1,0 +1,399 @@
+{
+  "services": {
+    "schools": {
+      "title": "School Visits",
+      "lead": "Ask about bringing Dongnae folk arts to your school.",
+      "desc": "A school visit can introduce students to the masks, rhythms, and movements of Busan’s Dongnae district. In 2025, the association visited Gaya Girls’ Middle School and Suan Elementary School. Tell us what your students are learning so we can discuss a format that fits the lesson and the space.",
+      "who": "Teachers, school administrators, and coordinators planning activities for students.",
+      "formats": [
+        [
+          "Performance at school",
+          "One school, one 30-minute excerpt programme with five artists."
+        ],
+        [
+          "Narrated school performance",
+          "Six artists including a narrator, 40 minutes at one school with questions."
+        ],
+        [
+          "School visit to the centre",
+          "40-minute introduction and movement activity, one class of up to 20."
+        ]
+      ],
+      "facts": [
+        [
+          "Do students need to know Korean folk arts already?",
+          "No. Tell us what they have studied, if anything, so we can discuss a starting point."
+        ],
+        [
+          "Can students take part?",
+          "Let us know if you want a hands-on element. Participation depends on the activity, the students’ ages, and the space."
+        ],
+        [
+          "Does sending an inquiry secure a date?",
+          "No. We first need to discuss the date, format, and school arrangements with you."
+        ]
+      ],
+      "prep": [
+        "Share the school name, student ages, and estimated attendance.",
+        "Send possible dates, the time available, and a description of the room or stage.",
+        "Tell us the learning goal and note any language or accessibility needs."
+      ]
+    },
+    "experiences": {
+      "title": "Hands-on Folk Arts",
+      "lead": "Ask what your group can try, see, or hear up close.",
+      "desc": "At a 2023 festival, visitors had opportunities to try Korean traditional instruments and Crane Dance costumes, and to view a mask exhibition. These are examples of past activities. Tell us what interests your group, and we can discuss what might be possible for your visit or event.",
+      "who": "Educators, festival organizers, and group leaders looking for an introduction through objects, sound, or movement.",
+      "formats": [
+        [
+          "Crane dance costumes and movement",
+          "40 minutes, up to 20 people. Costume use and guided movement included."
+        ],
+        [
+          "Traditional instruments and rhythm",
+          "40 minutes, up to 20. Instrument use and tuition included."
+        ],
+        [
+          "Masks and their stories",
+          "35 minutes, up to 20. Character stories and a mask-movement activity."
+        ]
+      ],
+      "facts": [
+        [
+          "Are the 2023 festival activities always offered?",
+          "No. They are examples, not a standing schedule. Ask which activities and materials are available for your occasion."
+        ],
+        [
+          "Can we request just one activity?",
+          "Yes. Name the activity you are most interested in so we can discuss whether it fits your audience and setting."
+        ],
+        [
+          "Is an inquiry a reservation?",
+          "No. An inquiry starts a conversation about the activity, timing, and practical arrangements."
+        ]
+      ],
+      "prep": [
+        "Name the art form or activity that interests you most.",
+        "Share the approximate number and ages of participants, along with any access needs.",
+        "Give possible dates and say whether you prefer to watch, participate, or do both."
+      ]
+    },
+    "outreach": {
+      "title": "Performances at Your Event",
+      "lead": "Ask about a Dongnae folk arts performance at your event.",
+      "desc": "Dongnae’s mask theater, dances, and percussion each call for a different setting. Tell us about your audience and event space so we can discuss which form or excerpt could fit. If your event is outside Korea, see International Exchanges.",
+      "who": "Festival producers, community organizations, museums, civic groups, and other event hosts in Korea.",
+      "formats": [
+        [
+          "Community outdoor stage",
+          "Six artists at one site for 30 minutes. Host provides stage, power and sound."
+        ],
+        [
+          "Public and community event",
+          "Five artists, 25 minutes indoors. Sound supplied by the host."
+        ],
+        [
+          "Local procession and performance",
+          "Ten artists, one 30-minute procession on a route arranged by the host."
+        ]
+      ],
+      "facts": [
+        [
+          "Can we suggest a particular art form?",
+          "Yes. Name the form or tell us what you want the audience to experience. The program is subject to discussion."
+        ],
+        [
+          "What if the event is outdoors?",
+          "Share the site layout, performance surface, and wet-weather plan. These details help determine what can be presented."
+        ],
+        [
+          "What will the association need from the venue?",
+          "Requirements depend on the proposed work. Tell us about sound, access, and space for performers so we can discuss what else is needed."
+        ]
+      ],
+      "prep": [
+        "Share the event purpose, audience, location, and proposed dates.",
+        "Send a venue plan or photos, including the stage or performance surface and audience area.",
+        "List the time slot, sound setup, and any restrictions on noise, load-in, or weather."
+      ]
+    },
+    "venues": {
+      "title": "Venue and Stage Planning",
+      "lead": "Ask which setting suits the performance you have in mind.",
+      "desc": "A theater stage, a courtyard, and a visit to the association’s base in Dongnae offer different ways to encounter these traditions. In 2026, a creative performance centered on Dongnae Hakchum was presented at the Busan National Gugak Center. That past event is an example of a stage setting, not a listing for venue hire.",
+      "who": "Venue managers, production teams, and organizers comparing spaces for a performance or visit.",
+      "formats": [
+        [
+          "Single-tradition stage · solo fan dance",
+          "One dancer and one accompanist, 10–15 minutes. See each tradition’s fee for other single-tradition bookings."
+        ],
+        [
+          "Narrated double bill",
+          "Ten artists including musicians and narrator, two excerpts in about 50 minutes."
+        ],
+        [
+          "Technical planning and site visit",
+          "Basic phone planning is free. Optional on-site visit by one technician, up to three hours at one Busan venue."
+        ]
+      ],
+      "facts": [
+        [
+          "Can I reserve a venue through this inquiry?",
+          "No. The inquiry is for discussing the setting and the program. Confirm any venue arrangements separately."
+        ],
+        [
+          "Do I need to have a venue in mind?",
+          "No. If you are still comparing spaces, describe the kind of event and audience you are planning for."
+        ],
+        [
+          "What access details should I share?",
+          "Tell us about step-free routes, seating and viewing needs, and the routes performers and equipment would use."
+        ]
+      ],
+      "prep": [
+        "Share the venue name and location, or the types of spaces you are considering.",
+        "Send available dimensions, floor plans, or photos of the performance and audience areas.",
+        "Identify the venue contact, proposed dates, and any noise, access, or rehearsal constraints."
+      ]
+    },
+    "international": {
+      "title": "International Exchanges",
+      "lead": "Ask us about an international performance or exchange.",
+      "desc": "Dongnae Yaryu was presented in Indonesia in 2024. If you are planning a festival, cultural exchange, or learning program, tell us about the host institution and what you want audiences to learn about Dongnae. We can then discuss whether and how the association might take part.",
+      "who": "International festivals, cultural institutions, universities, and exchange organizers in Korea or abroad.",
+      "formats": [
+        [
+          "International touring performance",
+          "Eight artists, one 40-minute show on one performance day. Travel days, flights, accommodation and international freight extra."
+        ],
+        [
+          "Delegation visit in Busan",
+          "60 minutes, up to 20. Includes a Korean introduction and movement activity. Interpreting extra."
+        ],
+        [
+          "On-site interpreting",
+          "One consecutive interpreter in Busan for up to two hours. Confirm language and availability."
+        ]
+      ],
+      "facts": [
+        [
+          "Does the past performance in Indonesia mean overseas dates are available?",
+          "No. An overseas invitation is considered individually. The past performance is an example, not an offer of a tour or a set itinerary."
+        ],
+        [
+          "Is English interpretation provided?",
+          "Do not assume interpretation is included. Tell us the languages your audience uses and whether your host team can arrange support."
+        ],
+        [
+          "What is agreed before going ahead?",
+          "The organizers and the association need to discuss what would be presented, who would handle travel and production, and any costs before making a commitment."
+        ]
+      ],
+      "prep": [
+        "Introduce the host organization and give the country, city, and proposed dates.",
+        "Describe the event, venue, audience, and the art form or exchange you have in mind.",
+        "Outline language support and the travel or production logistics your organization could handle."
+      ]
+    },
+    "groups": {
+      "title": "Group Visits in Dongnae",
+      "lead": "Ask about introducing your group to Dongnae’s folk arts.",
+      "desc": "Planning a Busan itinerary? Tell us what your group would like to learn about Dongnae. We can discuss whether a visit or an introduction to a tradition might fit the group, timing, and other plans for the day.",
+      "who": "Travel and study group leaders, cultural delegations, and organizers of community or institutional visits.",
+      "formats": [
+        [
+          "Corporate or convention performance",
+          "Five artists, one 20-minute welcome or opening set at one venue."
+        ],
+        [
+          "Group visit to the arts centre",
+          "40-minute guided visit for up to 20 people."
+        ],
+        [
+          "Attendance at a public performance",
+          "Per-person standard for a separately presented paid programme. Official notices set the actual fee for advertised events, including free events."
+        ]
+      ],
+      "facts": [
+        [
+          "Can we walk in as a group?",
+          "Do not assume a group visit is available without prior arrangement. Contact us before finalizing your itinerary."
+        ],
+        [
+          "Is there a set group size or visit length?",
+          "Share your estimated attendance and the time you have. The format and space determine what is practical."
+        ],
+        [
+          "Can our group bring an interpreter?",
+          "Tell us if you plan to bring an interpreter so we can discuss how interpretation would fit the visit."
+        ]
+      ],
+      "prep": [
+        "Share your organization, estimated attendance, and participants’ interests.",
+        "Send possible dates and your expected arrival and departure times in Dongnae.",
+        "Flag language, mobility, and transport needs when you inquire."
+      ]
+    },
+    "festivals": {
+      "title": "Korean Folk Performances for Festivals",
+      "lead": "Festival organisers can enquire about inviting traditional mask theatre, music and dance from Dongnae, Busan.",
+      "desc": "Tell us whether you are planning an opening, an outdoor stage, a street procession or a performance with a visitor activity. Programmes and availability are agreed case by case.",
+      "who": "Festival organisers · cultural foundations · tourism events",
+      "formats": [
+        [
+          "Festival opening performance",
+          "Eight artists for one 25–30 minute opening set. Host supplies stage and sound."
+        ],
+        [
+          "Festival parade",
+          "Twelve artists on one route for 40 minutes. Host manages traffic and audience movement."
+        ],
+        [
+          "Festival performance and workshop",
+          "One 30-minute show with eight artists and a 40-minute rhythm workshop for 20. Instructor and instruments included."
+        ]
+      ],
+      "facts": [
+        [
+          "How do we invite a Korean traditional performance to a festival?",
+          "Send the festival name, location, proposed date and format. If you have a specific Dongnae performance in mind, please say which one."
+        ],
+        [
+          "Can we enquire about outdoor stages or processions?",
+          "Yes. Send the proposed stage or route, sound and power provision, crowd arrangements and a wet-weather plan. Availability is not confirmed by enquiry."
+        ],
+        [
+          "What festivals have featured Dongnae performances?",
+          "Association records include Dongnae Yaryu at the 2025 Andong Maskdance Festival and a 2025 Dongnae Eupseong History Festival procession with Dongnae Yaryu and Dongnae Hakchum."
+        ]
+      ],
+      "prep": [
+        "Festival name, preferred day and performance format",
+        "Stage dimensions or route length, estimated audience and sound provision",
+        "Rain contingency, unloading window and local event contact"
+      ]
+    }
+  },
+  "heritage": {
+    "yaryu": {
+      "title": "Dongnae Yaryu (Mask Theater)",
+      "lead": "A community mask play that uses dance, dialogue, and satire.",
+      "desc": "Dongnae Yaryu grew out of communal celebrations in what is now Busan’s Dongnae district. The broader tradition brings together a procession, communal dancing, and scenes in which masked characters use humor to turn social hierarchies upside down.",
+      "points": [
+        "Look at how the shape of each mask and the way its wearer moves reveal the character.",
+        "Watch for Malttugi, a servant whose sharp speech makes fun of the aristocrats.",
+        "Notice how the play’s rhythm changes as it moves between dialogue and dance."
+      ],
+      "facts": [
+        [
+          "When was it traditionally performed?",
+          "It is associated with celebrations around the first full moon of the lunar year."
+        ],
+        [
+          "Is it only a dance?",
+          "No. Movement is central, but the roles, spoken exchanges, and satire make it a form of theater."
+        ],
+        [
+          "How is it recognized?",
+          "Dongnae Yaryu is designated as national intangible heritage in Korea."
+        ]
+      ]
+    },
+    "hakchum": {
+      "title": "Dongnae Hakchum (Crane Dance)",
+      "lead": "A folk dance that evokes the movements of a crane.",
+      "desc": "Dongnae Hakchum suggests a crane through measured steps, shifting balance, and sleeves that open and fold like wings. The dancer wears a traditional robe and hat rather than a bird costume. The dance leaves room for individual expression and improvisation.",
+      "points": [
+        "Look for the dancer pausing on one leg before shifting weight again.",
+        "Follow the sleeves as the arms open and draw back in.",
+        "Listen for the percussion pulse beneath the dancer’s changes of pace."
+      ],
+      "facts": [
+        [
+          "What does hakchum mean?",
+          "Hak means crane, and chum means dance."
+        ],
+        [
+          "Is every performance exactly the same?",
+          "No. Familiar movements give the dance its character, but the dancer has room to vary their timing and sequence."
+        ],
+        [
+          "How is it recognized?",
+          "Busan Metropolitan City designates Dongnae Hakchum as intangible heritage."
+        ]
+      ]
+    },
+    "jisinbalgi": {
+      "title": "Dongnae Jisinbalgi (New Year Blessing Ritual)",
+      "lead": "A musical procession that brings New Year wishes to homes and neighborhoods.",
+      "desc": "Around the Lunar New Year, a percussion troupe traditionally went from place to place in Dongnae, offering blessings for the well-being of households and the wider community. The practice brings music, movement, and spoken blessings into the spaces where people live.",
+      "points": [
+        "Listen for the percussion as the troupe moves from one place to the next.",
+        "Notice how the words of the blessings are directed to the people and places being visited.",
+        "Watch how the procession and its stops shape the rhythm of the event."
+      ],
+      "facts": [
+        [
+          "What does jisin refer to?",
+          "Jisin means the spirit of the land or ground. The name reflects the ritual’s connection to the places where people live."
+        ],
+        [
+          "When did the troupe traditionally make its rounds?",
+          "The rounds took place after Lunar New Year’s Day and before or around the first full moon of the lunar year."
+        ],
+        [
+          "How is it recognized?",
+          "Busan Metropolitan City designates Dongnae Jisinbalgi as intangible heritage."
+        ]
+      ]
+    },
+    "gomu": {
+      "title": "Dongnae Gomu (Drum Dance)",
+      "lead": "A group dance built around a large central drum.",
+      "desc": "Dongnae Gomu developed from a court drum dance passed down through the performers attached to Dongnae’s local government offices. The dancers circle the drum in a coordinated pattern, alternating delicate steps and arm gestures with the force of the drum strikes.",
+      "points": [
+        "Watch how the dancers’ positions change around the drum.",
+        "Notice the contrast between small, precise steps and the motion of a drum strike.",
+        "Listen for the sung passage that accompanies part of the dance in its traditional form."
+      ],
+      "facts": [
+        [
+          "Do the dancers play the drum themselves?",
+          "Yes. The principal dancers strike the drum while moving around it."
+        ],
+        [
+          "What is the traditional lineup?",
+          "The form is traditionally performed by four principal dancers and four supporting dancers around a central drum."
+        ],
+        [
+          "How is it recognized?",
+          "Busan Metropolitan City designates Dongnae Gomu as intangible heritage."
+        ]
+      ]
+    },
+    "hallyangchum": {
+      "title": "Dongnae Hallyangchum (Improvisational Dance)",
+      "lead": "A Dongnae solo dance with bold gestures and an unhurried bearing.",
+      "desc": "Dongnae Hallyangchum is rooted in local social gatherings where the men known as hallyang danced for enjoyment. Distinctive Dongnae steps give the dancer a vocabulary to work with, but the timing and choice of gestures leave room for a personal interpretation.",
+      "points": [
+        "Watch the dancer alternate between broad gestures and small adjustments of the feet or hands.",
+        "Notice the pauses as well as the movements: a moment of stillness can give the next step its force.",
+        "Listen for how the dancer responds to the music instead of following a fixed sequence of steps."
+      ],
+      "facts": [
+        [
+          "What does hallyang mean here?",
+          "In this context it refers to men of leisure associated with the social gatherings in which the dance developed."
+        ],
+        [
+          "Does the dance tell a set story?",
+          "The emphasis is on the dancer’s bearing, rhythm, and improvisation rather than on a fixed plot."
+        ],
+        [
+          "How is it recognized?",
+          "Busan Metropolitan City designates Dongnae Hallyangchum as intangible heritage."
+        ]
+      ]
+    }
+  }
+}

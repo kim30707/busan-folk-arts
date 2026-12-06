@@ -1,0 +1,13 @@
+/*
+!/.gitignore
+!/README.md
+!/build.mjs
+!/src/
+!/backend/
+!/scripts/
+!/.github/
+**/.DS_Store
+**/__pycache__/
+**/.clasp.json
+**/Runtime.gs
+

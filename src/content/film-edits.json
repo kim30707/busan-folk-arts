@@ -1,0 +1,160 @@
+{
+  "shorts": [
+    {
+      "image": "village-drums",
+      "seconds": 4,
+      "caption": [
+        "작은 북이 길을 여는 동래지신밟기",
+        "Hand drums lead Dongnae Jisinbalgi"
+      ]
+    },
+    {
+      "image": "drum",
+      "seconds": 4,
+      "caption": [
+        "큰북을 에워싼 동래고무",
+        "Dancers gather around the great drum"
+      ]
+    },
+    {
+      "image": "crane",
+      "seconds": 4,
+      "caption": [
+        "두 날개처럼 펼치는 흰 소매",
+        "White sleeves open like wings"
+      ]
+    },
+    {
+      "image": "fan-close",
+      "seconds": 4,
+      "caption": [
+        "부채 끝에 머무는 한량춤",
+        "A fan punctuates the solo dance"
+      ]
+    },
+    {
+      "image": "mask-play",
+      "seconds": 4,
+      "caption": [
+        "탈 하나에 깃든 재담과 몸짓",
+        "A mask carries a character’s wit"
+      ]
+    },
+    {
+      "image": "musicians",
+      "seconds": 4,
+      "caption": [
+        "마당의 호흡을 잇는 반주",
+        "Musicians carry the rhythm"
+      ]
+    }
+  ],
+  "highlights": [
+    {
+      "image": "village-yard",
+      "seconds": 5,
+      "caption": [
+        "마당을 채우는 동래지신밟기",
+        "A courtyard fills with Jisinbalgi"
+      ]
+    },
+    {
+      "image": "village",
+      "seconds": 5,
+      "caption": [
+        "고깔과 풍물이 이끄는 행렬",
+        "A procession of musicians and colourful hats"
+      ]
+    },
+    {
+      "image": "musicians",
+      "seconds": 6,
+      "caption": [
+        "춤의 호흡을 받치는 악사들",
+        "Musicians accompany the dancers"
+      ]
+    },
+    {
+      "image": "drum-yard",
+      "seconds": 6,
+      "caption": [
+        "큰북을 둘러선 동래고무",
+        "The circle of Dongnae drum dancers"
+      ]
+    },
+    {
+      "image": "crane-line",
+      "seconds": 5,
+      "caption": [
+        "두 팔을 펼치는 동래학춤",
+        "Crane dancers open their arms"
+      ]
+    },
+    {
+      "image": "crane-above",
+      "seconds": 5,
+      "caption": [
+        "위에서 만나는 학춤의 대열",
+        "The crane dance seen from above"
+      ]
+    },
+    {
+      "image": "fan",
+      "seconds": 6,
+      "caption": [
+        "부채를 펼친 동래한량춤",
+        "Open fans in Dongnae Hallyangchum"
+      ]
+    },
+    {
+      "image": "mask-yard",
+      "seconds": 6,
+      "caption": [
+        "마당에 모인 동래야류의 탈",
+        "The masks of Dongnae Yaryu"
+      ]
+    }
+  ],
+  "ad": [
+    {
+      "image": "fan-above",
+      "seconds": 4,
+      "caption": [
+        "동래의 마당을 초대하세요",
+        "Bring Dongnae folk arts to your event"
+      ]
+    },
+    {
+      "image": "mask",
+      "seconds": 4,
+      "caption": [
+        "재담과 몸짓이 살아 있는 탈놀이",
+        "Masks, movement and wit"
+      ]
+    },
+    {
+      "image": "crane",
+      "seconds": 4,
+      "caption": [
+        "학의 날개를 닮은 팔사위",
+        "Arms open like a crane’s wings"
+      ]
+    },
+    {
+      "image": "drum",
+      "seconds": 4,
+      "caption": [
+        "북을 에워싸는 춤, 동래고무",
+        "Dancing around the great drum"
+      ]
+    },
+    {
+      "image": "village-drums",
+      "seconds": 4,
+      "caption": [
+        "학교·축제 공연과 체험 문의",
+        "Enquire about school and festival programmes"
+      ]
+    }
+  ]
+}

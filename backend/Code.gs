@@ -1,0 +1,160 @@
+// Runtime.gs in the deployment supplies the private spreadsheet ID.
+const STATUS_ = ['접수','검토중','회신완료','종료'];
+const KINDS_ = ['공지','공연','교육'];
+const PROGRAMS_ = ['general','schools','experiences','outreach','festivals','venues','international','groups','visit','yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
+const CONSENT_VERSION_ = '2026-12-06';
+
+function sheet_(name) { return SpreadsheetApp.openById(spreadsheetId_()).getSheetByName(name); }
+function now_() { return new Date().toISOString(); }
+function rows_(sheet, columns) {
+  const count = sheet.getLastRow() - 1;
+  return count > 0 ? sheet.getRange(2,1,count,columns).getDisplayValues() : [];
+}
+function json_(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
+function owner_() {
+  const active = Session.getActiveUser().getEmail().toLowerCase();
+  if (!active || active !== Session.getEffectiveUser().getEmail().toLowerCase()) throw new Error('관리자 Google 계정으로 로그인해 주세요.');
+}
+function clean_(v,max) {
+  if (v == null) return '';
+  if (typeof v !== 'string' || v.length > max) throw new Error('INVALID');
+  return v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').trim();
+}
+function date_(s) {
+  if (!s) return '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error('INVALID');
+  const d = new Date(s + 'T12:00:00Z');
+  if (isNaN(d.getTime()) || d.toISOString().slice(0,10) !== s) throw new Error('INVALID');
+  return s;
+}
+function store_(range, row) {
+  // Plain text also keeps dates, phone numbers and user input from becoming formulas.
+  range.setNumberFormat('@');
+  range.setValues([row.map(s => /^[\s]*[=+\-@']/.test(String(s)) ? "'" + s : s)]);
+}
+function lock_(work) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(9000)) throw new Error('BUSY');
+  try { const result = work(); SpreadsheetApp.flush(); return result; } finally { lock.releaseLock(); }
+}
+function digest_(value) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value,Utilities.Charset.UTF_8)
+    .map(n => ('0' + ((n + 256) % 256).toString(16)).slice(-2)).join('');
+}
+function publicFeed_() {
+  return rows_(sheet_('소식과 일정'),10).filter(r => r[8] === '공개').reverse().map(r => ({
+    id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7],
+  }));
+}
+function prices_() {
+  return rows_(sheet_('공연요금'),7).filter(r => r[0]).map(r => ({
+    key:r[0], name:r[1], admission:r[2], invitation:r[3], note:r[4], noteEn:r[5], version:r[6],
+  }));
+}
+function doGet(e) {
+  const view = e && e.parameter && e.parameter.view;
+  if (view === 'admin') {
+    owner_();
+    return HtmlService.createHtmlOutputFromFile('Admin').setTitle('부산민속예술보존협회 관리자').addMetaTag('viewport','width=device-width, initial-scale=1');
+  }
+  try { return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_()}); }
+  catch (err) { return json_({ok:false,code:'UNAVAILABLE'}); }
+}
+function doPost(e) {
+  try {
+    if (!e || !e.postData || e.postData.contents.length > 13500) throw new Error('INVALID');
+    const d = JSON.parse(e.postData.contents);
+    if (d.action !== 'inquiry' || d.website || d.consent !== CONSENT_VERSION_ || !PROGRAMS_.includes(d.program) ||
+        !/^[a-f0-9-]{36}$/i.test(d.requestId || '')) throw new Error('INVALID');
+    const reply = clean_(d.reply,160).toLowerCase(), details = clean_(d.details,900);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply) || !details) throw new Error('INVALID');
+    const fields = [d.program,clean_(d.organization,120),date_(clean_(d.date,10)),clean_(d.place,120),clean_(d.attendees,45),reply,details];
+    const key = digest_(d.requestId + JSON.stringify(fields));
+    const result = lock_(() => {
+      const sh = sheet_('공연문의'), rows = rows_(sh,13);
+      const prior = rows.find(r => r[11] === key);
+      if (prior) return prior[0];
+      const recent = Date.now() - 3600000;
+      const hourly = rows.filter(r => Date.parse(r[1]) >= recent);
+      if (hourly.length >= 120 || hourly.filter(r => r[8] === reply).length >= 4) throw new Error('RATE_LIMIT');
+      const time = now_(), id = 'DA-' + Utilities.getUuid().slice(0,13).toUpperCase();
+      ensureRetention_();
+      store_(sh.getRange(sh.getLastRow()+1,1,1,14),[id,time,'접수',...fields,'',key,time,CONSENT_VERSION_]);
+      return id;
+    });
+    return json_({ok:true,receipt:result});
+  } catch (err) {
+    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT'].includes(err.message) ? err.message : 'UNAVAILABLE'});
+  }
+}
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('홈페이지 관리').addItem('관리자 열기','openManagement').addToUi();
+}
+function openManagement() {
+  owner_();
+  const html = HtmlService.createHtmlOutputFromFile('Admin').setWidth(1020).setHeight(720);
+  SpreadsheetApp.getUi().showModalDialog(html,'홈페이지 관리');
+}
+function ensureRetention_() {
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'expireInquiries_'))
+    ScriptApp.newTrigger('expireInquiries_').timeBased().everyDays(1).atHour(3).inTimezone('Asia/Seoul').create();
+}
+function enableManagement() {
+  owner_();
+  lock_(ensureRetention_);
+  expireInquiries_();
+  return true;
+}
+function expireInquiries_() {
+  lock_(() => {
+    const sh = sheet_('공연문의'), rows = rows_(sh,13), cutoff = Date.now() - 90*86400000;
+    for (let i=rows.length-1;i>=0;i--) if (Date.parse(rows[i][1]) < cutoff) sh.deleteRow(i+2);
+  });
+}
+function adminLoad() {
+  owner_();
+  return { inquiries:rows_(sheet_('공연문의'),13).reverse().map(r => ({
+    id:r[0], time:r[1], status:r[2], program:r[3], org:r[4], date:r[5], place:r[6], attendees:r[7], reply:r[8], details:r[9], memo:r[10], version:r[12],
+  })), posts:rows_(sheet_('소식과 일정'),10).reverse().map(r => ({
+    id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
+  })), prices:prices_() };
+}
+function adminPrice(d) {
+  owner_();
+  function amount(v) {
+    const s = clean_(v,10);
+    if (s === '') return '';
+    if (!/^\d{1,10}$/.test(s)) throw new Error('금액은 0 이상의 원 단위 정수로 입력하세요.');
+    return String(Number(s));
+  }
+  return lock_(() => {
+    const sh=sheet_('공연요금'), rows=rows_(sh,7), idx=rows.findIndex(r => r[0] === d.key);
+    if (idx < 0 || rows[idx][6] !== d.version) throw new Error('다른 변경이 있습니다. 새로고침해 주세요.');
+    store_(sh.getRange(idx+2,3,1,5),[amount(d.admission),amount(d.invitation),clean_(d.note,300),clean_(d.noteEn,350),now_()]);
+    return true;
+  });
+}
+function adminInquiry(d) {
+  owner_();
+  if (!STATUS_.includes(d.status)) throw new Error('처리 상태를 확인해 주세요.');
+  return lock_(() => {
+    const sh = sheet_('공연문의'), rows = rows_(sh,13), idx = rows.findIndex(r => r[0] === d.id);
+    if (idx < 0 || rows[idx][12] !== d.version) throw new Error('다른 변경이 있습니다. 새로고침 후 다시 시도해 주세요.');
+    const row = rows[idx]; row[2] = d.status; row[10] = clean_(d.memo,800); row[12] = now_();
+    store_(sh.getRange(idx+2,1,1,13),row);
+    return true;
+  });
+}
+function adminPost(d) {
+  owner_();
+  if (!KINDS_.includes(d.kind) || !['공개','비공개'].includes(d.state)) throw new Error('분류와 공개 상태를 확인해 주세요.');
+  const title = clean_(d.ko,160), body = clean_(d.bodyKo,4500), date = date_(clean_(d.date,10));
+  if (!title || !body || !date) throw new Error('제목, 일자와 본문을 입력해 주세요.');
+  return lock_(() => {
+    const sh = sheet_('소식과 일정'), rows = rows_(sh,10), idx = rows.findIndex(r => r[0] === d.id);
+    if (d.id && (idx < 0 || rows[idx][9] !== d.version)) throw new Error('다른 변경이 있습니다. 새로고침해 주세요.');
+    const id = d.id || Utilities.getUuid(), row = [id,d.kind,title,clean_(d.en,160),date,clean_(d.place,160),body,clean_(d.bodyEn,4500),d.state,now_()];
+    store_(sh.getRange(idx < 0 ? sh.getLastRow()+1 : idx+2,1,1,10),row);
+    return id;
+  });
+}
