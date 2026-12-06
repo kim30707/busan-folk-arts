@@ -21,6 +21,20 @@ function about(c) {
   return `<div class="wrap section-pad"><div class="about-grid"><figure>${photo(c,'hall',{high:true})}<figcaption>${escape(v(hall))}</figcaption></figure><div><p class="overline">${t('부산 동래 · 금강공원','Geumgang Park, Dongnae')}</p><h2>${t('동래의 마당을 이어 온 사람들','Keeping Dongnae’s traditions alive')}</h2><p>${t('부산민속예술보존협회는 동래에서 전해 내려온 탈놀이와 풍물, 춤을 보존하고 전승합니다. 부산민속예술관을 중심으로 공개 공연과 전수교육, 학교와 지역축제를 찾아가는 활동을 이어 왔습니다.','The association preserves the mask theatre, ritual music and dance passed down in Dongnae. Its work at the Busan Folk Arts Center extends to public performances, teaching, schools and local festivals.')}</p><p>${t('2025년 9월 27일에는 창립 60주년을 맞아 다섯 전승 종목을 금강공원과 예술관 놀이마당에서 선보였습니다.','On 27 September 2025, it celebrated its 60th anniversary by presenting all five traditions in the arts centre courtyard and Geumgang Park.')}</p><a class="text-link" href="${escape(history+'&sca=2025')}">${t('협회 연혁 원문','Association history')}</a></div></div>
     <div class="section-pad"><h2>${t('공연과 교육의 발자취','Selected performances and teaching')}</h2>${records(c,['stage','workshops','schoolGaya','indonesia'])}</div>${button('visit.html',t('예술관 방문 안내','Visit the centre'),'outline')}</div>`;
 }
+function admin(c) {
+  const {t} = c;
+  const approval = new URL(connection.adminApp);
+  approval.searchParams.set('view', 'authorize');
+  const operatingSheet = 'https://drive.google.com/drive/search?q=' + encodeURIComponent('부산민속예술보존협회 홈페이지 운영');
+  return `<div class="wrap section-pad"><section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
+    <h2>${t('관리자 로그인','Administrator sign-in')}</h2>
+    <p>${t('공연 문의 처리, 관람·체험료와 초청비 변경, 소식과 일정 등록을 위한 화면입니다.','Manage enquiries, change admission and hosting fees, and publish notices from the dashboard.')}</p>
+    <p>${t('처음에는 휴대폰의 Safari 또는 Chrome에서 Google 권한 승인을 열고 협회 운영 시트의 소유자 계정으로 로그인하세요. 승인하면 관리자 화면이 열립니다.','For first-time access, open Google authorisation in Safari or Chrome and sign in with the operating sheet owner’s account. The dashboard opens after approval.')}</p>
+    <div class="actions">${button(approval.href,t('Google 권한 승인하기','Authorise with Google'),'vermilion')} ${button(connection.adminApp,t('관리자 바로 열기','Open dashboard'),'outline')}</div>
+    <details><summary>${t('운영 시트에서 직접 관리','Manage the operating sheet directly')}</summary>
+    <p>${t('공연요금 탭에서 금액을 수정할 수 있습니다. 컴퓨터에서는 시트 상단의 ‘홈페이지 관리 → 관리자 열기’로도 관리 화면을 열 수 있습니다.','Edit amounts in the 공연요금 tab. On a computer, use 홈페이지 관리 → 관리자 열기 in the sheet menu to open the dashboard.')}</p>
+    ${button(operatingSheet,t('내 Drive에서 운영 시트 찾기','Find the operating sheet in Drive'),'outline')}</details></section></div>`;
+}
 function privacy(c) {
   const {t}=c;
   const pairs=[
@@ -42,7 +56,7 @@ export function portal(c) {
     case 'fees': body=feePage(c);break;
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
-    case 'admin': body=`<div class="wrap section-pad"><section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p><h2>${t('관리자 로그인','Administrator sign-in')}</h2><p>${t('협회 전용 Google 계정으로 로그인하면 접수 내역과 처리 상태, 1인 체험비와 단체 초청비, 홈페이지 소식과 일정을 수정할 수 있습니다.','Sign in with the authorised Google account to manage enquiries, edit participant and hosting fees, and publish notices.')}</p>${button(connection.adminApp,t('Google 계정으로 관리 화면 열기','Open Google-authenticated dashboard'),'vermilion')}<p>${t('여러 Google 계정 사용 중 웹앱이 열리지 않으면 아래에서 협회 운영 시트를 선택한 뒤 상단의 ‘홈페이지 관리 → 관리자 열기’를 누르세요. 시트의 공연요금 탭에서도 금액을 직접 수정할 수 있습니다.','If Google’s account switcher interrupts the web app, open the operating sheet below and choose 홈페이지 관리 → 관리자 열기. You can also edit amounts in its 공연요금 tab.')}</p>${button('https://drive.google.com/drive/search?q='+encodeURIComponent('부산민속예술보존협회 홈페이지 운영'),t('내 Drive에서 협회 운영 시트 열기','Find the operating sheet in my Drive'),'outline')}</section></div>`;break;
+    case 'admin': body=admin(c);break;
     default: throw Error('Unknown section '+c.slug);
   }
   return banner(c)+body;

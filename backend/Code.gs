@@ -14,6 +14,8 @@ function json_(value) { return ContentService.createTextOutput(JSON.stringify(va
 function owner_() {
   const active = Session.getActiveUser().getEmail().toLowerCase();
   if (!active || active !== Session.getEffectiveUser().getEmail().toLowerCase()) throw new Error('관리자 Google 계정으로 로그인해 주세요.');
+  const owner = SpreadsheetApp.openById(spreadsheetId_()).getOwner();
+  if (!owner || active !== owner.getEmail().toLowerCase()) throw new Error('협회 운영 시트 소유자 계정으로 로그인해 주세요.');
 }
 function clean_(v,max) {
   if (v == null) return '';
@@ -53,7 +55,8 @@ function prices_() {
 }
 function doGet(e) {
   const view = e && e.parameter && e.parameter.view;
-  if (view === 'admin') {
+  if (view === 'admin' || view === 'authorize') {
+    if (view === 'authorize') ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
     owner_();
     return HtmlService.createHtmlOutputFromFile('Admin').setTitle('부산민속예술보존협회 관리자').addMetaTag('viewport','width=device-width, initial-scale=1');
   }
