@@ -1,4 +1,4 @@
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arts, connection, email, hall, map, media, official, org, pages, sections, services } from './src/catalog.mjs';
@@ -6,6 +6,7 @@ import { browserAssetNames, context, description, documentShell, escape, heading
 import { home } from './src/home.mjs';
 import { programme, tradition, visit } from './src/pages.mjs';
 
+import { venueCalendar } from './scripts/venue-calendar.mjs';
 import { enquiries } from './src/enquiry.mjs';
 import { portal } from './src/portal.mjs';
 import { fees, selection } from './src/pricing.mjs';
@@ -108,7 +109,7 @@ function render(c) {
   if (services[c.slug]) return programme(c);
   if (sections[c.slug]) return portal(c);
   if (c.slug === 'visit') return visit(c);
-  if (c.slug === 'inquire') return enquiries(c);
+  if (c.slug === 'inquire') return enquiries(c,venueDates);
   throw new Error('Unmapped page: ' + c.slug);
 }
 
@@ -128,6 +129,11 @@ if (process.env.SYNC_FEES === '1') {
     }
     item.note=[live.note,live.noteEn||live.note];
   }
+}
+let venueDates = JSON.parse(await readFile(join(root,'src/content/venue-calendar.json'),'utf8'));
+if (process.env.SYNC_VENUE === '1') {
+  try { venueDates = await venueCalendar(); }
+  catch (error) { console.warn('Venue schedule could not be refreshed. Keeping the dated snapshot.',error.message); }
 }
 // Render and validate shared content before touching the output.
 const entries = languages.flatMap(lang => pages.map(slug => {

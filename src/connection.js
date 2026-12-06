@@ -76,7 +76,7 @@
     const language=document.querySelector('[data-language]'), other=language.getAttribute('href');
     function syncLanguage() {
       const q=new URLSearchParams();
-      for(const k of ['program','offer','route']) if(fields[k].value)q.set(k,fields[k].value);
+      for(const k of ['program','offer','route','date']) if(fields[k].value)q.set(k,fields[k].value);
       language.href=other+'?'+q.toString();
     }
     syncLanguage();fields.program.addEventListener('change',filterOffers);
@@ -103,7 +103,12 @@
         form.reset();filterOffers();syncLanguage();requestId=crypto.randomUUID();
         try {sessionStorage.setItem('busan-folk-inquiry-id',requestId)}catch{}
       }catch(e){
-        result.textContent=e.message==='RATE_LIMIT'?t('접수 횟수 한도에 도달했습니다. 잠시 후 다시 시도하거나 사무국으로 연락해 주세요.','The submission limit has been reached. Try later or contact the office.'):t('접수번호를 확인하지 못했습니다. 같은 내용으로 다시 보내거나 사무국에 전화해 주세요.','No receipt was confirmed. Retry the same message or contact the office.');
+        if(['DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE'].includes(e.message)) {
+          form.dispatchEvent(new CustomEvent('calendar-recheck',{detail:e.message}));
+          result.textContent=e.message==='CALENDAR_UNAVAILABLE'
+            ?t('일정을 확인할 수 없어 접수를 보류했습니다. 달력을 새로고침하거나 날짜 미정으로 변경해 주세요.','The schedule could not be verified. Refresh it or leave the date open and retry.')
+            :t('선택한 희망일에는 접수할 수 없습니다. 달력에서 다른 날짜를 선택해 주세요.','This date is no longer available. Choose another date in the calendar.');
+        } else result.textContent=e.message==='RATE_LIMIT'?t('접수 횟수 한도에 도달했습니다. 잠시 후 다시 시도하거나 사무국으로 연락해 주세요.','The submission limit has been reached. Try later or contact the office.'):t('접수번호를 확인하지 못했습니다. 같은 내용으로 다시 보내거나 사무국에 전화해 주세요.','No receipt was confirmed. Retry the same message or contact the office.');
       }finally{send.disabled=false;result.focus();}
     });
     form.hidden=false;
@@ -114,4 +119,3 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   }
 })();
-

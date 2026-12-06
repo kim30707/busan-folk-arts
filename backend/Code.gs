@@ -60,7 +60,10 @@ function doGet(e) {
     owner_();
     return HtmlService.createHtmlOutputFromFile('Admin').setTitle('부산민속예술보존협회 관리자').addMetaTag('viewport','width=device-width, initial-scale=1');
   }
-  try { return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_()}); }
+  try {
+    if (view === 'availability') return json_({ok:true, service:'busan-folk-arts', calendar:publicCalendar_()});
+    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_()});
+  }
   catch (err) { return json_({ok:false,code:'UNAVAILABLE'}); }
 }
 function doPost(e) {
@@ -77,6 +80,7 @@ function doPost(e) {
       const sh = sheet_('공연문의'), rows = rows_(sh,13);
       const prior = rows.find(r => r[11] === key);
       if (prior) return prior[0];
+      checkInquiryDay_(fields[2]);
       const recent = Date.now() - 3600000;
       const hourly = rows.filter(r => Date.parse(r[1]) >= recent);
       if (hourly.length >= 120 || hourly.filter(r => r[8] === reply).length >= 4) throw new Error('RATE_LIMIT');
@@ -87,7 +91,7 @@ function doPost(e) {
     });
     return json_({ok:true,receipt:result});
   } catch (err) {
-    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT'].includes(err.message) ? err.message : 'UNAVAILABLE'});
+    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE'].includes(err.message) ? err.message : 'UNAVAILABLE'});
   }
 }
 function onOpen() {
@@ -116,11 +120,13 @@ function expireInquiries_() {
 }
 function adminLoad() {
   owner_();
+  let calendar;
+  try { calendar = adminCalendar_(); } catch (err) { calendar = {error:true}; }
   return { inquiries:rows_(sheet_('공연문의'),13).reverse().map(r => ({
     id:r[0], time:r[1], status:r[2], program:r[3], org:r[4], date:r[5], place:r[6], attendees:r[7], reply:r[8], details:r[9], memo:r[10], version:r[12],
   })), posts:rows_(sheet_('소식과 일정'),10).reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
-  })), prices:prices_() };
+  })), prices:prices_(), calendar:calendar };
 }
 function adminPrice(d) {
   owner_();

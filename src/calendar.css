@@ -1,0 +1,39 @@
+.enquiry-layout { padding-top:clamp(1.4rem,3.5vw,3.5rem) }
+.enquiry-layout > div {min-width:0}
+.enquiry-calendar { --cal-ink:#18305a; background:#fff; color:var(--cal-ink); border:1px solid #d0d9e5; border-radius:14px; box-shadow:0 12px 34px #132c540c; overflow:hidden; margin-bottom:clamp(2rem,5vw,3.5rem); scroll-margin-top:6rem }
+.calendar-intro { padding:clamp(1rem,3vw,1.7rem); color:white; background:linear-gradient(115deg,#182d58,#29497e 68%,#206362) }
+.enquiry-calendar .calendar-intro h2 { color:white; font-family:var(--serif); font-size:clamp(1.5rem,3.5vw,2.05rem); margin:0; line-height:1.25 }
+.calendar-intro p { font-size:.94rem; color:#e4effb; margin:.6rem 0 0; max-width:44rem }
+.calendar-toolbar,.calendar-selection,.calendar-foot {display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap}
+.calendar-toolbar,.calendar-selection,.calendar-foot,.calendar-key,.calendar-source {margin-inline:clamp(.65rem,2vw,1.5rem)}
+.calendar-toolbar {margin-block:1rem .65rem}
+.calendar-month {display:flex; align-items:center; gap:.45rem}
+.calendar-month h3 {margin:0; font-weight:750; font-size:clamp(1.08rem,3vw,1.4rem); font-variant-numeric:tabular-nums}
+.enquiry-calendar button {border:1px solid #bbc9da; background:white; color:var(--cal-ink); line-height:1.25; border-radius:7px; min-height:2.5rem; padding:.4rem .7rem; font-weight:650; font-size:.86rem; transition:background .16s,border-color .16s}
+.calendar-month button {width:2.5rem;padding:0;font-size:1.6rem;line-height:1}
+.enquiry-calendar button:focus-visible {outline:3px solid #695ad1;outline-offset:1px;position:relative;z-index:1}
+.enquiry-calendar button:disabled {cursor:default}
+.calendar-toolbar button:disabled,.calendar-selection button:disabled,.calendar-foot button:disabled {opacity:.42}
+.enquiry-calendar button:not(:disabled):hover {border-color:#354e86;background:#eaf0fa}
+.calendar-week,.calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr)); margin-inline:clamp(.45rem,1.7vw,1.35rem); gap:clamp(2px,.5vw,5px)}
+.calendar-week span {text-align:center;font-size:.8rem;font-weight:700;color:#4c5873;padding:.3rem 0}
+.calendar-grid button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.14rem;min-width:0;min-height:clamp(45px,5.6vw,61px);font-variant-numeric:tabular-nums;font-size:1.05rem;padding:.19rem 0}
+.calendar-grid small {font-size:.7rem;font-weight:600;line-height:1}
+.calendar-grid [data-state=open] {background:#e9f7f2;color:#105245;border-color:#bcded3}
+.calendar-grid [data-state=partial] {background:#eeefff;color:#3d397d;border-color:#cfcef0}
+.calendar-grid [data-state=closed] {background:#f1f2f5;color:#525865;border-color:#dadee4}
+.calendar-grid [data-state=check],.calendar-grid [data-state=unknown] {background:#f6f7fc;color:#525c74;border:1px dashed #b9c3d3}
+.calendar-grid [data-state=past] {background:transparent;border-color:transparent;color:#858996}
+.calendar-grid [aria-current=date] > span::after {content:'';display:inline-block;width:.3rem;height:.3rem;background:currentColor;border-radius:50%;margin-left:.16rem;vertical-align:super}
+.calendar-grid [aria-pressed=true]:not(:disabled),.calendar-grid [aria-pressed=true]:not(:disabled):hover {color:white;background:#223c70;border-color:#223c70;box-shadow:inset 0 0 0 1px white}
+.calendar-key {display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;padding:.75rem 0;color:#43516a;font-size:.82rem}
+.calendar-key span {display:inline-flex;align-items:center;gap:.32rem}
+.calendar-key span::before {content:'';width:.55rem;height:.55rem;border-radius:50%;background:#21745d}
+.calendar-key [data-key=partial]::before {background:#635da4}.calendar-key [data-key=closed]::before {background:#737b8a}
+.calendar-selection {border-block:1px solid #d5dfeb;padding:.75rem 0}
+.calendar-selection b,.calendar-selection output {display:block}.calendar-selection b {font-size:.8rem;color:#596780}.calendar-selection output {font-weight:700}
+.calendar-foot {margin-block:.65rem .2rem}.calendar-foot p {font-size:.83rem;line-height:1.55;color:#4c5970;margin:0; flex:1 1 15rem}
+.calendar-foot button,.calendar-selection button{font-size:.8rem}
+.calendar-source {display:inline-block;color:#314a7f;font-size:.83rem;margin-bottom:1rem}
+@media(max-width:480px){.calendar-month {gap:.25rem}.calendar-month button {width:2rem}.calendar-toolbar {gap:.4rem}.calendar-toolbar>button {padding-inline:.4rem;font-size:.77rem}.calendar-grid small {font-size:.65rem}.calendar-grid [data-state=closed] small {font-size:.62rem}.enquiry-calendar {border-radius:9px}}
+@media(prefers-reduced-motion:reduce){.enquiry-calendar button {transition:none}}

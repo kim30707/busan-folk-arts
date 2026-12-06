@@ -25,14 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build with current public prices
+      - name: Build with public prices and the official venue schedule
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           SYNC_FEES: '1'
+          SYNC_VENUE: '1'
         run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
       - uses: actions/deploy-pages@v4
         id: deploy
-

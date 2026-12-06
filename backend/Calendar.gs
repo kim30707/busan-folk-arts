@@ -1,0 +1,74 @@
+// Only day-level availability is returned by the public endpoint.
+function calendarToday_() {
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+}
+function sheetDay_(value) {
+  const day = value instanceof Date ? Utilities.formatDate(value, 'Asia/Seoul', 'yyyy-MM-dd') : value;
+  if (!day) throw new Error('CALENDAR_UNAVAILABLE');
+  return date_(day);
+}
+function calendarState_() {
+  const overrides = sheet_('문의 일정'), events = sheet_('소식과 일정');
+  if (!overrides || !events) throw new Error('CALENDAR_UNAVAILABLE');
+  const today = calendarToday_(), days = {}, entries = {}, published = {};
+  const eventCount = events.getLastRow() - 1;
+  if (eventCount > 0) {
+    for (const row of events.getRange(2,2,eventCount,8).getValues()) {
+      if (row[7] !== '공개' || !['공연','교육'].includes(row[0])) continue;
+      const date = sheetDay_(row[3]);
+      if (date >= today) { days[date] = 'partial'; published[date] = true; }
+    }
+  }
+  const count = overrides.getLastRow() - 1;
+  if (count > 0) {
+    const rows = overrides.getRange(2,1,count,3).getValues();
+    rows.forEach((row,i) => {
+      if (row.every(v => v === '')) return;
+      const date = sheetDay_(row[0]);
+      if (date < today) return;
+      const state = row[1] === '마감' ? 'closed' : row[1] === '시간 협의' ? 'partial' : '';
+      if (!state || entries[date]) throw new Error('CALENDAR_UNAVAILABLE');
+      const stamp = row[2] instanceof Date ? row[2].toISOString() : String(row[2]);
+      entries[date] = {state:state, version:state + '|' + stamp, row:i+2};
+      days[date] = state;
+    });
+  }
+  return {today:today, days:days, entries:entries, published:published};
+}
+function publicCalendar_() {
+  const data = calendarState_();
+  return {today:data.today, days:data.days};
+}
+function checkInquiryDay_(date) {
+  if (!date) return;
+  if (date < calendarToday_()) throw new Error('DATE_PAST');
+  let data;
+  try { data = publicCalendar_(); } catch (err) { throw new Error('CALENDAR_UNAVAILABLE'); }
+  if (date < data.today) throw new Error('DATE_PAST');
+  if (data.days[date] === 'closed') throw new Error('DATE_CLOSED');
+}
+function adminCalendar_() {
+  const data = calendarState_();
+  return {today:data.today, dates:Object.keys(data.days).sort().map(date => {
+    const entry = data.entries[date];
+    return {date:date, state:data.days[date], override:entry ? entry.state : '', version:entry ? entry.version : '', event:!!data.published[date]};
+  })};
+}
+function adminSchedule(d) {
+  owner_();
+  const date = date_(clean_(d.date,10)), state = clean_(d.state,10), version = clean_(d.version,100);
+  if (!date || !['default','partial','closed'].includes(state)) throw new Error('날짜와 상태를 확인해 주세요.');
+  return lock_(() => {
+    const data = calendarState_(), entry = data.entries[date];
+    if (date < data.today) throw new Error('오늘 이후 날짜를 선택해 주세요.');
+    if ((entry ? entry.version : '') !== version) throw new Error('같은 날짜에 다른 변경이 있습니다. 새로고침해 주세요.');
+    const sh = sheet_('문의 일정');
+    if (state === 'default') {
+      if (entry) sh.deleteRow(entry.row);
+    } else {
+      const row = entry ? entry.row : sh.getLastRow()+1;
+      store_(sh.getRange(row,1,1,3),[date,state === 'closed' ? '마감' : '시간 협의',now_()]);
+    }
+    return true;
+  });
+}

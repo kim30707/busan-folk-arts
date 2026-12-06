@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
-export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','site.js','connection.js'];
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js'];
 const assetVersions = new Map(browserAssetNames.map(file => {
   const bytes = readFileSync(new URL(file, import.meta.url));
   return [file, createHash('sha256').update(bytes).digest('hex').slice(0,12)];
@@ -57,7 +57,7 @@ export function description(c) {
   if (services[c.slug]) return c.data.services[c.slug].lead;
   if (sections[c.slug]) return c.v(sections[c.slug].desc);
   if (c.slug === 'visit') return c.t('부산 동래구 부산민속예술관의 주소, 온천장역에서 오는 길, 주차와 공연 관람 방법을 확인하세요.', 'Find the Busan Folk Arts Center in Dongnae, with directions from Oncheonjang Station, parking information and performance notices.');
-  if (c.slug === 'inquire') return c.t('학교·축제·기관 초청과 동래 전통예술 체험을 문의하세요. 희망 날짜와 프로그램을 선택해 사무국에 직접 접수할 수 있습니다.', 'Send an enquiry for the Busan Folklore Conservation Association about a school visit, festival performance, workshop or group visit.');
+  if (c.slug === 'inquire') return c.t('달력에서 부산 동래 전통공연·체험의 문의 가능일, 시간 협의일, 마감일을 확인하고 희망일과 프로그램을 사무국에 보내세요.', 'Check available dates for Dongnae folk performances and workshops, then send your preferred date and programme to the association.');
   return c.t('부산민속예술보존협회가 전승하는 동래야류·학춤·지신밟기·고무·한량춤을 실제 공연 사진과 영상으로 만나고, 초청과 체험·관람을 문의하세요.', 'Explore five folk arts of Dongnae, Busan through performance photographs, videos and programmes from the Busan Folklore Conservation Association.');
 }
 
@@ -132,7 +132,7 @@ export function documentShell(c, body, metadata) {
 <meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(c.v(org))}">
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
-<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}">${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}">${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${c.slug==='inquire' ? `<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
 </head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}</body></html>
 `;
 }

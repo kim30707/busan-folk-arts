@@ -28,11 +28,12 @@ function admin(c) {
   const operatingSheet = 'https://drive.google.com/drive/search?q=' + encodeURIComponent('부산민속예술보존협회 홈페이지 운영');
   return `<div class="wrap section-pad"><section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
     <h2>${t('관리자 로그인','Administrator sign-in')}</h2>
-    <p>${t('공연 문의 처리, 관람·체험료와 초청비 변경, 소식과 일정 등록을 위한 화면입니다.','Manage enquiries, change admission and hosting fees, and publish notices from the dashboard.')}</p>
+    <p>${t('공연 문의를 확인하고, ‘문의 일정’ 탭에서 날짜별 마감·시간 협의를 관리하세요. 요금 수정과 소식 등록도 이곳에서 할 수 있습니다.','Review enquiries and manage date availability under 문의 일정. You can also edit fees and publish notices here.')}</p>
     <p>${t('처음에는 휴대폰의 Safari 또는 Chrome에서 Google 권한 승인을 열고 협회 운영 시트의 소유자 계정으로 로그인하세요. 승인하면 관리자 화면이 열립니다.','For first-time access, open Google authorisation in Safari or Chrome and sign in with the operating sheet owner’s account. The dashboard opens after approval.')}</p>
     <div class="actions">${button(approval.href,t('Google 권한 승인하기','Authorise with Google'),'vermilion')} ${button(connection.adminApp,t('관리자 바로 열기','Open dashboard'),'outline')}</div>
+    <p>${t('Google에서 ‘현재 파일을 열 수 없습니다’가 나오면 브라우저의 비공개 창에서 운영 시트 소유자 계정 하나로 로그인하세요.','If Google says the file cannot be opened, open a private browser window and sign in with the operating sheet owner’s account.')} <a href="https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts">${t('Google 도움말','Google help')}</a></p>
     <details><summary>${t('운영 시트에서 직접 관리','Manage the operating sheet directly')}</summary>
-    <p>${t('공연요금 탭에서 금액을 수정할 수 있습니다. 컴퓨터에서는 시트 상단의 ‘홈페이지 관리 → 관리자 열기’로도 관리 화면을 열 수 있습니다.','Edit amounts in the 공연요금 tab. On a computer, use 홈페이지 관리 → 관리자 열기 in the sheet menu to open the dashboard.')}</p>
+    <p>${t('‘문의 일정’ 탭에서 날짜별 마감·시간 협의를 지정하거나 기본 일정으로 되돌릴 수 있습니다. ‘공연요금’ 탭에서 금액을 수정하세요. 컴퓨터에서는 시트 상단의 ‘홈페이지 관리 → 관리자 열기’로도 관리 화면을 열 수 있습니다.','Use 문의 일정 to close dates, request time coordination or restore the default schedule. Edit fees under 공연요금. On a computer, use 홈페이지 관리 → 관리자 열기 in the sheet menu to open the dashboard.')}</p>
     ${button(operatingSheet,t('내 Drive에서 운영 시트 찾기','Find the operating sheet in Drive'),'outline')}</details></section></div>`;
 }
 function privacy(c) {
