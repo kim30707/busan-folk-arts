@@ -90,6 +90,7 @@ function doPost(e) {
     if (!e || !e.postData || e.postData.contents.length > 13500) throw new Error('INVALID');
     const d = JSON.parse(e.postData.contents);
     if (d.action === 'calendar-date' || d.action === 'calendar-state') return json_(useCalendarSession_(d));
+    if (typeof d.action === 'string' && d.action.indexOf('partner-') === 0) return json_(partnerAction_(d));
     if (d.action !== 'inquiry' || d.website || d.consent !== CONSENT_VERSION_ || !PROGRAMS_.includes(d.program) ||
         !/^[a-f0-9-]{36}$/i.test(d.requestId || '')) throw new Error('INVALID');
     const reply = clean_(d.reply,160).toLowerCase(), details = clean_(d.details,900);
@@ -111,7 +112,7 @@ function doPost(e) {
     });
     return json_({ok:true,receipt:result});
   } catch (err) {
-    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE','SESSION_EXPIRED','SCHEDULE_CONFLICT'].includes(err.message) ? err.message : 'UNAVAILABLE'});
+    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE','SESSION_EXPIRED','SCHEDULE_CONFLICT','CODE_INVALID','CODE_EXPIRED'].includes(err.message) ? err.message : 'UNAVAILABLE'});
   }
 }
 function onOpen() {
@@ -129,6 +130,7 @@ function ensureRetention_() {
 function enableManagement() {
   owner_();
   lock_(ensureRetention_);
+  lock_(ensurePartnerSheets_);
   expireInquiries_();
   return true;
 }
@@ -136,6 +138,7 @@ function expireInquiries_() {
   lock_(() => {
     const sh = sheet_('공연문의'), rows = rows_(sh,13), cutoff = Date.now() - 90*86400000;
     for (let i=rows.length-1;i>=0;i--) if (Date.parse(rows[i][1]) < cutoff) sh.deleteRow(i+2);
+    expirePartners_();
   });
 }
 function adminLoad() {
@@ -146,7 +149,7 @@ function adminLoad() {
     id:r[0], time:r[1], status:r[2], program:r[3], org:r[4], date:r[5], place:r[6], attendees:r[7], reply:r[8], details:r[9], memo:r[10], version:r[12],
   })), posts:rows_(sheet_('소식과 일정'),10).reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
-  })), prices:prices_(), calendar:calendar };
+  })), prices:prices_(), calendar:calendar, partners:partnerList_() };
 }
 function adminPrice(d) {
   owner_();

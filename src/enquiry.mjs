@@ -42,5 +42,6 @@ export function enquiries(c,venueDates) {
  <a class="text-link" href="privacy.html">${t('개인정보 안내 보기','Read the privacy notice')}</a>
  <div class="actions"><button type="submit" class="button vermilion">${t('문의 접수하기','Send enquiry')}</button></div><div id="submit-result" class="form-status" role="status" tabindex="-1"></div></form></div>
  <aside class="note-panel visit-contact"><h3>${t('협회 사무국','Association office')}</h3><a href="${tel}">${t(phone,'+82 51 555 0092')}</a><a href="mailto:${email}">${email}</a>
- <p>${t('문의 접수 후 사무국과 일정·인원·편성을 확인합니다. 별도 시설의 예약은 해당 운영처에서 진행해 주세요.','The office will confirm dates, group size and format. Reserve other venues directly with their operators.')}</p>${button('fees.html',t('정찰가 확인','View fees'),'outline')}</aside></section>`;
+ <p>${t('문의 접수 후 사무국과 일정·인원·편성을 확인합니다. 별도 시설의 예약은 해당 운영처에서 진행해 주세요.','The office will confirm dates, group size and format. Reserve other venues directly with their operators.')}</p>${button('fees.html',t('정찰가 확인','View fees'),'outline')}
+ <div class="trade-note"><h3>${t('여행사이신가요?','Travel agency?')}</h3><p>${t('여행사 전용 단가와 홍보자료는 파트너 신청 후 승인되면 볼 수 있습니다.','Partner rates and promotional material are available once your partner application is approved.')}</p>${button('partners.html',t('여행사 파트너 신청','Apply as a partner'),'outline')}</div></aside></section>`;
 }

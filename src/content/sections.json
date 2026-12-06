@@ -88,5 +88,15 @@
       "동래 다섯 종목의 현장과 협회가 소개하는 공연 영상을 보고 공식 유튜브 채널에서 더 많은 공연을 만나세요.",
       "Watch films of the five traditions and explore the association’s official YouTube channel."
     ]
+  },
+  "partners": {
+    "name": [
+      "여행사 파트너",
+      "Travel trade partners"
+    ],
+    "desc": [
+      "여행사·랜드사를 위한 전용 단가와 홍보자료를 승인된 파트너에게 제공합니다. 신청 후 사무국 승인을 받으면 이메일 코드로 로그인합니다.",
+      "Partner rates and promotional material for travel agencies and ground handlers. Apply, get approved by the office, then sign in with a code sent to your email."
+    ]
   }
 }

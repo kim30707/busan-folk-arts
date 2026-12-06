@@ -1,0 +1,73 @@
+/* Travel-trade partner page: offer, steps, the application and sign-in desk, and the partner-only view. */
+.partner-page { display: grid; gap: clamp(2.6rem, 6vw, 4.8rem); }
+.partner-page h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); margin-bottom: 1.1rem; }
+.partner-intro { display: grid; gap: clamp(2.2rem, 5vw, 3.6rem); }
+.partner-intro[hidden], .partner-desk[hidden] { display: none; }
+
+.partner-offer { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.partner-offer li { background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--tone, #c0261d); border-radius: 8px; padding: 1.25rem 1.2rem 1.35rem; }
+.partner-offer .partner-offer-kit { --tone: var(--action); }
+.partner-offer .partner-offer-date { --tone: var(--jade); }
+.partner-offer h3, .partner-steps h3 { font-size: 1.08rem; line-height: 1.4; margin-bottom: .45rem; }
+.partner-offer p, .partner-steps p { color: var(--muted); font-size: .95rem; }
+
+.partner-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.partner-steps li { counter-increment: step; display: grid; grid-template-columns: 2.4rem 1fr; column-gap: .9rem; padding: 1rem 0 0; border-top: 1px solid var(--line); }
+.partner-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--jade); color: white; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.partner-desk { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3.4rem); align-items: start; }
+.partner-apply, .partner-signin { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.25rem, 3vw, 2.2rem); }
+.partner-signin { position: sticky; top: 1.2rem; background: #eef2f8; border-color: #cfd8e6; }
+.partner-apply > p, .partner-signin > p { color: var(--muted); }
+.partner-signin .field { display: block; margin-top: 1.1rem; }
+.partner-signin .field > span, .partner-apply .field > span { display: block; font-weight: 650; margin-bottom: .3rem; font-size: .95rem; }
+.partner-signin input[name=code] { font-size: 1.35rem; letter-spacing: .35em; font-variant-numeric: tabular-nums; }
+.partner-code-for { margin-top: 1rem; font-weight: 600; }
+.partner-signin .actions, .partner-apply .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+.text-button { background: none; border: 0; padding: .4rem .2rem; color: var(--action); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.partner-office { margin-top: 1.4rem; }
+.partner-notice { background: #fff4e5; border-left: 3px solid #c0261d; padding: 1rem 1.2rem; }
+
+.partner-area { display: grid; gap: clamp(1.8rem, 4vw, 2.8rem); }
+.partner-area[hidden] { display: none; }
+.partner-area-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; padding-bottom: 1.4rem; border-bottom: 2px solid var(--ink); }
+.partner-area-head h2 { margin-bottom: .3rem; }
+.partner-block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; margin-bottom: .6rem; }
+.partner-block-head h3 { font-size: 1.45rem; font-family: var(--serif); }
+.partner-caution { background: #fdf1ef; border-left: 3px solid #c0261d; padding: .8rem 1rem; font-size: .93rem; margin-bottom: 1rem; }
+.partner-table-wrap { overflow-x: auto; }
+.partner-rates { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.partner-rates th, .partner-rates td { text-align: left; vertical-align: top; padding: .8rem .9rem; border-bottom: 1px solid var(--line); }
+.partner-rates thead th { font-size: .82rem; color: var(--subtle); font-weight: 650; border-bottom: 1px solid var(--ink); }
+.partner-rates tbody th { font-weight: 650; }
+.partner-rates td:last-child { color: var(--muted); font-size: .9rem; }
+.partner-amount { display: flex; gap: .45rem; align-items: baseline; white-space: nowrap; }
+.partner-amount small { color: var(--subtle); font-size: .78rem; }
+.partner-rate { background: #f4f7fb; }
+.partner-rate b { color: #9b1c15; font-variant-numeric: tabular-nums; }
+.partner-muted, .partner-empty { color: var(--subtle); }
+.partner-empty { padding: 1rem 0; }
+
+.partner-files { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.partner-files li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; }
+.partner-files li.partner-empty { display: block; grid-column: 1 / -1; background: none; border: 0; padding: 0; }
+.partner-files h4 { margin: .15rem 0; font-size: 1.02rem; }
+.partner-files p { color: var(--muted); font-size: .9rem; }
+.partner-files .button { flex-shrink: 0; min-height: 2.6rem; padding-inline: 1rem; }
+.partner-kind { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--action); background: #e9edfa; border-radius: 4px; padding: .1rem .45rem; }
+
+@media (max-width: 960px) {
+  .partner-desk { grid-template-columns: 1fr; }
+  .partner-signin { position: static; order: -1; }
+}
+@media (max-width: 760px) {
+  .partner-offer, .partner-files, .partner-steps { grid-template-columns: 1fr; }
+  .partner-rates thead { display: none; }
+  .partner-rates tr { display: grid; grid-template-columns: 1fr 1fr; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  .partner-rates th, .partner-rates td { border: 0; padding: .25rem .4rem; }
+  .partner-rates tbody th { grid-column: 1 / -1; font-size: 1rem; }
+  .partner-rates td::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--subtle); }
+  .partner-rates td:last-child { grid-column: 1 / -1; }
+  .partner-rates td:last-child:empty { display: none; }
+  .partner-files li { flex-direction: column; align-items: start; }
+}
