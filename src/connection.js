@@ -44,6 +44,7 @@
       const data=await response.json();
       if(data.service!=='busan-folk-arts'||!data.ok||!Array.isArray(data.prices)) throw Error();
       for(const row of data.prices) prices.set(row.key,row);
+      document.dispatchEvent(new CustomEvent('association-prices',{detail:data.prices}));
       for(const el of elements) {
         const row=prices.get(el.dataset.priceKey);if(!row) continue;
         const key=el.dataset.priceField;
@@ -72,11 +73,18 @@
     }
     filterOffers();
     const prefill=options.find(o=>o.value===query.get('offer')&&!o.hidden);if(prefill)fields.offer.value=prefill.value;
+    const requested = new Set((query.get('items') || '').split(','));
+    const estimate = options.filter(option => option.value && requested.has(option.value));
+    if (estimate.length && !fields.details.value.trim()) {
+      fields.details.value = t('견적함 선택 항목','Selected programmes') + '\n' +
+        estimate.map(option => '• ' + option.textContent.trim()).join('\n');
+    }
     showSelectedFee();
     const language=document.querySelector('[data-language]'), other=language.getAttribute('href');
     function syncLanguage() {
       const q=new URLSearchParams();
       for(const k of ['program','offer','route','date']) if(fields[k].value)q.set(k,fields[k].value);
+      if(estimate.length)q.set('items',estimate.map(option=>option.value).join(','));
       language.href=other+'?'+q.toString();
     }
     syncLanguage();fields.program.addEventListener('change',filterOffers);
@@ -113,7 +121,7 @@
     });
     form.hidden=false;
   }
-  if(elements.length||feeds.length||form) {
+  if(elements.length||feeds.length||form||document.getElementById('estimate-data')) {
     refresh();
     window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

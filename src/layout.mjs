@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
-export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js'];
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','editorial.css','editorial.js'];
 const calendarTools=readFileSync(new URL('../backend/MonthCalendar.html',import.meta.url),'utf8');
 const assetVersions = new Map(browserAssetNames.map(file => {
   const bytes = readFileSync(new URL(file, import.meta.url));
@@ -122,7 +122,7 @@ function footer(c) {
     <a href="#top">${t('맨 위로', 'Back to top')}</a></div></footer>`;
 }
 
-export function documentShell(c, body, metadata) {
+export function documentShell(c, body, metadata, editorial = false) {
   const title = `${heading(c)} | ${c.v(org)}`;
   return `<!doctype html>
 <html lang="${c.lang}" id="top"><head>
@@ -134,6 +134,7 @@ export function documentShell(c, body, metadata) {
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
 <link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}">${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
+${editorial ? `<link rel="stylesheet" href="${c.asset('editorial.css')}"><script defer src="${c.asset('editorial.js')}"></script>` : ''}
 </head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}</body></html>
 `;
 }

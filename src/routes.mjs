@@ -1,7 +1,7 @@
 import { button, escape } from './layout.mjs';
 
 const park='https://www.visitbusan.net/index.busan?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=397';
-const destinations=[
+export const destinations=[
   ['금정산·금강공원','Geumjeongsan & Geumgang Park','예술관에서 금강공원 숲길로 이어집니다. 산행을 더하려면 일행의 보행 능력과 당일 탐방로 개방 상태부터 확인하세요.','Walk from the centre into Geumgang Park. For a longer mountain walk, check trail access and your group’s walking ability.','금강공원 입장 무료','Free park entry',park],
   ['금강공원 케이블카','Geumgang Park cable car','금정산 위에서 부산을 바라보는 코스입니다. 매주 월요일 휴무이며 월요일이 공휴일이면 다음 날 쉽니다. 기상과 점검에 따른 운행 여부는 051-552-1761로 확인하세요.','Ride up for views of Busan. Normally closed Monday, or the following day when Monday is a holiday. Confirm weather and operations on +82 51 552 1761.','대인 왕복 11,000원 · 소인 왕복 8,000원','Adult return ₩11,000 · child return ₩8,000',park],
   ['허심청 · 동래온천','Hurshimchung hot springs','온천장 일대에서 온천욕을 즐길 수 있습니다. 온천 일반 이용과 찜질 시설은 요금이 구분됩니다. 단체는 호텔농심 이용안내를 확인하세요.','A hot-spring bath in Oncheonjang. Sauna clothing and additional facilities have separate charges. Hotel Nongshim lists group rates.','일반 주중 15,000원 · 주말·공휴일 18,000원','Adult weekday ₩15,000 · weekend/holiday ₩18,000','https://www.hotelnongshim.com/kr/index.php?pCode=spa_guide'],

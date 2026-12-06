@@ -5,6 +5,7 @@ import { arts, connection, email, hall, map, media, official, org, pages, sectio
 import { browserAssetNames, context, description, documentShell, escape, heading } from './src/layout.mjs';
 import { home } from './src/home.mjs';
 import { programme, tradition, visit } from './src/pages.mjs';
+import { editorialPage } from './src/editorial.mjs';
 
 import { venueCalendar } from './scripts/venue-calendar.mjs';
 import { enquiries } from './src/enquiry.mjs';
@@ -138,7 +139,8 @@ if (process.env.SYNC_VENUE === '1') {
 // Render and validate shared content before touching the output.
 const entries = languages.flatMap(lang => pages.map(slug => {
   const c = context(lang,slug);
-  return [fileName(lang,slug), documentShell(c,render(c),publicMeta(c))];
+  const editorial = editorialPage(c);
+  return [fileName(lang,slug), documentShell(c,editorial ?? render(c),publicMeta(c),editorial !== null)];
 }));
 const source = join(root,'src');
 await mkdir(join(output,'en'),{recursive:true});
