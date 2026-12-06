@@ -1,5 +1,5 @@
 'use strict';
-// Home page motion: hero slideshow, counters, purpose finder, reveals and click-to-play films.
+// Home page motion: hero slideshow, purpose finder, reveals and click-to-play films.
 (() => {
   const root = document.documentElement;
   const ko = root.lang === 'ko';
@@ -69,7 +69,7 @@
     }
   }
 
-  /* One observer adds .in-view once, for counters, bars, lines and headings. */
+  /* One observer adds .in-view once, for bars, lines and headings. */
   const once = (elements, handler, options = { threshold: .35 }) => {
     if (!('IntersectionObserver' in window)) { elements.forEach(handler); return; }
     const observer = new IntersectionObserver(entries => {
@@ -77,21 +77,6 @@
     }, options);
     elements.forEach(el => observer.observe(el));
   };
-
-  /* Counters rise from a nearby start so years still read as years. */
-  if (motion) {
-    const counters = [...document.querySelectorAll('[data-count]')];
-    once(counters, el => {
-      const target = Number(el.dataset.count), from = target > 1000 ? target - 65 : 0, start = performance.now(), length = 1500;
-      el.textContent = String(from);
-      const frame = now => {
-        const p = Math.min((now - start) / length, 1), eased = 1 - Math.pow(1 - p, 4);
-        el.textContent = String(Math.round(from + (target - from) * eased));
-        if (p < 1) requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
-    }, { threshold: .6 });
-  }
 
   /* Reveals */
   const heads = [...document.querySelectorAll('.lp-sec .lp-head')];

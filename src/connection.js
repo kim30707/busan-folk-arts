@@ -103,6 +103,9 @@
       event.preventDefault();if(send.disabled||!form.reportValidity())return;
       const payload=Object.fromEntries(new FormData(form));
       const extra=['offer','route'].filter(k=>fields[k].value).map(k=>fields[k].selectedOptions[0].textContent);
+      // The budget travels as a line of the message, so the enquiry sheet needs no new column.
+      const budget=(payload.budget||'').trim();delete payload.budget;
+      if(budget)extra.push(t('예상 예산','Budget')+': '+budget);
       payload.details=[...extra,payload.details.trim()].filter(Boolean).join('\n');
       if(!fields.details.value.trim()) {fields.details.focus();return;}
       payload.consent='2026-12-06';payload.action='inquiry';payload.requestId=requestId;

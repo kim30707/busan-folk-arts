@@ -25,6 +25,7 @@ export function enquiries(c,venueDates) {
  ${field(t('기관·단체명','Organisation or group'),'<input name="organization" autocomplete="organization" maxlength="120">')}
  ${field(t('지역·장소','City or venue'),'<input name="place" maxlength="120">')}
  ${field(t('예상 인원','Estimated group size'),'<input name="attendees" maxlength="45">')}
+ ${field(t('예상 예산','Budget'),`<input name="budget" maxlength="45" placeholder="${t('예: 200만원 내외, 미정','e.g. ₩2 million, not set')}">`)}
  ${field(t('회신 이메일 (필수)','Reply email (required)'),'<input name="reply" type="email" autocomplete="email" maxlength="160" required>',true)}
  ${field(t('문의 내용 (필수)','Message (required)'),`<textarea name="details" rows="5" maxlength="650" required placeholder="${t('희망 종목, 인원이나 행사 목적을 적어주세요.','Tell us about your group and event.')}"></textarea>`,true)}</div>
  <label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>

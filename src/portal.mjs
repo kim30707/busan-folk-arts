@@ -41,7 +41,7 @@ function admin(c,venueDates) {
 function privacy(c) {
   const {t}=c;
   const pairs=[
-    [t('수집 항목','Information collected'),t('필수 항목은 회신 이메일과 문의 내용입니다. 선택한 프로그램과 동의 시각·버전, 접수번호를 기록합니다. 기관·단체명, 희망일, 지역·장소, 예상 인원과 연계 코스는 선택 입력입니다.','Your reply email and message are required. We record your programme selection, reference number and consent time/version. Organisation, date, place, group size and itinerary are optional.')],
+    [t('수집 항목','Information collected'),t('필수 항목은 회신 이메일과 문의 내용입니다. 선택한 프로그램과 동의 시각·버전, 접수번호를 기록합니다. 기관·단체명, 희망일, 지역·장소, 예상 인원·예산과 연계 코스는 선택 입력입니다.','Your reply email and message are required. We record your programme selection, reference number and consent time/version. Organisation, date, place, group size, budget and itinerary are optional.')],
     [t('이용 목적·보관','Use and retention'),t('문의 답변, 일정·편성 조율, 중복 접수 방지를 위해 협회 전용 비공개 Google 시트에 보관합니다. 접수일부터 90일이 지난 자료는 매일 실행되는 삭제 작업에서 정리합니다.','Enquiries are stored in a private, dedicated Google Sheet for replies, planning and duplicate prevention. A daily job removes records older than 90 days.')],
     [t('동의와 삭제 요청','Consent and deletion'),t('동의는 선택할 수 있으며 온라인 문의 접수에는 동의가 필요합니다. 열람·정정·삭제를 원하시면 접수번호와 함께 협회 사무국으로 연락해 주세요.','Consent is required for an online submission. To request access, correction or deletion, contact the office with your reference number.')],
     [t('영상과 외부 서비스','Films and external services'),t('유튜브 영상은 재생 버튼을 눌렀을 때 외부 플레이어가 연결됩니다. 외부 시설과 예매처의 예약·결제에는 해당 운영처의 안내가 적용됩니다.','The external YouTube player loads when you select a video. Outside venues and ticketing providers handle their own bookings and payments.')],

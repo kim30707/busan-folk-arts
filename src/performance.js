@@ -46,58 +46,18 @@ function markSection() {
 }
 
 function setUpAudienceExamples() {
-  const guide=programme.querySelector('[data-audience-guide]');
-  if (!guide) return;
-  const choices=[...guide.querySelectorAll('[data-audience-choice]')];
-  const examples=[...guide.querySelectorAll('[data-audience-example]')];
-  const list=guide.querySelector('.audience-choices');
-  list.setAttribute('role','tablist');
-  guide.querySelector('.scenario-panels').classList.add('enhanced');
-  for (const choice of choices) {
-    choice.setAttribute('role','tab');
-    choice.setAttribute('aria-controls','example-'+choice.dataset.audienceChoice);
-  }
-  for (const example of examples) {
-    example.setAttribute('role','tabpanel');
-    example.setAttribute('aria-labelledby','choice-'+example.dataset.audienceExample);
-  }
-  function select(key) {
-    for (const choice of choices) {
-      const selected=choice.dataset.audienceChoice===key;
-      choice.setAttribute('aria-selected',String(selected));
-      choice.tabIndex=selected?0:-1;
-    }
-    for (const example of examples) {
-      const selected=example.dataset.audienceExample===key;
-      example.hidden=!selected;
-      example.classList.toggle('is-selected',selected);
-    }
-  }
+  // Every group is on the board; a link such as #example-company brings its card into view and marks it.
   function followHash() {
     const target=document.getElementById(location.hash.slice(1));
+    for (const card of programme.querySelectorAll('[data-audience-example].is-targeted')) card.classList.remove('is-targeted');
     if (target?.matches('[data-audience-example]')) {
-      select(target.dataset.audienceExample);
-      target.scrollIntoView({block:'nearest'});
+      target.classList.add('is-targeted');
+      target.scrollIntoView({block:'center'});
     }
     if (target?.matches('details.learn-disclosure')) target.open=true;
   }
-  select(guide.dataset.first);
   followHash();
   window.addEventListener('hashchange',followHash);
-  for (const [index,choice] of choices.entries()) {
-    choice.addEventListener('click',event=>{
-      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
-      event.preventDefault();select(choice.dataset.audienceChoice);
-      history.replaceState(history.state,'',choice.hash);
-    });
-    choice.addEventListener('keydown',event=>{
-      const offset={ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:choices.length-1}[event.key];
-      if(offset===undefined) return;
-      event.preventDefault();
-      const next=choices[(offset+choices.length)%choices.length];
-      next.click();next.focus({preventScroll:true});
-    });
-  }
 }
 
 function animateGuide() {
