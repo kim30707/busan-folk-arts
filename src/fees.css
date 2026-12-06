@@ -161,3 +161,6 @@
 .field-check input {width:1.15rem;height:1.15rem;accent-color:#2644a0}
 @media (prefers-reduced-motion:no-preference) {.quote-box.is-updated .quote-total strong {animation:quote-pop .45s cubic-bezier(.2,.8,.2,1)}}
 @keyframes quote-pop {from {opacity:.35;transform:translateY(4px)} to {opacity:1;transform:none}}
+
+.fb-asof {margin:.7rem 0 0;font-size:.88rem;color:rgba(255,255,255,.72)}
+.fee-board .questions {max-width:60rem;margin-inline:auto}
