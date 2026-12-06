@@ -6,40 +6,7 @@
   const one = selector => guide.querySelector(selector);
   const ko = document.documentElement.lang === 'ko';
   const t = (a,b) => ko ? a : b;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const won = value => t(value.toLocaleString('ko-KR') + '원', '₩' + value.toLocaleString('en-US'));
-
-  const slideTitle = one('#hero-slide-title');
-  if (slideTitle) {
-    const slides = [
-      ['부산광역시 무형유산 · 부채를 든 홀춤',slideTitle.textContent,one('#hero-slide-lead').textContent,'동래한량춤 · 부채를 든 홀춤','hallyang-hero','hallyangchum'],
-      ['부산광역시 무형유산 · 동래 교방의 북춤','큰북을 에워싼\n여덟 무원의 춤','원무 네 명과 협무 네 명이 대형을 바꿉니다. 춤사위가 북소리로 이어지는 순간을 무대 도해와 영상으로 만나 보세요.','동래고무 · 여덟 무원과 중앙의 북','gomu-poster','gomu'],
-      ['부산광역시 무형유산 · 흰 도포의 학춤','흰 소매를 펼쳐\n학의 날개를 그리다','검은 갓 아래로 흰 도포의 넓은 소매가 열립니다. 발디딤과 날갯짓을 따라 동래학춤의 움직임을 살펴보세요.','동래학춤 · 소매로 그리는 날갯짓','hakchum-poster','hakchum'],
-    ];
-    let current = 0;
-    const nums = all('.hero-num-btn');
-    function selectSlide(index) {
-      current = (index + slides.length) % slides.length;
-      const [tag,title,lead,caption,img,slug] = slides[current];
-      one('#hero-slide-num').textContent = '0' + (current+1) + ' / 03';
-      one('#hero-slide-tag').textContent = tag;
-      slideTitle.textContent = title;
-      one('#hero-slide-lead').textContent = lead;
-      one('#hero-slide-caption').textContent = caption + ' / 공연 안내 이미지';
-      const picture = one('#hero-slide-img');
-      picture.src = 'media/editorial/' + img + '.webp';
-      picture.alt = caption + ' · 편집 포스터';
-      one('#hero-slide-cta').href = slug + '.html';
-      if (!reduceMotion.matches) picture.animate([{opacity:0.58},{opacity:1}],{duration:320});
-      nums.forEach((b,i) => {b.classList.toggle('active',i===current); b.setAttribute('aria-pressed',String(i===current));});
-    }
-    nums.forEach((b,i) => b.setAttribute('aria-label',slides[i][3]));
-    selectSlide(0);
-    all('[data-slide]').forEach(b => b.addEventListener('click',() => {
-      const target = b.dataset.slide;
-      selectSlide(target === 'prev' ? current-1 : target === 'next' ? current+1 : Number(target));
-    }));
-  }
 
   const filters = all('[data-filter-btn]');
   const cards = all('[data-work-card]');

@@ -86,9 +86,9 @@ export const booklets = [
 ];
 
 export const slides = [
-  { art: 'hallyangchum', image: 'fan-close' },
-  { art: 'gomu', image: 'drum-yard' },
-  { art: 'hakchum', image: 'crane' },
+  { art: 'hallyangchum', image: 'fan-close', intro: ['부채와 도포자락으로 그리는 동래의 풍류.', 'A folding fan traces the rhythm of a solo dance.'] },
+  { art: 'gomu', image: 'drum-yard', intro: ['큰북을 에워싼 여덟 무원의 북춤.', 'Eight dancers circle a great drum.'] },
+  { art: 'hakchum', image: 'crane', intro: ['흰 도포의 소매로 펼치는 학의 날갯짓.', 'White sleeves unfold like a crane’s wings.'] },
 ];
 export const sections = readContent('sections');
 export const pages = ['index', ...Object.keys(arts), ...Object.keys(services), ...Object.keys(sections), 'visit', 'inquire'];

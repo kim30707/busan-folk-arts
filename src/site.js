@@ -37,25 +37,46 @@ function setUpMenu() {
 }
 
 function setUpCover(controls) {
-  const scenes = [...document.querySelectorAll('[data-scene]')];
-  const counter = controls.querySelector('[data-current]');
-  const status = document.querySelector('[data-slide-status]');
-  let current = 0;
-  controls.addEventListener('click', event => {
-    const step = event.target.closest('button[data-step]');
-    if (!step) return;
-    scenes[current].hidden = true;
-    current = (current + Number(step.dataset.step) + scenes.length) % scenes.length;
-    const scene = scenes[current];
+  const cover = controls.closest('.cover');
+  const scenes = [...cover.querySelectorAll('[data-scene]')];
+  const choices = controls.querySelectorAll('[data-index]');
+  const title = cover.querySelector('h1');
+  const intro = cover.querySelector('.cover-lead');
+  const detail = cover.querySelector('.cover-detail');
+  const status = cover.querySelector('[data-slide-status]');
+  let visible = 0;
+  let requested = 0;
+
+  async function show(index) {
+    requested = index;
+    if (index === visible) return;
+    const scene = scenes[index];
     const template = scene.querySelector('template');
     if (template) {
       const picture = template.content.cloneNode(true);
       picture.querySelector('img').loading = 'eager';
       template.replaceWith(picture);
     }
+    const img = scene.querySelector('img');
+    if (!img.complete && img.decode) await img.decode().catch(() => {});
+    if (requested !== index) return;
+    scenes[visible].hidden = true;
     scene.hidden = false;
-    counter.textContent = String(current + 1).padStart(2, '0');
-    status.textContent = `${current + 1} / ${scenes.length} · ${scene.querySelector('.scene-name').textContent}`;
+    visible = index;
+    title.textContent = scene.dataset.title;
+    intro.textContent = scene.dataset.intro;
+    detail.setAttribute('href', scene.dataset.href);
+    choices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === index)));
+    status.textContent = `${scene.dataset.title} · ${index + 1} / ${scenes.length}`;
+    cover.classList.add('cover-browsed');
+  }
+
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const index = button.hasAttribute('data-index') ? Number(button.dataset.index)
+      : (requested + Number(button.dataset.step) + scenes.length) % scenes.length;
+    show(index);
   });
   controls.hidden = false;
 }

@@ -1,10 +1,3 @@
-@font-face {
-  font-family: 'Programme title';
-  src: url('media/type/performance-title.woff2') format('woff2');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
 .performance-page :is(#overview,#visual,#gallery,#watch,#fees) { scroll-margin-top: 4rem; }
 .programme-cover { background: var(--sheet); padding-bottom: clamp(1.2rem,2.6vw,2.6rem); }
 .programme-crumb { display: flex; justify-content: space-between; align-items: center; gap: .8rem; position: relative; z-index: 4; }

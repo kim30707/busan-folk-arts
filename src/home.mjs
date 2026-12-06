@@ -1,29 +1,30 @@
-import { arts, board, booklets, history, inquiry, media, notices, services, slides } from './catalog.mjs';
+import { arts, board, booklets, history, notices, services, slides } from './catalog.mjs';
 import { quickBoard } from './news.mjs';
-import { button, contactBand, escape, photo, photoCredit, questions } from './layout.mjs';
+import { contactBand, escape, photo, photoCredit, questions } from './layout.mjs';
 
-function cover(c) {
-  const {t, v} = c;
-  const panels = slides.map(({art, image}, index) => {
-    const picture = photo(c, image, { sizes: '(max-width: 650px) 100vw, 81vw', high: index === 0 });
-    return `<figure class="cover-scene scene-${image}" data-scene ${index ? 'hidden' : ''}>
-      <div class="cover-photo">${index ? `<template>${picture}</template>` : picture}</div>
-      <figcaption><span class="scene-name">${escape(v(arts[art].name))}</span><span class="scene-credit">
-        <a href="${escape(media[image].post)}">${t('제57주년 동래민속예술축제 · 협회 사진', 'Dongnae Folk Arts Festival · Association archive')}</a>
-        <time datetime="2022-05-07">2022.05.07</time></span></figcaption></figure>`;
+export function cover(c) {
+  const { t, v } = c;
+  const [first] = slides;
+  const scenes = slides.map(({ art, image, intro }, index) => {
+    const picture = photo(c, image, { sizes: '(max-width: 650px) max(100vw, 80vh), 100vw', high: index === 0 });
+    return `<div class="cover-photo scene-${image}" data-scene data-title="${escape(v(arts[art].name))}"
+      data-intro="${escape(v(intro))}" data-href="${art}.html"${index ? ' hidden' : ''}>
+      ${index ? `<template>${picture}</template>` : picture}</div>`;
   }).join('');
-  return `<section class="cover" aria-labelledby="cover-title">${panels}
+  const choices = slides.map(({ art }, index) => `<button type="button" data-index="${index}"
+    aria-label="${escape(v(arts[art].name))}" aria-pressed="${index === 0}"><span aria-hidden="true"></span></button>`).join('');
+  return `<section class="cover" aria-label="${t('추천 공연', 'Featured performances')}">${scenes}
     <div class="wrap cover-content"><div class="cover-copy">
-      <p class="cover-kicker"><span aria-hidden="true"></span>${t('부산민속예술보존협회', 'Busan Folklore Conservation Association')}</p>
-      <h1 id="cover-title">${t('동래의<br>다섯 마당', 'Five traditions<br>of Dongnae')}</h1>
-      <p class="cover-lead">${t('말뚝이의 재담에서 부채 끝의 춤사위까지, <br>부산 동래가 이어 온 다섯 전통예술을 만납니다.', 'From the quick wit of a masked servant to the sweep of a folding fan, discover the folk arts of Busan’s Dongnae district.')}</p>
-      <div class="cover-buttons">${button(inquiry(), t('초청·공연 문의', 'Invite a performance'), 'vermilion')}${button('traditions.html', t('다섯 종목 만나보기', 'Explore the five traditions'), 'ghost')}</div>
-    </div></div>
-    <div class="wrap cover-controls-wrap"><div class="cover-controls" data-carousel-controls hidden role="group" aria-label="${t('축제 사진 탐색', 'Browse festival photographs')}">
-      <button type="button" data-step="-1" aria-label="${t('이전 사진', 'Previous photograph')}"><span class="chevron back" aria-hidden="true"></span></button>
-      <span class="cover-count" aria-hidden="true"><b data-current>01</b><i></i>03</span>
-      <button type="button" data-step="1" aria-label="${t('다음 사진', 'Next photograph')}"><span class="chevron" aria-hidden="true"></span></button>
-    </div><span class="sr" aria-live="polite" data-slide-status></span></div></section>`;
+      <h1 id="cover-title">${escape(v(arts[first.art].name))}</h1>
+      <p class="cover-lead">${escape(v(first.intro))}</p>
+      <a class="cover-detail" href="${first.art}.html" aria-labelledby="cover-title cover-detail-label">
+        <span id="cover-detail-label">${t('공연 상세보기', 'Performance details')}</span><span aria-hidden="true">→</span></a>
+    </div>
+    <div class="cover-controls" data-carousel-controls hidden role="group" aria-label="${t('추천 공연 선택', 'Choose a featured performance')}">
+      <button type="button" data-step="-1" aria-label="${t('이전 공연', 'Previous performance')}"><span class="chevron back" aria-hidden="true"></span></button>
+      ${choices}
+      <button type="button" data-step="1" aria-label="${t('다음 공연', 'Next performance')}"><span class="chevron" aria-hidden="true"></span></button>
+    </div></div><span class="sr" data-slide-status aria-live="polite" aria-atomic="true"></span></section>`;
 }
 
 export function collection(c) {

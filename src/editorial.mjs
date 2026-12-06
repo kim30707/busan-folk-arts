@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { arts, board, email, history, services } from './catalog.mjs';
 import { contactBand, escape, questions, records } from './layout.mjs';
 import { feeFor, fees, amount, note, policy, terms } from './pricing.mjs';
-import { programmes, archive } from './home.mjs';
+import { cover, programmes, archive } from './home.mjs';
 import { boardList, quickBoard } from './news.mjs';
 import { audienceGuide, exampleLinks } from './audience-guide.mjs';
 import { destinations } from './routes.mjs';
@@ -23,6 +23,7 @@ function renderSlot(c, name, key, field) {
   }
   if (name === 'policy') return policy(c);
   if (name === 'terms') return terms(c);
+  if (name === 'home-cover') return cover(c);
   if (name === 'home-notices') return boardList(c,true);
   if (name === 'group-examples') return exampleLinks(c,c.slug);
   if (name === 'about-links') return '<div class="edition-references">' + link(history,'협회 연혁') + link('visit.html','예술관 교통·주차 안내') + link('mailto:' + email,'사무국 이메일') + '</div>';
