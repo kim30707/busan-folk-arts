@@ -3,20 +3,12 @@ import { address, arts, board, connection, email, hall, history, info, org, sect
 import { archive, collection, programmes } from './home.mjs';
 import { boardList } from './news.mjs';
 import { button, crumbs, escape, heading, photo, records } from './layout.mjs';
-import { policy, pricingTable, terms } from './pricing.mjs';
 import { routeContent } from './routes.mjs';
 import { filmContent } from './films.mjs';
 import { exampleLinks } from './audience-guide.mjs';
 
 function banner(c) {
   return `<header class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(c.v(org))}</p><h1>${escape(heading(c))}</h1><p>${escape(c.v(sections[c.slug].desc))}</p></div></header>`;
-}
-function feePage(c) {
-  const groups=[['traditions',c.t('전승 종목', 'Five traditions')],...Object.entries(services).map(([k,v])=>[k,c.v(v.name)])];
-  return `<section class="wrap section-pad">${policy(c)}${terms(c)}
-    <nav class="inline-links fee-jumps" aria-label="${c.t('요금 분류','Fee categories')}">${groups.map(([key,title])=>`<a href="#fee-${key}">${escape(title)}</a>`).join('')}</nav>
-    ${groups.map(([key,title])=>`<section id="fee-${key}" class="fee-group"><h2>${escape(title)}</h2>${pricingTable(c,key)}</section>`).join('')}
-    <p class="link-aside">${c.t('모집 중인 정규 문화대학 강좌는 공지된 수강료를 적용합니다.','The continuing education course follows its published tuition.')} <a class="text-link" href="${escape(board('education',29))}">${c.t('문화대학 수강 안내','Course tuition and enrolment')}</a></p></section>`;
 }
 function about(c) {
   const {t,v}=c;
@@ -56,7 +48,6 @@ export function portal(c,venueDates) {
     case 'programs': body=exampleLinks(c,'programs')+programmes(c)+`<div class="wrap link-aside">${button('fees.html',t('프로그램별 전체 정찰가','All programme fees'),'outline')} ${button('routes.html',t('연계 여행 코스','Local itineraries'),'outline')}</div>`;break;
     case 'news': body=`<section class="wrap section-pad"><h2>${t('공연과 교육 소식','Performance and education notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
     case 'routes': body=routeContent(c);break;
-    case 'fees': body=feePage(c);break;
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
     case 'admin': body=admin(c,venueDates);break;

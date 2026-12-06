@@ -33,7 +33,7 @@ export function pricingTable(c,group) {
   <tbody>${rows.map(row=>`<tr><th scope="row"><a href="${escape(inquiry(feeGroup(row.key))+'&offer='+encodeURIComponent(row.key))}">${escape(c.v(row.name))}</a></th><td data-label="${t('1인','Individual')}">${amount(c,row,'admission')}</td><td data-label="${t('단체·초청','Engagement')}">${amount(c,row,'invitation')}</td><td>${note(c,row)}</td></tr>`).join('')}</tbody></table>`;
 }
 export function terms(c) {
-  return `<p class="fee-terms">${c.t('개별 운영 회차는 1인 요금, 단체 전용 회차는 표시된 정원의 단체 요금 한 가지만 적용합니다. 국내 초청은 부산 시내 한 장소·한 회 기준이며 통상 무대·음향·조명은 주최자가 제공합니다. 타지역 교통·숙박, 추가 장비나 재료는 항목별 금액을 사전 안내하고 동의 후 진행합니다.','Open sessions use the per-person fee. A private group pays the single engagement fee for the stated capacity. Domestic performance rates cover one session at one Busan venue with stage, lighting and sound supplied by the host. Any travel, accommodation, extra materials or equipment are itemised and agreed in advance.')}</p>
+  return `<p class="fee-terms">${c.t('개별 운영 회차는 1인 요금, 단체 전용 회차는 표시된 정원의 단체 요금 한 가지만 적용합니다. 국내 초청은 부산 시내 한 장소·한 회 기준이며 통상 무대·음향·조명은 주최자가 제공합니다. 거리와 지역, 행사 상황에 따라 교통·숙박·추가 회차 등 추가 금액이 붙을 수 있고, 장비·재료 등 추가 품목은 별도 금액입니다. 추가 금액은 항목별로 사전 안내하고 동의 후 진행합니다.','Open sessions use the per-person fee. A private group pays the single engagement fee for the stated capacity. Domestic performance rates cover one session at one Busan venue with stage, lighting and sound supplied by the host. Distance, region and event conditions may add travel, accommodation or extra sessions, and equipment, materials and other extras are charged separately. Every extra is itemised and agreed in advance.')}</p>
     <p class="small" data-feed-status></p>`;
 }
 export function sectionFees(c,group) {

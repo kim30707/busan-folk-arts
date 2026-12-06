@@ -14,17 +14,63 @@
     if (!/^\d+$/.test(String(value))) return t('사무국 확인','Contact office');
     return Number(value)===0?t('무료','Free'):t(Number(value).toLocaleString('ko-KR')+'원','₩'+Number(value).toLocaleString('en-US'));
   }
+  const won=n=>t(n.toLocaleString('ko-KR')+'원','₩'+n.toLocaleString('en-US'));
+  // A published fee for the estimate: a number, null when it does not apply, or 'ask' when the office must confirm.
+  function figure(option,field) {
+    const source=option.dataset[field];
+    if (source==='') return null;
+    const live=prices.get(option.value), value=live && live[field]!=null ? live[field] : source;
+    return /^\d+$/.test(String(value)) ? Number(value) : 'ask';
+  }
+  function capacityOf(option) {
+    const live=prices.get(option.value)?.note || '';
+    const m=live.match(/정원 (\d+)명/) || live.match(/(\d+)명까지/);
+    return Number(m ? m[1] : option.dataset.cap) || 0;
+  }
+  let lastQuote='';
   function showSelectedFee() {
-    if (!form) return;
-    const chosen=fields.offer.selectedOptions[0], box=document.getElementById('offer-price');
-    box.hidden=!chosen?.value;
-    if (box.hidden) return;
-    const live=prices.get(chosen.value), parts=[];
-    for (const [key,label] of [['admission',t('1인','Per participant')],['invitation',t('단체·초청 1회','Per engagement')]]) {
-      const value=live?live[key]:chosen.dataset[key];
-      if(value!==''||chosen.dataset[key]!=='') parts.push(label+' '+money(value));
+    const box=document.getElementById('quote');
+    if (!form || !box) return;
+    const list=box.querySelector('[data-quote-lines]'), totalEl=box.querySelector('[data-quote-total]'), label=box.querySelector('[data-quote-label]');
+    const people=Number(((fields.attendees.value||'').match(/\d+/)||[])[0])||0;
+    const offers=[...fields.offer.options];
+    const keys=[...new Set([fields.offer.value,...(form.quoteItems||[])].filter(Boolean))];
+    const lines=[]; let total=0, open=false, extra=false;
+    const line=(title,detail,value,kind='')=>lines.push({title,detail,value,kind});
+    const day=fields.date?.value ? document.getElementById('cal-selected')?.textContent.trim() : '';
+    line(t('희망일','Preferred date'),'',day||t('날짜 미정','Not decided'));
+    for (const key of keys) {
+      const option=offers.find(o=>o.value===key); if(!option) continue;
+      const name=option.textContent.trim(), group=figure(option,'invitation'), each=figure(option,'admission'), cap=capacityOf(option);
+      if (typeof group==='number') {
+        const times=people && cap && people>cap ? Math.ceil(people/cap) : 1;
+        let detail=times>1 ? t('정원 '+cap+'명 기준 '+times+'회 · 1회 ','Up to '+cap+' a session · '+times+' sessions of ')+won(group) : t('단체·초청 1회','One engagement');
+        if (typeof each==='number' && each>0) detail+=' · '+t('개별 관람·체험 1인 ','per person when open ')+won(each);
+        total+=group*times; line(name,detail,won(group*times));
+      } else if (typeof each==='number') {
+        if (people) {total+=each*people; line(name,t('1인 ','Per person ')+won(each)+' × '+people+t('명',''),won(each*people));}
+        else {open=true; line(name,t('1인 ','Per person ')+won(each),t('인원 입력 시 계산','Add group size'));}
+      } else {open=true; line(name,'',t('사무국 확인','Office confirms'));}
     }
-    box.textContent=parts.join(' · ');
+    if (!keys.length) line(t('공연·체험','Programme'),'',fields.program.value==='general'||fields.program.value==='visit'?t('상담 후 안내','After a conversation'):t('목록에서 선택','Choose from the list'));
+    const region=fields.region?.value;
+    if (region==='busan') line(t('부산 시내','Within Busan'),t('한 장소·한 회 기준','One venue, one session'),t('기본 금액 적용','Base fee applies'));
+    if (region==='korea') {extra=true;line(t('부산 밖 국내','Elsewhere in Korea'),t('거리에 따라 교통·숙박 등','Travel and lodging by distance'),t('+ 추가 금액 별도 안내','+ quoted separately'),'is-extra');}
+    if (region==='abroad') {extra=true;line(t('해외','Overseas'),t('항공·체재·운송 등','Flights, stay and freight'),t('+ 별도 협의','+ agreed separately'),'is-extra');}
+    if (fields.gear?.checked) {extra=true;line(t('장비 필요','Equipment needed'),t('무대·음향·조명 등 추가 품목','Stage, sound, lighting and other extras'),t('+ 별도 금액','+ charged separately'),'is-extra');}
+    const frag=document.createDocumentFragment();
+    for (const item of lines) {
+      const li=document.createElement('li'), b=document.createElement('b'), em=document.createElement('em');
+      if(item.kind)li.className=item.kind;
+      b.textContent=item.title; em.textContent=item.value; li.append(b);
+      if(item.detail){const small=document.createElement('small');small.textContent=item.detail;li.append(small);}
+      li.append(em); frag.append(li);
+    }
+    list.replaceChildren(frag);
+    const text=total ? won(total)+(open||extra?' +':'') : '—';
+    label.textContent=t('기본 금액 합계','Base total')+(extra?t(' · 추가 금액 별도',' · extras on top'):'');
+    if (text!==totalEl.textContent) {totalEl.textContent=text;box.classList.remove('is-updated');void box.offsetWidth;box.classList.add('is-updated');}
+    lastQuote=total ? won(total)+(extra?t(' + 추가 금액 별도',' + extras'):'') : '';
   }
   function renderPost(container,x) {
     const el=document.createElement('article'), title=document.createElement('summary'), detail=document.createElement('details');
@@ -75,6 +121,7 @@
     const prefill=options.find(o=>o.value===query.get('offer')&&!o.hidden);if(prefill)fields.offer.value=prefill.value;
     const requested = new Set((query.get('items') || '').split(','));
     const estimate = options.filter(option => option.value && requested.has(option.value));
+    form.quoteItems = estimate.map(option => option.value);
     if (estimate.length && !fields.details.value.trim()) {
       fields.details.value = t('견적함 선택 항목','Selected programmes') + '\n' +
         estimate.map(option => '• ' + option.textContent.trim()).join('\n');
@@ -94,6 +141,7 @@
     }
     syncLanguage();fields.program.addEventListener('change',filterOffers);
     form.addEventListener('change',()=>{showSelectedFee();syncLanguage()});
+    fields.attendees.addEventListener('input',showSelectedFee);
     let requestId;
     try {requestId=sessionStorage.getItem('busan-folk-inquiry-id')} catch {}
     if(!requestId)requestId=crypto.randomUUID();
@@ -103,6 +151,11 @@
       event.preventDefault();if(send.disabled||!form.reportValidity())return;
       const payload=Object.fromEntries(new FormData(form));
       const extra=['offer','route'].filter(k=>fields[k].value).map(k=>fields[k].selectedOptions[0].textContent);
+      // Region and equipment also travel as lines of the message, like the budget.
+      if(fields.region.value)extra.push(t('공연 지역: ','Region: ')+fields.region.selectedOptions[0].textContent);
+      delete payload.region;delete payload.gear;
+      if(fields.gear.checked)extra.push(t('장비 필요: 무대·음향·조명 등','Equipment needed: stage, sound or lighting'));
+      if(lastQuote)extra.push(t('홈페이지 예상 금액: ','Website estimate: ')+lastQuote);
       // The budget travels as a line of the message, so the enquiry sheet needs no new column.
       const budget=(payload.budget||'').trim();delete payload.budget;
       if(budget)extra.push(t('예상 예산','Budget')+': '+budget);

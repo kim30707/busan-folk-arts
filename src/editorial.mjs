@@ -6,8 +6,9 @@ import { cover, programmes, archive } from './home.mjs';
 import { boardList, quickBoard } from './news.mjs';
 import { audienceGuide, exampleLinks } from './audience-guide.mjs';
 import { destinations } from './routes.mjs';
+import { feeBoard } from './fees-page.mjs';
 
-const pages = ['index', ...Object.keys(arts), 'about', 'news', 'traditions', 'programs', 'schools', 'routes', 'fees', 'home-en'];
+const pages = ['index', ...Object.keys(arts), 'about', 'news', 'traditions', 'programs', 'schools', 'routes', 'home-en'];
 const templates = new Map(pages.map(page => [page, readFileSync(new URL('./editorial/' + page + '.html', import.meta.url), 'utf8')]));
 const noticeLinks = [board('education',29),board('performance',69),board('performance',68),board('performance',67),board('performance',59),history + '&sca=2025'];
 
@@ -40,7 +41,7 @@ function dialogs(c) {
     '<dialog class="edition-dialog estimate-dialog" aria-labelledby="estimate-title"><div class="edition-dialog-head"><h2 id="estimate-title">' +
     t('공연·체험 견적함','Performance & workshop estimate') + '</h2><button type="button" data-dismiss aria-label="' +
     t('견적함 닫기','Close estimate') + '">×</button></div><div class="estimate-body"><p>' +
-    t('각 항목의 단체·초청 1회 기준입니다. 개인 관람과 외부 시설 이용료는 별도로 확인해 주세요.','Each item uses its fee for one group engagement. Check individual admission and outside venue charges separately.') +
+    t('각 항목의 단체·초청 1회 기준입니다. 거리·지역과 행사 상황에 따라 추가 금액이 붙을 수 있고, 장비 등 추가 품목은 별도 금액입니다.','Each item uses its fee for one group engagement. Distance, region and event conditions may add to it, and equipment and other extras are charged separately.') +
     '</p><ul data-estimate-list></ul><p class="estimate-total">' + t('단체 요금 합계','Group fee total') +
     ' <strong data-estimate-total></strong></p><a class="btn-vermilion" data-estimate-inquire href="inquire.html#calendar">' +
     t('빈 일정 확인하고 문의하기 →','Check dates and enquire →') + '</a></div></dialog>' +
@@ -70,6 +71,8 @@ export function editorialPage(c) {
   // The home page is built by landing.mjs as the enquiry desk; its old editorial templates are no longer routed.
   if (c.slug === 'index') return null;
   if (arts[c.slug]) return audienceGuide(c, c.lang === 'ko' ? templates.get(c.slug) : '', dialogs(c));
+  // Both languages share the fee board, so the estimate drawer works in English too.
+  if (c.slug === 'fees') return '<div class="editorial edition-fees">' + feeBoard(c) + dialogs(c) + '</div>';
   const key = c.lang === 'en' ? (c.slug === 'index' ? 'home-en' : '') : c.slug;
   const template = templates.get(key);
   if (!template) return null;
