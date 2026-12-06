@@ -2,7 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arts, connection, email, hall, map, media, official, org, pages, sections, services } from './src/catalog.mjs';
-import { context, description, documentShell, escape, heading } from './src/layout.mjs';
+import { browserAssetNames, context, description, documentShell, escape, heading } from './src/layout.mjs';
 import { home } from './src/home.mjs';
 import { programme, tradition, visit } from './src/pages.mjs';
 
@@ -137,7 +137,7 @@ const entries = languages.flatMap(lang => pages.map(slug => {
 const source = join(root,'src');
 await mkdir(join(output,'en'),{recursive:true});
 await cp(join(source,'media'),join(output,'media'),{recursive:true});
-await Promise.all(['site.css','portal.css','performance.css','performance.js','site.js','connection.js'].map(name => cp(join(source,name),join(output,name))));
+await Promise.all(browserAssetNames.map(name => cp(join(source,name),join(output,name))));
 await Promise.all(entries.map(([file,html]) => writeFile(join(output,file),html)));
 if (base) {
   const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin').map(slug =>

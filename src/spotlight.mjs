@@ -52,6 +52,29 @@ const programmeNotes = {
   },
 };
 
+const galleryNotes = {
+  yaryu: {
+    title:['가까이 보는 탈, 넓게 보는 놀이판','The mask up close, the whole playing space'],
+    labels:[['두 인물의 재담','An exchange in masks'],['춤꾼 한 사람의 몸짓','A single figure at the centre'],['한 마당에 모인 탈','The masked ensemble']],
+  },
+  hakchum: {
+    title:['흰 소매가 그리는 대열','A formation traced by white sleeves'],
+    labels:[['펼쳐진 소매','Open sleeves'],['위에서 본 대열','The formation from above'],['갓 아래 이어지는 팔사위','Arms in line beneath black hats']],
+  },
+  jisinbalgi: {
+    title:['풍물패를 따라 마당으로','Into the courtyard with the ensemble'],
+    labels:[['고깔과 장단','Headdresses and rhythm'],['작은북을 들어 올린 풍물패','Small drums held aloft'],['객석 앞의 마당','Playing before the audience']],
+  },
+  gomu: {
+    title:['무원과 악사가 함께 만드는 북춤','The drum dance from both sides of the stage'],
+    labels:[['북을 에워싼 소매','Sleeves around the drum'],['마당에 펼쳐진 대형','The dancers in formation'],['북춤을 받치는 반주','Accompanying the dance']],
+  },
+  hallyangchum: {
+    title:['부채 끝에서 마당 전체까지','From the tip of a fan to the entire courtyard'],
+    labels:[['도포 위로 펼친 부채','Fans above white robes'],['부채와 고갯짓','A fan and a bow'],['멀리서 본 춤꾼들','The dancers from above']],
+  },
+};
+
 const masks = `<g stroke="currentColor" stroke-width="3" fill="none">
   ${[57,147,237,327].map((x,i)=>`<g transform="translate(${x} 64) rotate(${i%2?5:-6})">
     <g class="guide-mask" style="--beat:${i*120}ms"><path class="mask-edge" d="M-25-25 Q0-38 24-23 Q30 7 6 28 Q-5 36-22 10Z"/>
@@ -126,11 +149,16 @@ export function artGuide(c) {
 }
 
 export function artGallery(c) {
-  const {t,v,slug}=c, art=arts[slug];
-  return `<section id="gallery" class="wrap programme-gallery"><header><div><p class="programme-kicker">${t('협회 사진 기록','From the photo archive')}</p><h2>${t('공연 사진','Performance photographs')}</h2></div>
-      <a class="text-link" href="${escape(media[art.photos[0]].post)}">${t('공식 사진첩','Original gallery')}</a></header>
-    <div class="programme-plates" data-photo-gallery>${art.photos.map(key=>`<figure><a data-gallery-photo href="${c.asset('media/'+key+'.jpg')}" aria-label="${escape(t('사진 크게 보기','Enlarge photograph')+' · '+v(media[key].alt))}">${photo(c,key,{sizes:'(max-width: 720px) 93vw, 50vw'})}</a>
-      <figcaption>${escape(v(media[key].alt))}</figcaption></figure>`).join('')}</div>
+  const {t,v,slug}=c, art=arts[slug], gallery=galleryNotes[slug];
+  const plates = [1,0,2].map((index,position)=>{
+    const key = art.photos[index], label = v(gallery.labels[index]), alt = v(media[key].alt);
+    const sizes = position === 0 ? '(max-width: 720px) 93vw, 58vw' : '(max-width: 720px) 45vw, 29vw';
+    return `<figure><a data-gallery-photo href="${c.asset('media/'+key+'.jpg')}" aria-label="${escape(t('사진 크게 보기','Enlarge photograph')+' · '+label)}">${photo(c,key,{sizes})}</a>
+      <figcaption><strong>${escape(label)}</strong> <span>${escape(alt)}</span></figcaption></figure>`;
+  }).join('');
+  return `<section id="gallery" class="wrap programme-gallery"><header><div><p class="programme-kicker">${t('공연 사진','Performance photographs')}</p><h2>${escape(v(gallery.title))}</h2></div>
+      <a class="text-link" href="${escape(media[art.photos[0]].post)}">${t('협회 사진 기록','Original gallery')}</a></header>
+    <div class="programme-plates" data-photo-gallery>${plates}</div>
     <dialog class="photo-viewer" aria-label="${t('공연 사진 크게 보기','Enlarged performance photographs')}"><div class="viewer-shell">
       <div class="viewer-top"><strong>${escape(v(art.name))}</strong><button type="button" data-viewer-close>${t('닫기','Close')} ×</button></div>
       <figure><img data-viewer-image alt=""><figcaption data-viewer-caption></figcaption></figure>

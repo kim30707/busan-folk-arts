@@ -1,4 +1,12 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
+
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','site.js','connection.js'];
+const assetVersions = new Map(browserAssetNames.map(file => {
+  const bytes = readFileSync(new URL(file, import.meta.url));
+  return [file, createHash('sha256').update(bytes).digest('hex').slice(0,12)];
+}));
 
 export const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -8,7 +16,11 @@ export function context(lang, slug) {
   const v = (pair) => tr(lang, pair);
   return {
     lang, slug, v, t: (ko, en) => v([ko, en]), data: content[lang],
-    asset: (file) => (lang === 'en' ? '../' : '') + file,
+    asset(file) {
+      const path = (lang === 'en' ? '../' : '') + file;
+      const version = assetVersions.get(file);
+      return version ? `${path}?v=${version}` : path;
+    },
     home: (id) => (slug === 'index' ? '' : 'index.html') + '#' + id,
   };
 }
@@ -114,7 +126,7 @@ export function documentShell(c, body, metadata) {
   return `<!doctype html>
 <html lang="${c.lang}" id="top"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f9f8f5">
+<meta name="theme-color" content="#f8fafc">
 <title>${escape(title)}</title><meta name="description" content="${escape(description(c))}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description(c))}">
 <meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(c.v(org))}">

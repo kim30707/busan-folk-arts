@@ -33,7 +33,7 @@ export function collection(c) {
     <div class="section-heading"><div><p class="overline">${t('국가·부산광역시 무형유산', 'National and city heritage')}</p>
     <h2 id="heritage-heading">${t('동래의 전승 종목', 'Traditions of Dongnae')}</h2></div>
     <div class="filters" data-filters hidden role="group" aria-label="${t('종목 분류', 'Filter traditions')}">${filters.map(([key, title]) => `<button type="button" data-filter="${key}" aria-pressed="${key === 'all'}">${title}</button>`).join('')}</div></div>
-    <div class="art-grid">${Object.entries(arts).map(([slug, item]) => `<article class="art-card" data-kind="${item.filter}">
+    <div class="art-grid">${Object.entries(arts).map(([slug, item]) => `<article class="art-card work-${slug}" data-kind="${item.filter}">
       <a href="${slug}.html"><div class="art-photo">${photo(c, item.photos[0], {sizes:'(max-width: 520px) 45vw, (max-width: 930px) 29vw, 19vw', decorative:true})}</div>
       <div class="card-copy"><p class="art-kind">${escape(v(item.kind))}</p><h3>${escape(v(item.name))}</h3><p class="card-desc">${escape(v(item.line))}</p><span class="art-detail-link">${t('공연 상세 보기','Performance details')} <span aria-hidden="true">→</span></span></div></a></article>`).join('')}</div>
     <span class="sr" data-filter-status aria-live="polite"></span></section>`;

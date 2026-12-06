@@ -9,3 +9,17 @@ Node.js 22에서 `node build.mjs`를 실행하면 한국어·영어 정적 홈�
 공개할 소스와 웹용 이미지·영상만 이 저장소에서 관리합니다. 원본 자료, 스프레드시트 식별자를 담은 배포용 Runtime.gs, 로컬 배포 설정과 실제 문의는 프로젝트의 비공개 운영 환경에 있습니다. `backend/`는 배포한 웹앱 소스입니다. 여러 Google 계정으로 로그인한 경우 관리자 입구에서 내 Drive의 운영 시트를 열 수 있습니다. 시트 상단의 **홈페이지 관리 → 관리자 열기**와 **공연요금** 탭을 제공합니다. 웹앱에는 배포 환경에서 `spreadsheetId_()`가 제공됩니다. 공개 접수 API의 매니페스트는 `backend/appsscript.json`입니다. 소유자용 배포는 `backend/owner/appsscript.json`을 사용하며 `MYSELF` 접근과 `USER_ACCESSING` 실행 방식을 적용합니다. 관리자 입구에서 **Google 권한 승인하기**를 누르면 휴대폰 브라우저에서도 Google 계정의 권한을 확인한 뒤 관리자 화면으로 들어갑니다.
 
 영상관의 쇼츠·하이라이트·초청 광고는 2022년 5월 7일 협회 축제 사진을 바탕으로 제작했습니다. Gemini가 컷 순서와 자막 초안을 구성했고 검토한 편집표는 `src/content/film-edits.json`에 있습니다. 재생 파일에는 별도로 제작한 편집용 음향을 사용합니다. 실황 영상은 원래 게시한 유튜브 플레이어와 협회 공식 채널로 연결합니다.
+
+## 공연 상세페이지 디자인 참고
+
+2026년 12월 6일 15시 30분에 표시된 NOL 티켓 뮤지컬 일간 인기순 10건입니다. 각 작품의 대표 포스터, 가격 탐색, ‘상품상세’ 본문을 열어 확인했습니다. 순위와 분류는 해당 시점 예매처 기준입니다. [NOL 티켓 뮤지컬 랭킹](https://nol.yanolja.com/ticket/display/ranking/musical)
+
+| 순위 | 공연 상세 | 순위 | 공연 상세 |
+|---:|---|---:|---|
+| 1 | [스위니토드](https://nol.yanolja.com/ticket/products/26014509) | 6 | [겨울왕국](https://nol.yanolja.com/ticket/products/26007416) |
+| 2 | [레베카](https://nol.yanolja.com/ticket/products/26013993) | 7 | [여신님이 보고 계셔](https://nol.yanolja.com/ticket/products/26014511) |
+| 3 | [오페라의 유령](https://nol.yanolja.com/ticket/products/26013995) | 8 | [캣츠](https://nol.yanolja.com/ticket/products/26013215) |
+| 4 | [미세스 다웃파이어](https://nol.yanolja.com/ticket/products/26014015) | 9 | [최현우 30주년 기념 공연](https://nol.yanolja.com/ticket/products/26007874) |
+| 5 | [시카고](https://nol.yanolja.com/ticket/products/L0000150) | 10 | [로미오와 줄리엣](https://nol.yanolja.com/ticket/products/26015424) |
+
+스위니토드·시카고·겨울왕국은 첫 화면의 포스터에서 영상으로 이동할 수 있었습니다. 레베카·오페라의 유령을 포함한 열 작품 모두 ‘상품상세’에서 세로로 이어지는 공연 이미지를 사용했습니다. 협회는 이 흐름을 공연별 현장사진 표지, 정찰가 두 칸, 관람 도해, 사진 화보, 영상 순으로 구성했습니다. 글과 가격은 휴대폰에서 확대하고 검색할 수 있도록 HTML로 제공합니다. [동래의 다섯 공연](https://kim30707.github.io/busan-folk-arts/traditions.html)
