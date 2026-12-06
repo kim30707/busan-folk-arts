@@ -112,9 +112,14 @@ export function artIntro(c) {
   const otherLanguage = c.lang === 'ko' ? 'en' : 'ko';
   const sections = [['overview',t('작품 소개','Story')], ['visual',t('관람 도해','Guide')],
     ['gallery',t('공연 사진','Photos')], ['watch',t('공연 영상','Film')], ['fees',t('요금 안내','Fees')]];
+  const showsLabel = t('전승 종목별 공연','Browse the five performances');
+  const showLinks = Object.entries(arts).map(([id,other])=>
+    `<a class="work-${id}" href="${id}.html"${id===slug?' aria-current="page"':''}><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">${coverMarks[id]}</svg><span>${escape(v(other.name))}</span></a>`
+  ).join('');
   const switcher = `<details class="show-switcher"><summary>${t('공연 바꾸기','Choose a performance')}</summary>
-    <nav aria-label="${t('전승 종목별 공연','Browse the five performances')}">${Object.entries(arts).map(([id,other])=>`<a class="work-${id}" href="${id}.html"${id===slug?' aria-current="page"':''}><span aria-hidden="true"></span>${escape(v(other.name))}</a>`).join('')}</nav></details>`;
+    <nav aria-label="${showsLabel}">${showLinks}</nav></details>`;
   return `<div class="programme-cover"><div class="wrap programme-crumb">${crumbs(c)}${switcher}</div>
+    <nav class="wrap programme-tabs" aria-label="${showsLabel}">${showLinks}</nav>
     <div class="wrap poster-spread">
       <div class="poster-type"><svg class="poster-mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false">${coverMarks[slug]}</svg><p class="poster-category">${escape(v(level(slug)))}<span aria-hidden="true"> / </span>${escape(v(art.kind))}</p>
         <h1>${escape(v(art.name))}</h1><p class="poster-alternate" lang="${otherLanguage}">${escape(art.name[c.lang==='ko'?1:0])}</p>

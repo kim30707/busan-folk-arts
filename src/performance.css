@@ -15,7 +15,16 @@
 .show-switcher[open] summary::after { transform: rotate(225deg); }
 .show-switcher nav { position: absolute; right: 0; width: max-content; max-width: calc(100vw - 2rem); padding: .3rem; background: #ffffff; box-shadow: 0 .4rem 1.6rem #15221f33; border: 1px solid #b7c2d1; }
 .show-switcher a { padding: .55rem .8rem; display: flex; gap: .65rem; align-items: center; min-height: 2.65rem; text-decoration: none; }
-.show-switcher a span { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: linear-gradient(125deg,var(--stage) 55%,var(--accent) 55%); }
+.show-switcher a svg,.programme-tabs a svg { width: 1.55rem; height: 1.55rem; flex: none; color: var(--stage); fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.programme-tabs { display: none; }
+@media (min-width: 960px) {
+  .show-switcher { display: none; }
+  .programme-tabs { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px; margin-bottom: .8rem; border-bottom: 3px solid var(--stage); }
+  .programme-tabs a { display: flex; justify-content: center; align-items: center; gap: .5rem; padding: .68rem .45rem; background: white; color: #263145; border: 1px solid #d1dbe6; border-bottom: none; text-align: center; font: 700 .9rem/1.35 var(--sans); text-decoration: none; }
+  .programme-tabs a:is(:hover,:focus-visible) { background: var(--sheet); color: var(--stage); }
+  .programme-tabs a[aria-current] { background: var(--stage); border-color: var(--stage); color: white; }
+  .programme-tabs a[aria-current] svg { color: white; }
+}
 .show-switcher a:is(:hover,:focus-visible,[aria-current]) { color: var(--stage); background: var(--sheet); text-decoration: underline; text-underline-offset: .2em; }
 .programme-crumb .breadcrumbs { padding: .8rem 0; font-size: .8rem; color: var(--stage); }
 .poster-spread { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); background: var(--stage); }
@@ -185,7 +194,8 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes poster-ink { from { opacity: .35; transform: translateY(.65rem); } to { opacity: 1; transform: none; } }
-  @keyframes photo-settle { from { transform: scale(1.045); } to { transform: none; } }
+  @keyframes photo-settle { from { transform: scale(1.035); clip-path: inset(0 9% 0 0); } to { transform: none; clip-path: inset(0); } }
+  @keyframes programme-rule { from { transform: scaleX(.12); } to { transform: scaleX(1); } }
   @keyframes programme-enter { from { opacity: .45; transform: translateY(.65rem); } to { opacity: 1; transform: none; } }
   @keyframes trace-line { from { stroke-dasharray: 600; stroke-dashoffset: 600; } to { stroke-dasharray: 600; stroke-dashoffset: 0; } }
   @keyframes mask-sway { 0%,100% { transform: rotate(0); } 28% { transform: rotate(-9deg); } 65% { transform: rotate(7deg); } }
@@ -197,7 +207,8 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
   @keyframes open-photo { from { opacity: .55; transform: scale(.975); } to { opacity: 1; transform: none; } }
   .poster-type h1 { animation: poster-ink .55s ease-out both; }
   .poster-alternate,.poster-line { animation: poster-ink .58s .08s ease-out backwards; }
-  .poster-image img { animation: photo-settle .95s ease-out; }
+  .poster-image img { animation: photo-settle .85s ease-out; }
+  .poster-type::after { transform-origin: left; animation: programme-rule .6s .1s ease-out backwards; }
   .poster-mark path,.poster-mark circle,.poster-mark ellipse { animation: trace-line 1.15s ease-out; }
   .programme-appearing { animation: programme-enter .55s ease-out; }
   .is-tracing .guide-mask { animation: mask-sway .9s var(--beat) ease-in-out; }

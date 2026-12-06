@@ -55,11 +55,11 @@
 .fee-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fee-table tbody,.fee-table tr {display:block}.fee-table tr{border:1px solid var(--line);margin:.7rem 0;padding:.75rem;background:var(--white)}.fee-table tbody th,.fee-table td{display:block;border:none;width:100%;padding:.18rem 0}.fee-table th a{font-size:1.04rem}.fee-table td[data-label]::before{content:attr(data-label) "  ";font-weight:400;color:var(--muted)}.fee-table td:nth-child(4){font-size:.92rem;margin-top:.35rem}.fee-table td[data-label]{display:inline-block;width:auto;margin-right:1rem}}
 @media(max-width:380px){.quick-links{grid-template-columns:1fr}}
 
-.work-yaryu { --stage: #86153f; --accent: #ffb4c1; --second: #fa778f; --tone: #9a2352; --sheet: #ffedf2; --crop: 52% 48%; --photo-base: #ead1db; }
-.work-hakchum { --stage: #004c49; --accent: #98efd8; --second: #4bc6d0; --tone: #00665d; --sheet: #e4f6f1; --crop: 51% 49%; --photo-base: #c0d9d6; }
-.work-jisinbalgi { --stage: #183b99; --accent: #a2eaff; --second: #789fff; --tone: #2349a0; --sheet: #eaf1ff; --crop: 48% 48%; --photo-base: #c5d4ef; }
-.work-gomu { --stage: #572270; --accent: #ffb2e3; --second: #aaa1fa; --tone: #77358c; --sheet: #f5eafa; --crop: 50% 52%; --photo-base: #d9c6e0; }
-.work-hallyangchum { --stage: #152642; --accent: #c4ceff; --second: #65d6e0; --tone: #3e5584; --sheet: #eaf0fa; --crop: 47% 46%; --photo-base: #c0cbdc; }
+.work-yaryu { --stage: #bf1336; --accent: #ffdae2; --second: #fa778f; --tone: #9a2352; --sheet: #ffedf2; --crop: 52% 48%; --photo-base: #ead1db; }
+.work-hakchum { --stage: #006f4f; --accent: #b2f4df; --second: #4bc6d0; --tone: #00665d; --sheet: #e4f6f1; --crop: 51% 49%; --photo-base: #c0d9d6; }
+.work-jisinbalgi { --stage: #053c9d; --accent: #a2eaff; --second: #789fff; --tone: #2349a0; --sheet: #eaf1ff; --crop: 48% 48%; --photo-base: #c5d4ef; }
+.work-gomu { --stage: #7d1c5d; --accent: #ffb2e3; --second: #aaa1fa; --tone: #77358c; --sheet: #f5eafa; --crop: 50% 52%; --photo-base: #d9c6e0; }
+.work-hallyangchum { --stage: #161644; --accent: #c4ceff; --second: #65d6e0; --tone: #3e5584; --sheet: #eaf0fa; --crop: 47% 46%; --photo-base: #c0cbdc; }
 .art-card { background: var(--sheet); border-bottom: 2px solid var(--tone); }
 .art-card .art-photo { position: relative; }
 .art-card .art-photo::after { content: ''; position: absolute; bottom: 0; inset-inline: 0; height: .32rem; background: linear-gradient(to right,var(--stage) 0 54%,var(--accent) 54% 78%,var(--second) 78%); }
