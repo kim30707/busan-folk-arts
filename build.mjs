@@ -107,7 +107,7 @@ function render(c) {
   if (c.slug === 'index') return home(c);
   if (arts[c.slug]) return tradition(c);
   if (services[c.slug]) return programme(c);
-  if (sections[c.slug]) return portal(c);
+  if (sections[c.slug]) return portal(c,venueDates);
   if (c.slug === 'visit') return visit(c);
   if (c.slug === 'inquire') return enquiries(c,venueDates);
   throw new Error('Unmapped page: ' + c.slug);
@@ -142,6 +142,7 @@ const entries = languages.flatMap(lang => pages.map(slug => {
 }));
 const source = join(root,'src');
 await mkdir(join(output,'en'),{recursive:true});
+await writeFile(join(output,'venue-calendar.json'),JSON.stringify(venueDates)+'\n');
 await cp(join(source,'media'),join(output,'media'),{recursive:true});
 await Promise.all(browserAssetNames.map(name => cp(join(source,name),join(output,name))));
 await Promise.all(entries.map(([file,html]) => writeFile(join(output,file),html)));

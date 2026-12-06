@@ -1,3 +1,4 @@
+import { calendarPanel } from './calendar-panel.mjs';
 import { address, arts, board, connection, email, hall, history, info, org, sections, services, tel, phone } from './catalog.mjs';
 import { archive, collection, programmes } from './home.mjs';
 import { boardList } from './news.mjs';
@@ -21,20 +22,20 @@ function about(c) {
   return `<div class="wrap section-pad"><div class="about-grid"><figure>${photo(c,'hall',{high:true})}<figcaption>${escape(v(hall))}</figcaption></figure><div><p class="overline">${t('부산 동래 · 금강공원','Geumgang Park, Dongnae')}</p><h2>${t('동래의 마당을 이어 온 사람들','Keeping Dongnae’s traditions alive')}</h2><p>${t('부산민속예술보존협회는 동래에서 전해 내려온 탈놀이와 풍물, 춤을 보존하고 전승합니다. 부산민속예술관을 중심으로 공개 공연과 전수교육, 학교와 지역축제를 찾아가는 활동을 이어 왔습니다.','The association preserves the mask theatre, ritual music and dance passed down in Dongnae. Its work at the Busan Folk Arts Center extends to public performances, teaching, schools and local festivals.')}</p><p>${t('2025년 9월 27일에는 창립 60주년을 맞아 다섯 전승 종목을 금강공원과 예술관 놀이마당에서 선보였습니다.','On 27 September 2025, it celebrated its 60th anniversary by presenting all five traditions in the arts centre courtyard and Geumgang Park.')}</p><a class="text-link" href="${escape(history+'&sca=2025')}">${t('협회 연혁 원문','Association history')}</a></div></div>
     <div class="section-pad"><h2>${t('공연과 교육의 발자취','Selected performances and teaching')}</h2>${records(c,['stage','workshops','schoolGaya','indonesia'])}</div>${button('visit.html',t('예술관 방문 안내','Visit the centre'),'outline')}</div>`;
 }
-function admin(c) {
+function admin(c,venueDates) {
   const {t} = c;
   const approval = new URL(connection.adminApp);
   approval.searchParams.set('view', 'authorize');
   const operatingSheet = 'https://drive.google.com/drive/search?q=' + encodeURIComponent('부산민속예술보존협회 홈페이지 운영');
-  return `<div class="wrap section-pad"><section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
+  return `<div class="wrap section-pad admin-calendar-layout">${calendarPanel(c,venueDates,connection.adminApp)}<section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
     <h2>${t('관리자 로그인','Administrator sign-in')}</h2>
-    <p>${t('공연 문의를 확인하고, ‘문의 일정’ 탭에서 날짜별 마감·시간 협의를 관리하세요. 요금 수정과 소식 등록도 이곳에서 할 수 있습니다.','Review enquiries and manage date availability under 문의 일정. You can also edit fees and publish notices here.')}</p>
-    <p>${t('처음에는 휴대폰의 Safari 또는 Chrome에서 Google 권한 승인을 열고 협회 운영 시트의 소유자 계정으로 로그인하세요. 승인하면 관리자 화면이 열립니다.','For first-time access, open Google authorisation in Safari or Chrome and sign in with the operating sheet owner’s account. The dashboard opens after approval.')}</p>
-    <div class="actions">${button(approval.href,t('Google 권한 승인하기','Authorise with Google'),'vermilion')} ${button(connection.adminApp,t('관리자 바로 열기','Open dashboard'),'outline')}</div>
-    <p>${t('Google에서 ‘현재 파일을 열 수 없습니다’가 나오면 브라우저의 비공개 창에서 운영 시트 소유자 계정 하나로 로그인하세요.','If Google says the file cannot be opened, open a private browser window and sign in with the operating sheet owner’s account.')} <a href="https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts">${t('Google 도움말','Google help')}</a></p>
+    <p>${t('관리자 달력에서 날짜를 누르면 마감이나 시간 협의를 지정할 수 있습니다. 문의 접수함·공연요금·소식도 이곳에서 관리하세요.','Choose a date in the dashboard calendar to close it or arrange a time. You can also manage enquiries, fees and notices.')}</p>
+    <p>${t('휴대폰의 Safari 또는 Chrome에서 관리자 달력을 열고 협회 운영 시트 소유자 계정으로 로그인하세요. 처음 접속하면 Google이 권한을 확인합니다.','Open the dashboard in Safari or Chrome and sign in as the owner of the operating sheet. Google requests authorisation on first use.')}</p>
+    <div class="actions">${button(connection.adminApp,t('관리자 달력 열기','Open dashboard calendar'),'vermilion')} ${button(operatingSheet,t('운영 시트 찾기','Find operating sheet'),'outline')}</div>
+    <p>${t('여러 Google 계정이 로그인되어 있다면 ‘운영 시트 찾기’에서 협회 시트를 열고 ‘홈페이지 관리 → 관리자 열기’를 누르세요. 휴대폰 브라우저의 비공개 창에서 소유자 계정 하나로 접속할 수도 있습니다.','If several Google accounts are signed in, open the operating sheet and select 홈페이지 관리 → 관리자 열기. On a phone you can also sign in as the owner in a private browser window.')} <a href="https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts">${t('Google 도움말','Google help')}</a></p>
     <details><summary>${t('운영 시트에서 직접 관리','Manage the operating sheet directly')}</summary>
     <p>${t('‘문의 일정’ 탭에서 날짜별 마감·시간 협의를 지정하거나 기본 일정으로 되돌릴 수 있습니다. ‘공연요금’ 탭에서 금액을 수정하세요. 컴퓨터에서는 시트 상단의 ‘홈페이지 관리 → 관리자 열기’로도 관리 화면을 열 수 있습니다.','Use 문의 일정 to close dates, request time coordination or restore the default schedule. Edit fees under 공연요금. On a computer, use 홈페이지 관리 → 관리자 열기 in the sheet menu to open the dashboard.')}</p>
-    ${button(operatingSheet,t('내 Drive에서 운영 시트 찾기','Find the operating sheet in Drive'),'outline')}</details></section></div>`;
+    ${button(approval.href,t('Google 권한 승인하기','Authorise with Google'),'outline')}</details></section></div>`;
 }
 function privacy(c) {
   const {t}=c;
@@ -45,7 +46,7 @@ function privacy(c) {
     [t('영상과 외부 서비스','Films and external services'),t('유튜브 영상은 재생 버튼을 눌렀을 때 외부 플레이어가 연결됩니다. 외부 시설과 예매처의 예약·결제에는 해당 운영처의 안내가 적용됩니다.','The external YouTube player loads when you select a video. Outside venues and ticketing providers handle their own bookings and payments.')],
   ];return `<div class="wrap section-pad prose">${pairs.map(([a,b])=>`<section><h2>${a}</h2><p>${b}</p></section>`).join('')}<p><a href="${tel}">${t(phone,'+82 51 555 0092')}</a> · <a href="mailto:${email}">${email}</a></p></div>`;
 }
-export function portal(c) {
+export function portal(c,venueDates) {
   const {t}=c;
   let body;
   switch (c.slug) {
@@ -57,7 +58,7 @@ export function portal(c) {
     case 'fees': body=feePage(c);break;
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
-    case 'admin': body=admin(c);break;
+    case 'admin': body=admin(c,venueDates);break;
     default: throw Error('Unknown section '+c.slug);
   }
   return banner(c)+body;

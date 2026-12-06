@@ -1,27 +1,23 @@
 'use strict';
 (() => {
   const form = document.getElementById('inquiry-form');
-  if (!form) return;
+  const panel=document.getElementById('calendar');
+  if (!panel) return;
+  const manage=panel.dataset.mode==='admin';
   const get = id => document.getElementById('cal-'+id);
   const ko = document.documentElement.lang === 'ko';
   const t = (a,b) => ko ? a : b;
   const locale = ko ? 'ko-KR' : 'en-GB';
   const dateFormat = new Intl.DateTimeFormat(locale,{timeZone:'UTC',year:'numeric',month:'long',day:'numeric',weekday:'long'});
   const monthFormat = new Intl.DateTimeFormat(locale,{timeZone:'UTC',year:'numeric',month:'long'});
-  const field = form.elements.date, grid = get('days'), note = get('info');
+  const field = panel.querySelector('input[name=date]'), grid = get('days'), note = get('info');
   const endpoint = new URL(document.querySelector('meta[name="association-api"]').content);
   endpoint.searchParams.set('view','availability');
-  const dayMs = 86400000;
-  const iso = d => d.toISOString().slice(0,10);
-  const asDate = day => new Date(day+'T00:00:00Z');
-  const validDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(asDate(d).valueOf()) && iso(asDate(d)) === d;
-  const koreanToday = () => iso(new Date(Date.now()+9*3600000));
+  const {dayMs,iso,asDate,validDay}=MonthCalendar;
+  const koreanToday=()=>iso(new Date(Date.now()+9*3600000));
   let venue;
-  try {
-    const data = JSON.parse(document.getElementById('venue-dates').textContent);
-    if (validDay(data.checked) && validDay(data.from) && validDay(data.until) && data.from < data.until &&
-      Array.isArray(data.ranges) && data.ranges.every(r => Array.isArray(r) && r.length === 2 && validDay(r[0]) && validDay(r[1]) && r[0] <= r[1])) venue=data;
-  } catch {}
+  try { venue=MonthCalendar.venueData(JSON.parse(document.getElementById('venue-dates').textContent)); } catch {}
+  const manageLink=document.getElementById('cal-manage');
   let today=koreanToday(), month=today.slice(0,7), days={}, ready=false, loading=false, conflict='', soon='';
   const requested = new URLSearchParams(location.search).get('date');
   if (validDay(requested)) { field.value=requested; if(requested >= today) month=requested.slice(0,7); }
@@ -33,17 +29,10 @@
     open:t('가능','Open'), partial:t('협의','Check'), closed:t('마감','Closed'),
     past:'', check:t('확인','Verify'), unknown:'…'
   };
-  function venueFresh() {
-    return venue && venue.checked <= today && asDate(today)-asDate(venue.checked) <= 2*dayMs;
-  }
-  function status(day) {
-    if (day < today) return 'past';
-    if (!ready) return 'unknown';
-    if (days[day] === 'closed' || day === conflict) return 'closed';
-    if (days[day] === 'partial' || venue?.ranges.some(([first,last]) => first <= day && day <= last)) return 'partial';
-    return venueFresh() && day >= venue.from && day < venue.until ? 'open' : 'check';
-  }
-  function available(day) { return ['open','partial','check'].includes(status(day)); }
+  const venueFresh=()=>MonthCalendar.venueFresh(venue,today);
+  const status=day=>MonthCalendar.dayState(day,today,ready,day===conflict?'closed':days[day],venue);
+  const canPick=s=>['open','partial','check'].includes(s) || (manage && s==='closed');
+  const available=day=>canPick(status(day));
   function closestOpen() {
     if (!ready || !venueFresh()) return '';
     for (let day=today; day < venue.until; day=iso(new Date(+asDate(day)+dayMs))) if (status(day)==='open') return day;
@@ -51,32 +40,22 @@
   }
   function selection() {
     const day=field.value, s=day && status(day);
-    get('selected').textContent=day ? dateFormat.format(asDate(day))+' · '+label[s] : t('날짜 미정','Undecided');
+    get('selected').textContent=day ? dateFormat.format(asDate(day))+' · '+label[s] : (manage ? t('날짜 선택','Choose a date') : t('날짜 미정','Undecided'));
+    if(manageLink){
+      const link=new URL(manageLink.dataset.owner);
+      if(day) link.searchParams.set('date',day);
+      manageLink.href=link.href;
+      manageLink.hidden=false;
+      manageLink.textContent=day?t('선택한 날짜 관리','Manage selected date'):t('관리자 달력 열기','Open dashboard calendar');
+    }
     get('clear').disabled=!day;
   }
   function draw(focusDay='') {
-    const active=document.activeElement?.dataset.day;
-    const start=asDate(month+'-01'), offset=start.getUTCDay();
-    const end=new Date(+start); end.setUTCMonth(end.getUTCMonth()+1,0);
-    get('month').textContent=monthFormat.format(start);
-    get('prev').disabled=month <= today.slice(0,7);
-    get('next').disabled=month === '9999-12';
-    const fragment=document.createDocumentFragment();
-    for (let i=0;i<offset;i++) fragment.append(document.createElement('span'));
-    for (let n=1;n<=end.getUTCDate();n++) {
-      const day=month+'-'+String(n).padStart(2,'0'), s=status(day);
-      const b=document.createElement('button'), number=document.createElement('span'), caption=document.createElement('small');
-      b.type='button'; b.dataset.day=day; b.dataset.state=s;
-      b.disabled=!available(day); b.setAttribute('aria-pressed',String(field.value===day));
-      if (day===today) b.setAttribute('aria-current','date');
-      b.setAttribute('aria-label',dateFormat.format(asDate(day))+', '+label[s]+(day===today?t(', 오늘',', today'):''));
-      number.textContent=n;
-      caption.textContent=short[s]; b.append(number,caption); fragment.append(b);
-    }
-    grid.replaceChildren(fragment); selection();
-    const target=focusDay || active;
-    if(target) grid.querySelector('[data-day="'+target+'"]:not(:disabled)')?.focus({preventScroll:true});
-    get('soon').disabled=!soon;
+    get('month').textContent=monthFormat.format(asDate(month+'-01'));
+    get('prev').disabled=month<=today.slice(0,7);
+    get('next').disabled=month==='9999-12';
+    MonthCalendar.render(grid,{month,today,selected:field.value,dateFormat,status,canPick,labels:label,short,todayLabel:t('오늘','today'),focusDay});
+    selection();get('soon').disabled=!soon;
   }
   function select(day,focus=false) {
     if(day && !available(day)) return;
@@ -84,14 +63,15 @@
     draw(focus?day:''); field.dispatchEvent(new Event('change',{bubbles:true}));
   }
   function moveMonth(by) {
-    const d=asDate(month+'-01'); d.setUTCMonth(d.getUTCMonth()+by);
-    month=iso(d).slice(0,7); draw();
+    month=MonthCalendar.shift(month,by); draw();
   }
   function explain() {
+    if (manage && !ready) return t('일정을 불러오지 못했습니다. 일정 새로고침을 눌러주세요.','The schedule could not be loaded. Refresh the dates.');
+    if (manage && field.value && status(field.value)==='closed') return t('사무국에서 마감한 날짜입니다. 선택한 날짜 관리에서 변경할 수 있습니다.','The office has closed this date. Open the dashboard to change it.');
     if (!ready) return t('일정을 불러오지 못했습니다. 다시 확인하거나 날짜 미정으로 문의해 주세요.','The schedule could not be loaded. Refresh it or send an enquiry without a date.');
     if (field.value && !available(field.value)) return t('선택한 날짜에 문의할 수 없습니다. 다른 날짜를 선택하거나 날짜를 미정으로 변경해 주세요.','Your selected date is unavailable. Choose another date or leave it open.');
     if (field.value && status(field.value)==='partial') {
-      if (venue?.ranges.some(([first,last])=>first<=field.value && field.value<=last)) return t('선택일에 예술관 행사 또는 대관 일정이 있습니다. 사용할 장소와 시간은 사무국과 협의해 주세요.','The venue has an event or hire on your chosen day. Please agree on a time and location with the office.');
+      if (MonthCalendar.venueHasEvent(venue,field.value)) return t('선택일에 예술관 행사 또는 대관 일정이 있습니다. 사용할 장소와 시간은 사무국과 협의해 주세요.','The venue has an event or hire on your chosen day. Please agree on a time and location with the office.');
       return t('사무국이 시간 협의일로 등록한 날짜입니다. 희망 시간을 문의 내용에 적어주세요.','The office has marked this date for coordination. Include your preferred time in your enquiry.');
     }
     if (!venueFresh() || month+'-01' >= venue.until) return t('사무국 일정을 반영했습니다. ‘확인’으로 표시된 날은 예술관 일정의 추가 확인이 필요합니다.','Office availability is current. Dates marked Verify still need a venue check.');
@@ -120,13 +100,13 @@
   get('clear').onclick=()=>{select(''); if(!loading)note.textContent=explain();};
   get('soon').onclick=()=>{if(soon){select(soon,true);note.textContent=explain();}};
   get('refresh').onclick=refresh;
-  form.addEventListener('reset',()=>{field.value=''; conflict=''; month=today.slice(0,7); draw(); if(!loading)note.textContent=explain();});
-  form.addEventListener('submit',e=>{
+  form?.addEventListener('reset',()=>{field.value=''; conflict=''; month=today.slice(0,7); draw(); if(!loading)note.textContent=explain();});
+  form?.addEventListener('submit',e=>{
     if(!field.value || available(field.value)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     note.textContent=explain(); get('clear').focus();
   });
-  form.addEventListener('calendar-recheck',e=>{
+  form?.addEventListener('calendar-recheck',e=>{
     if(e.detail==='DATE_CLOSED') conflict=field.value;
     if(e.detail==='DATE_PAST') today=koreanToday();
     if(e.detail==='CALENDAR_UNAVAILABLE') ready=false;

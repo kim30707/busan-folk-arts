@@ -37,3 +37,7 @@
 .calendar-source {display:inline-block;color:#314a7f;font-size:.83rem;margin-bottom:1rem}
 @media(max-width:480px){.calendar-month {gap:.25rem}.calendar-month button {width:2rem}.calendar-toolbar {gap:.4rem}.calendar-toolbar>button {padding-inline:.4rem;font-size:.77rem}.calendar-grid small {font-size:.65rem}.calendar-grid [data-state=closed] small {font-size:.62rem}.enquiry-calendar {border-radius:9px}}
 @media(prefers-reduced-motion:reduce){.enquiry-calendar button {transition:none}}
+.admin-calendar-layout {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(17rem,.8fr);align-items:start;gap:clamp(1.2rem,3vw,2.6rem)}
+.admin-calendar-layout .admin-entry {border-radius:12px}.admin-calendar-layout .enquiry-calendar {margin:0}
+.admin-calendar-layout #cal-manage {font-size:.85rem;min-height:2.5rem;padding:.5rem .8rem}
+@media(max-width:800px){.admin-calendar-layout{grid-template-columns:minmax(0,1fr)}}

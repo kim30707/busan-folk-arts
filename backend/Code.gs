@@ -53,12 +53,31 @@ function prices_() {
     key:r[0], name:r[1], admission:r[2], invitation:r[3], note:r[4], noteEn:r[5], version:r[6],
   }));
 }
+function adminPage_(preferredDate,ticket) {
+  const view=HtmlService.createTemplateFromFile('Admin');
+  view.monthCalendar=HtmlService.createHtmlOutputFromFile('MonthCalendar').getContent();
+  view.initialDay='';
+  if (typeof preferredDate==='string') {
+    try { view.initialDay=date_(preferredDate); } catch (err) {}
+  }
+  // Include only calendar state in the owner-checked HTML. Enquiry details use the private RPC.
+  let calendar=null,counts={};
+  try {
+    calendar=adminCalendar_();
+    const inquiries=sheet_('공연문의'),count=inquiries.getLastRow()-1;
+    if(count>0)for(const row of inquiries.getRange(2,6,count,1).getDisplayValues()){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(row[0]))counts[row[0]]=(counts[row[0]]||0)+1;
+    }
+  } catch(err){calendar={error:true};}
+  view.initialCalendar=JSON.stringify({calendar:calendar,counts:counts,ticket:ticket||''}).replace(/</g,'\\u003c');
+  return view.evaluate();
+}
 function doGet(e) {
   const view = e && e.parameter && e.parameter.view;
   if (view === 'admin' || view === 'authorize') {
     if (view === 'authorize') ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
     owner_();
-    return HtmlService.createHtmlOutputFromFile('Admin').setTitle('부산민속예술보존협회 관리자').addMetaTag('viewport','width=device-width, initial-scale=1');
+    return adminPage_(e.parameter.date).setTitle('부산민속예술보존협회 관리자').addMetaTag('viewport','width=device-width, initial-scale=1');
   }
   try {
     if (view === 'availability') return json_({ok:true, service:'busan-folk-arts', calendar:publicCalendar_()});
@@ -70,6 +89,7 @@ function doPost(e) {
   try {
     if (!e || !e.postData || e.postData.contents.length > 13500) throw new Error('INVALID');
     const d = JSON.parse(e.postData.contents);
+    if (d.action === 'calendar-date' || d.action === 'calendar-state') return json_(useCalendarSession_(d));
     if (d.action !== 'inquiry' || d.website || d.consent !== CONSENT_VERSION_ || !PROGRAMS_.includes(d.program) ||
         !/^[a-f0-9-]{36}$/i.test(d.requestId || '')) throw new Error('INVALID');
     const reply = clean_(d.reply,160).toLowerCase(), details = clean_(d.details,900);
@@ -91,7 +111,7 @@ function doPost(e) {
     });
     return json_({ok:true,receipt:result});
   } catch (err) {
-    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE'].includes(err.message) ? err.message : 'UNAVAILABLE'});
+    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE','SESSION_EXPIRED','SCHEDULE_CONFLICT'].includes(err.message) ? err.message : 'UNAVAILABLE'});
   }
 }
 function onOpen() {
@@ -99,7 +119,7 @@ function onOpen() {
 }
 function openManagement() {
   owner_();
-  const html = HtmlService.createHtmlOutputFromFile('Admin').setWidth(1020).setHeight(720);
+  const html = adminPage_('',sheetCalendarTicket_()).setWidth(1020).setHeight(720);
   SpreadsheetApp.getUi().showModalDialog(html,'홈페이지 관리');
 }
 function ensureRetention_() {

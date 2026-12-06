@@ -1,0 +1,50 @@
+<script>
+const MonthCalendar = (() => {
+  const dayMs = 86400000;
+  const iso = date => date.toISOString().slice(0,10);
+  const asDate = day => new Date(day+'T00:00:00Z');
+  function validDay(day) {
+    return typeof day==='string' && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(+asDate(day)) && iso(asDate(day))===day;
+  }
+  function venueData(value) {
+    if (!value || !validDay(value.checked) || !validDay(value.from) || !validDay(value.until) || value.from>=value.until) return null;
+    if (!Array.isArray(value.ranges) || !value.ranges.every(range=>Array.isArray(range) && range.length===2 && validDay(range[0]) && validDay(range[1]) && range[0]<=range[1])) return null;
+    return value;
+  }
+  const venueFresh = (venue,today) => !!venue && venue.checked<=today && asDate(today)-asDate(venue.checked)<=2*dayMs;
+  const venueHasEvent = (venue,day) => !!venue?.ranges.some(([start,last])=>start<=day && day<=last);
+  function dayState(day,today,ready,office,venue) {
+    if (day<today) return 'past';
+    if (!ready) return 'unknown';
+    if (office==='closed') return 'closed';
+    if (office==='partial' || venueHasEvent(venue,day)) return 'partial';
+    return venueFresh(venue,today) && day>=venue.from && day<venue.until ? 'open' : 'check';
+  }
+  function shift(month,step) {
+    const date=asDate(month+'-01');date.setUTCMonth(date.getUTCMonth()+step);
+    return iso(date).slice(0,7);
+  }
+  function render(grid,{month,today,selected,dateFormat,status,canPick,labels,short,todayLabel,focusDay,countLabel}) {
+    const start=asDate(month+'-01');
+    const last=new Date(+start);last.setUTCMonth(last.getUTCMonth()+1,0);
+    const focus=focusDay || (grid.contains(document.activeElement) ? document.activeElement.dataset.day : '');
+    const fragment=document.createDocumentFragment();
+    for(let n=0;n<start.getUTCDay();n++) fragment.append(document.createElement('span'));
+    for(let n=1;n<=last.getUTCDate();n++){
+      const day=month+'-'+String(n).padStart(2,'0'),state=status(day);
+      const cell=document.createElement('button'),number=document.createElement('span'),caption=document.createElement('small');
+      cell.type='button';cell.dataset.day=day;cell.dataset.state=state;cell.disabled=!canPick(state);
+      cell.setAttribute('aria-pressed',String(day===selected));
+      const name=[dateFormat.format(asDate(day)),labels[state]];
+      if(day===today){cell.setAttribute('aria-current','date');name.push(todayLabel);}
+      number.textContent=String(n);caption.textContent=short[state];cell.append(number,caption);
+      const count=countLabel?.(day);
+      if(count){const badge=document.createElement('small');badge.className='inquiry-count';badge.textContent=count;cell.append(badge);name.push(count);}
+      cell.setAttribute('aria-label',name.join(', '));fragment.append(cell);
+    }
+    grid.replaceChildren(fragment);
+    if(validDay(focus)) grid.querySelector('[data-day="'+focus+'"]:not(:disabled)')?.focus({preventScroll:true});
+  }
+  return {dayMs,asDate,iso,validDay,venueData,venueFresh,venueHasEvent,dayState,shift,render};
+})();
+</script>
