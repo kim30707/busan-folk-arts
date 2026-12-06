@@ -2,7 +2,8 @@ import { calendarPanel } from './calendar-panel.mjs';
 import { address, arts, board, connection, email, hall, history, info, org, sections, services, tel, phone } from './catalog.mjs';
 import { archive, collection, programmes } from './home.mjs';
 import { boardList } from './news.mjs';
-import { button, crumbs, escape, heading, photo, records } from './layout.mjs';
+import { button, crumbs, escape, heading, photo } from './layout.mjs';
+import { compare, trackRecord } from './landing.mjs';
 import { routeContent } from './routes.mjs';
 import { filmContent } from './films.mjs';
 import { exampleLinks } from './audience-guide.mjs';
@@ -14,7 +15,7 @@ function banner(c) {
 function about(c) {
   const {t,v}=c;
   return `<div class="wrap section-pad"><div class="about-grid"><figure>${photo(c,'hall',{high:true})}<figcaption>${escape(v(hall))}</figcaption></figure><div><p class="overline">${t('부산 동래 · 금강공원','Geumgang Park, Dongnae')}</p><h2>${t('동래의 마당을 이어 온 사람들','Keeping Dongnae’s traditions alive')}</h2><p>${t('부산민속예술보존협회는 동래에서 전해 내려온 탈놀이와 풍물, 춤을 보존하고 전승합니다. 부산민속예술관을 중심으로 공개 공연과 전수교육, 학교와 지역축제를 찾아가는 활동을 이어 왔습니다.','The association preserves the mask theatre, ritual music and dance passed down in Dongnae. Its work at the Busan Folk Arts Center extends to public performances, teaching, schools and local festivals.')}</p><p>${t('2025년 9월 27일에는 창립 60주년을 맞아 다섯 전승 종목을 금강공원과 예술관 놀이마당에서 선보였습니다.','On 27 September 2025, it celebrated its 60th anniversary by presenting all five traditions in the arts centre courtyard and Geumgang Park.')}</p><a class="text-link" href="${escape(history+'&sca=2025')}">${t('협회 연혁 원문','Association history')}</a></div></div>
-    <div class="section-pad"><h2>${t('공연과 교육의 발자취','Selected performances and teaching')}</h2>${records(c,['stage','workshops','schoolGaya','indonesia'])}</div>${button('visit.html',t('예술관 방문 안내','Visit the centre'),'outline')}</div>`;
+    ${button('visit.html',t('예술관 방문 안내','Visit the centre'),'outline')}</div><div class="lp">${trackRecord(c)}</div>`;
 }
 function admin(c,venueDates) {
   const {t} = c;
@@ -46,7 +47,7 @@ export function portal(c,venueDates) {
   let body;
   switch (c.slug) {
     case 'about': body=about(c);break;
-    case 'traditions': body=collection(c);break;
+    case 'traditions': body=collection(c)+`<div class="lp">${compare(c)}</div>`;break;
     case 'programs': body=exampleLinks(c,'programs')+programmes(c)+`<div class="wrap link-aside">${button('fees.html',t('프로그램별 전체 정찰가','All programme fees'),'outline')} ${button('routes.html',t('연계 여행 코스','Local itineraries'),'outline')}</div>`;break;
     case 'news': body=`<section class="wrap section-pad"><h2>${t('공연과 교육 소식','Performance and education notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
     case 'routes': body=routeContent(c);break;

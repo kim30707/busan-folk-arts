@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { arts, board, email, history, services } from './catalog.mjs';
-import { contactBand, escape, questions, records } from './layout.mjs';
+import { contactBand, escape, questions } from './layout.mjs';
+import { compare, trackRecord } from './landing.mjs';
 import { feeFor, fees, amount, note, policy, terms } from './pricing.mjs';
 import { cover, programmes, archive } from './home.mjs';
 import { boardList, quickBoard } from './news.mjs';
@@ -63,7 +64,9 @@ function supplementary(c) {
   if (slug === 'programs') return programmeLinks(c,Object.keys(services)) + contactBand(c);
   if (slug === 'schools') return exampleLinks(c,slug) + questions(c,c.data.services.schools.facts) + contactBand(c,slug);
   if (slug === 'news') return archive(c);
-  if (slug === 'about') return '<section class="wrap section-pad"><h2>공연과 교육의 발자취</h2>' + records(c,['stage','workshops','schoolGaya','indonesia']) + '</section>';
+  // The comparison table and the stage record moved here from the home page.
+  if (slug === 'traditions') return '<div class="lp">' + compare(c) + '</div>';
+  if (slug === 'about') return '<div class="lp">' + trackRecord(c) + '</div>';
   return '';
 }
 

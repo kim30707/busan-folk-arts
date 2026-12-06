@@ -136,10 +136,12 @@ function traditions(c) {
   }).join('');
   return `<section class="lp-sec lp-traditions" id="traditions" aria-labelledby="traditions-title"><div class="lp-wrap">
     ${head(c,'traditions',t('국가·부산광역시 무형유산','National & Busan intangible heritage'),t('동래 다섯 마당','Five traditions of Dongnae'),t('탈놀이·학춤·풍물·북춤·부채춤. 협회가 전승하는 다섯 종목입니다.','Mask theatre, crane dance, village ritual, drum dance and fan dance, all kept by the association.'))}
-    <div class="lp-arts">${items}</div></div></section>`;
+    <div class="lp-arts">${items}</div>
+    <a class="lp-arts-more" href="traditions.html#compare">${t('다섯 종목 시간·인원·요금 비교표','Compare time, cast and fee for all five')} →</a></div></section>`;
 }
 
-function compare(c) {
+// Shown on the traditions page; the home page links there instead of repeating it.
+export function compare(c) {
   const {t,v} = c;
   const fitLabel = { schools:t('학교','Schools'), festivals:t('축제','Festivals'), venues:t('극장','Theatres'), groups:t('기업','Companies'), international:t('해외','Abroad') };
   const maxMin = 30, maxCast = 10;
@@ -200,17 +202,27 @@ function films(c) {
   </div></section>`;
 }
 
-function record(c) {
+// The full stage record lives on the about page; the home page keeps the moving ticker.
+export function trackRecord(c) {
   const {t,v} = c;
   const purposeOf = Object.fromEntries(Object.entries(services).flatMap(([k,s]) => s.cases.map(x => [x,k])));
   const list = Object.entries(cases).sort((a,b) => b[1][0].localeCompare(a[1][0]));
-  return `<section class="lp-sec lp-record" id="record" aria-labelledby="record-title"><div class="lp-wrap">
+  return `<section class="lp-sec lp-record lp-record-solo" id="record" aria-labelledby="record-title"><div class="lp-wrap">
     ${head(c,'record',t('공연 기록','Track record'),t('<span class="lp-nw">학교·축제·극장·해외</span> 무대 기록','Schools, festivals, theatres and abroad'))}
+    <ol class="lp-timeline" data-reveal>${list.map(([key,[date,title,url]],i) => `<li style="--i:${i}"><time>${date}</time><a href="${escape(url)}">${escape(v(title))}${ext}</a><span class="lp-tag">${escape(v(services[purposeOf[key]].name))}</span></li>`).join('')}</ol>
+  </div></section>`;
+}
+
+function notices(c) {
+  const {t} = c;
+  return `<section class="lp-sec lp-record" id="notices" aria-labelledby="notices-title"><div class="lp-wrap">
+    ${head(c,'notices',t('협회 소식','Notices'),t('공연·교육 소식','Performance and teaching news'))}
     <div class="lp-record-grid">
-      <ol class="lp-timeline" data-reveal>${list.map(([key,[date,title,url]],i) => `<li style="--i:${i}"><time>${date}</time><a href="${escape(url)}">${escape(v(title))}${ext}</a><span class="lp-tag">${escape(v(services[purposeOf[key]].name))}</span></li>`).join('')}</ol>
-      <aside class="lp-news" aria-labelledby="news-title"><div class="lp-news-head"><h3 id="news-title">${t('협회 소식','Latest notices')}</h3><a href="news.html">${t('전체','All')} →</a></div>
-        <div data-live-posts="compact"></div>${boardList(c,true)}
-        <a class="lp-anniv" href="${escape(history + '&sca=2025')}"><b>${t('창립 60주년','60th anniversary')}${ext}</b><span>${t('2025.09.27 다섯 종목이 한 마당에','27 Sep 2025 · all five traditions together')}</span></a></aside>
+      <div class="lp-news"><div data-live-posts="compact"></div>${boardList(c,true)}<a class="lp-news-all" href="news.html">${t('소식 전체 보기','All notices')} →</a></div>
+      <div class="lp-record-side">
+        <a class="lp-record-link" href="about.html#record"><b>${t(`공연 기록 ${Object.keys(cases).length}건`,`${Object.keys(cases).length} recorded engagements`)}</b><span>${t('학교·축제·극장·해외 무대를 날짜순으로 봅니다','Schools, festivals, theatres and abroad, by date')}</span><span class="lp-record-go" aria-hidden="true">→</span></a>
+        <a class="lp-anniv" href="${escape(history + '&sca=2025')}"><b>${t('창립 60주년','60th anniversary')}${ext}</b><span>${t('2025.09.27 다섯 종목이 한 마당에','27 Sep 2025 · all five traditions together')}</span></a>
+      </div>
     </div></div></section>`;
 }
 
@@ -275,5 +287,5 @@ function contact(c) {
 }
 
 export function landing(c) {
-  return `<div class="lp">${hero(c)}${ticker(c)}${finder(c)}${traditions(c)}${compare(c)}${process(c)}${films(c)}${record(c)}${faq(c)}${contact(c)}</div>`;
+  return `<div class="lp">${hero(c)}${ticker(c)}${finder(c)}${traditions(c)}${process(c)}${films(c)}${notices(c)}${faq(c)}${contact(c)}</div>`;
 }
