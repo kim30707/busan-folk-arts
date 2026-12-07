@@ -162,7 +162,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
   .poster-line { margin: .72rem 0 .8rem; font-size: 1rem; }
   .poster-actions { gap: .4rem 1rem; }
   .poster-image { min-height: 0; aspect-ratio: 1.8; }
-  .poster-image figcaption { font-size: .64rem; }
+  .poster-image figcaption { font-size: .72rem; }
   .programme-cover { padding: 0; }
   .programme-ticket { grid-template-columns: 1fr 1fr; border-inline: 0; }
   .ticket-fee { padding: .8rem var(--gutter); }
@@ -243,6 +243,8 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .learn-wrap {width:min(1280px,calc(100% - var(--gutter) * 2));margin-inline:auto}
 .learning-hero {background:linear-gradient(110deg,#fff 35%,var(--learn-wash));color:var(--learn-ink)}
 .learn-breadcrumb {display:flex;align-items:center;gap:.65rem;min-height:3.4rem;color:#41516a;font-size:.83rem}
+.learn-breadcrumb a {display:inline-flex;align-items:center;min-height:2.75rem}
+.learning-page .guide-link {display:inline-block;padding-block:.35rem}
 .learn-breadcrumb a:hover {text-decoration:underline}
 .learning-page .show-switcher {display:block}
 .learning-page .show-switcher nav {background:white;z-index:5}
@@ -266,7 +268,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .learn-cover-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .edition-hakchum .learn-cover-photo img {object-position:54% 44%}
 .edition-hallyangchum .learn-cover-photo img {object-position:55% 46%}
-.learn-cover-photo figcaption {position:absolute;right:.75rem;bottom:.65rem;background:#0c192acc;color:#fff;font-size:.69rem;line-height:1.4;padding:.25rem .52rem;border-radius:.25rem}
+.learn-cover-photo figcaption {position:absolute;right:.75rem;bottom:.65rem;background:#0c192acc;color:#fff;font-size:.75rem;line-height:1.4;padding:.25rem .52rem;border-radius:.25rem}
 .learning-nav {background:#16283f;color:#fff}
 .learning-nav .learn-wrap {display:flex;align-items:center;gap:clamp(.9rem,3vw,3rem);overflow-x:auto;scrollbar-width:thin}
 .learning-nav a {flex:none;padding:.7rem .05rem;font-size:.9rem}
@@ -276,6 +278,12 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .learn-footnote {margin:.6rem 0 0;color:#536478;font-size:.82rem}
 .learning-page .programme-guide {background:#f4f7fc;padding-block:clamp(2.4rem,5vw,4rem)}
 .learning-page .programme-guide .wrap,.learning-page .programme-gallery,.learning-page .programme-screen .wrap,.learning-page .questions {width:min(1280px,calc(100% - var(--gutter) * 2))}
+.learning-page .programme-guide>.wrap {padding-block:0}
+.learning-page .notation-grid {align-items:stretch;margin-top:1.25rem}
+.learning-page .stage-diagram {display:flex;flex-direction:column;justify-content:center;gap:.85rem;border-radius:12px;box-shadow:none;padding:clamp(1rem,2.2vw,1.9rem)}
+.learning-page .stage-diagram svg {max-height:15rem}
+.learning-page .stage-diagram figcaption {justify-content:space-between;padding-inline:.4rem}
+@media(min-width:721px){.learning-page .notation-grid {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
 .learn-diagrams {padding-block:.5rem 1.75rem}
 .learn-disclosure {border-bottom:1px solid #bdccdb}
 .learn-disclosure>summary {cursor:pointer;font-weight:700;color:#263e55;padding:.88rem .2rem}
@@ -318,10 +326,10 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .board-best figure picture {display:block;height:100%}
 .board-best figure img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .board-best:hover figure img {transform:scale(1.03)}
-.board-best figcaption {position:absolute;right:.75rem;bottom:.65rem;background:#0c192acc;color:#fff;font-size:.72rem;padding:.25rem .5rem;border-radius:.3rem}
+.board-best figcaption {position:absolute;right:.75rem;bottom:.65rem;background:#0c192acc;color:#fff;font-size:.75rem;padding:.25rem .5rem;border-radius:.3rem}
 .board-best-body {display:grid;align-content:center;justify-items:start;gap:1rem;padding:clamp(1.5rem,3.6vw,3.2rem)}
 .board-tag {display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.3rem .8rem .3rem .3rem;border-radius:2rem;background:var(--learn-wash);color:var(--learn-accent);font-weight:780;font-size:.88rem}
-.board-tag b {padding:.18rem .6rem;border-radius:2rem;background:#c0261d;color:#fff;font-size:.72rem;letter-spacing:.1em}
+.board-tag b {padding:.18rem .6rem;border-radius:2rem;background:#c0261d;color:#fff;font-size:.75rem;letter-spacing:.1em}
 .board-tag svg,.board-best dt svg,.board-icon svg {width:1.15rem;height:1.15rem;flex:none}
 .learning-page .board-best h3 {margin:0;font-family:var(--serif,serif);font-size:clamp(1.6rem,2.8vw,2.45rem);line-height:1.25;letter-spacing:-.05em;color:var(--learn-ink);text-wrap:balance}
 .board-best dl {display:grid;gap:.7rem;margin:0}
@@ -411,19 +419,19 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .differ-vs>div {display:grid;align-content:center;gap:.35rem;padding:1.2rem 1.15rem}
 .differ-vs small {font-size:.8rem;font-weight:760;color:#5b6a7d}
 .differ-vs p {margin:0;font-size:.98rem;line-height:1.5;font-weight:650;color:#2d3d50}
-.differ-vs>b {align-self:center;display:grid;place-items:center;width:2.6rem;height:2.6rem;margin-inline:-1.3rem;z-index:1;border-radius:50%;background:var(--learn-ink);color:#fff;font-size:.74rem;letter-spacing:.05em}
+.differ-vs>b {align-self:center;display:grid;place-items:center;width:2.6rem;height:2.6rem;margin-inline:-1.3rem;z-index:1;border-radius:50%;background:var(--learn-ink);color:#fff;font-size:.78rem;letter-spacing:.05em}
 .differ-vs .is-this {background:var(--learn-wash);padding-left:1.8rem}
 .differ-vs .is-this small {color:var(--learn-accent)}
 .differ-vs .is-this p {color:var(--learn-ink);font-weight:760}
 .differ-only,.differ-key {display:grid;justify-items:start;gap:.45rem;padding:1.25rem 1.3rem;border-left:5px solid var(--learn-accent)}
-.differ-card>b:first-child {padding:.16rem .6rem;border-radius:2rem;background:var(--learn-accent);color:#fff;font-size:.7rem;letter-spacing:.12em}
+.differ-card>b:first-child {padding:.16rem .6rem;border-radius:2rem;background:var(--learn-accent);color:#fff;font-size:.75rem;letter-spacing:.12em}
 .differ-only>b:first-child {background:#c0261d}
 .learning-page .differ-card h3 {margin:0;font-size:1.18rem;font-weight:790;letter-spacing:-.035em;line-height:1.35;color:var(--learn-ink)}
 .differ-card>p {margin:0;font-size:.94rem;line-height:1.55;color:#3d4d61}
 .five-board {padding:clamp(1.1rem,2.4vw,1.6rem);border-radius:1rem;background:#f4f7fc}
 .learning-page .five-board h3 {margin:0 0 .8rem;font-size:1.05rem;font-weight:780;color:var(--learn-ink)}
 .five-key,.five-row {display:grid;grid-template-columns:7.6rem 6.6rem minmax(0,1fr) 4.4rem;align-items:center;gap:.8rem}
-.five-key {padding:0 .8rem .45rem;font-size:.74rem;font-weight:700;color:#6a788a}
+.five-key {padding:0 .8rem .45rem;font-size:.78rem;font-weight:700;color:#4b5a6e}
 .five-row {position:relative;padding:.78rem .8rem;border-radius:.6rem;color:#33445a;text-decoration:none;transition:background-color .25s}
 a.five-row:hover {background:#fff}
 a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2em}

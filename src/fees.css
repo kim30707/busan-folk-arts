@@ -32,7 +32,7 @@
 .fb-jumps .fb-wrap {display:flex;gap:.45rem;overflow-x:auto;padding-block:.7rem;scrollbar-width:none}
 .fb-jumps .fb-wrap::-webkit-scrollbar {display:none}
 .fee-board .fb-jumps a {flex:none;display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .85rem;border-radius:2rem;background:var(--fb-paper);color:#2a3140;font-size:.86rem;font-weight:700;text-decoration:none;transition:background-color .2s,color .2s}
-.fb-jumps b {min-width:1.4rem;padding:.05rem .35rem;border-radius:1rem;background:#fff;color:var(--fb-blue);font-size:.72rem;text-align:center}
+.fb-jumps b {min-width:1.4rem;padding:.05rem .35rem;border-radius:1rem;background:#fff;color:var(--fb-blue);font-size:.75rem;text-align:center}
 .fee-board .fb-jumps a:hover {background:var(--fb-blue);color:#fff}
 .fee-board :is(#fee-traditions,[id^="fee-"]) {scroll-margin-top:3.6rem}
 
@@ -61,11 +61,11 @@
 .fb-art:hover .fb-art-photo img {transform:scale(1.03)}
 .fb-art-photo::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,14,.82),rgba(10,11,14,0) 55%)}
 .fb-art-name {position:absolute;z-index:1;left:1rem;right:1rem;bottom:.9rem;display:grid;gap:.2rem;font-size:clamp(1.15rem,1.6vw,1.4rem);font-weight:800;letter-spacing:-.04em}
-.fb-art-name small {justify-self:start;padding:.12rem .55rem;border-radius:2rem;background:var(--tone);font-size:.7rem;font-weight:760;letter-spacing:0}
+.fb-art-name small {justify-self:start;padding:.12rem .55rem;border-radius:2rem;background:var(--tone);font-size:.75rem;font-weight:760;letter-spacing:0}
 .fb-art-body {display:flex;flex:1;flex-direction:column;gap:.65rem;padding:1rem 1rem 1.1rem;border-top:4px solid var(--tone)}
 .fb-art-body .fb-price strong {color:var(--tone)}
 .fb-chips {display:flex;flex-wrap:wrap;gap:.3rem;margin:0}
-.fb-chips span {padding:.18rem .5rem;border-radius:2rem;background:#fff;font-size:.74rem;font-weight:700;color:#3a4252;font-variant-numeric:tabular-nums}
+.fb-chips span {padding:.18rem .5rem;border-radius:2rem;background:#fff;font-size:.78rem;font-weight:700;color:#3a4252;font-variant-numeric:tabular-nums}
 
 /* Programme categories: a photograph and heading beside the cards */
 .fb-group:nth-of-type(even) {background:var(--fb-paper)}
@@ -143,7 +143,7 @@
 .quote-box {grid-column:1/-1;display:grid;gap:.9rem;padding:clamp(1.1rem,2.4vw,1.6rem);border-radius:1rem;background:var(--fb-navy);color:#fff;font-family:var(--sans)}
 .quote-top {display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .quote-top h3 {margin:0;font-size:1.12rem;font-weight:800;color:#fff}
-.quote-top span {padding:.15rem .6rem;border-radius:2rem;background:rgba(147,173,255,.18);color:#c6d3ff;font-size:.74rem;font-weight:760}
+.quote-top span {padding:.15rem .6rem;border-radius:2rem;background:rgba(147,173,255,.18);color:#c6d3ff;font-size:.78rem;font-weight:760}
 .quote-lines {display:grid;margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.16)}
 .quote-lines li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;align-items:baseline;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .quote-lines b {font-size:.95rem;font-weight:740}
@@ -163,4 +163,4 @@
 @keyframes quote-pop {from {opacity:.35;transform:translateY(4px)} to {opacity:1;transform:none}}
 
 .fb-asof {margin:.7rem 0 0;font-size:.88rem;color:rgba(255,255,255,.72)}
-.fee-board .questions {max-width:60rem;margin-inline:auto}
+.fee-board .questions {max-width:none;margin-inline:auto}

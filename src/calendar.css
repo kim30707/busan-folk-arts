@@ -34,7 +34,7 @@
 .calendar-selection b,.calendar-selection output {display:block}.calendar-selection b {font-size:.8rem;color:#596780}.calendar-selection output {font-weight:700}
 .calendar-foot {margin-block:.65rem .2rem}.calendar-foot p {font-size:.83rem;line-height:1.55;color:#4c5970;margin:0; flex:1 1 15rem}
 .calendar-foot button,.calendar-selection button{font-size:.8rem}
-.calendar-source {display:inline-block;color:#314a7f;font-size:.83rem;margin-bottom:1rem}
+.calendar-source {display:inline-block;color:#314a7f;font-size:.83rem;margin-bottom:.6rem;padding-block:.55rem}
 @media(max-width:480px){.calendar-month {gap:.25rem}.calendar-month button {width:2rem}.calendar-toolbar {gap:.4rem}.calendar-toolbar>button {padding-inline:.4rem;font-size:.77rem}.calendar-grid small {font-size:.65rem}.calendar-grid [data-state=closed] small {font-size:.62rem}.enquiry-calendar {border-radius:9px}}
 @media(prefers-reduced-motion:reduce){.enquiry-calendar button {transition:none}}
 .admin-calendar-layout {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(17rem,.8fr);align-items:start;gap:clamp(1.2rem,3vw,2.6rem)}

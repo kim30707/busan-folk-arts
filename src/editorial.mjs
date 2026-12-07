@@ -70,10 +70,26 @@ function supplementary(c) {
   return '';
 }
 
+// Give each body cell its column heading, so a narrow screen can show a table row as a card.
+function labelTables(html) {
+  return html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/g, table => {
+    const head = table.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/);
+    if (!head) return table;
+    const labels = [...head[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;'));
+    return table.replace(/<tbody\b[^>]*>[\s\S]*?<\/tbody>/g, body => body.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, row => {
+      let column = 0;
+      return row.replace(/<(td|th)\b([^>]*)>/g, (cell, tag, attrs) => {
+        const label = labels[column++];
+        return label && !/data-label=/.test(attrs) ? '<' + tag + ' data-label="' + label + '"' + attrs + '>' : cell;
+      });
+    }));
+  });
+}
+
 export function editorialPage(c) {
   // The home page is built by landing.mjs as the enquiry desk; its old editorial templates are no longer routed.
   if (c.slug === 'index') return null;
-  if (arts[c.slug]) return audienceGuide(c, c.lang === 'ko' ? templates.get(c.slug) : '', dialogs(c));
+  if (arts[c.slug]) return labelTables(audienceGuide(c, c.lang === 'ko' ? templates.get(c.slug) : '', dialogs(c)));
   // Both languages share the fee board, so the estimate drawer works in English too.
   if (c.slug === 'fees') return '<div class="editorial edition-fees">' + feeBoard(c) + dialogs(c) + '</div>';
   const key = c.lang === 'en' ? (c.slug === 'index' ? 'home-en' : '') : c.slug;
@@ -81,5 +97,5 @@ export function editorialPage(c) {
   if (!template) return null;
   const content = template.replace(/\[\[([\w.-]+)(?:\|([\w.-]+)\|(\w+))?\]\]/g,(_,name,id,field) => renderSlot(c,name,id,field));
   if (content.includes('[[')) throw Error('Unresolved editorial content on ' + key);
-  return '<div class="editorial edition-' + c.slug + '">' + content + dialogs(c) + '</div>' + supplementary(c);
+  return labelTables('<div class="editorial edition-' + c.slug + '">' + content + dialogs(c) + '</div>') + supplementary(c);
 }

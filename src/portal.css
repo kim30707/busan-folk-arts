@@ -26,7 +26,7 @@
 .about-grid p {margin:1rem 0}
 .about-grid figure img {width:100%;height:auto}.about-grid figcaption {font-size:.82rem;color:var(--muted)}
 .fee-policy {border-left:4px solid var(--action);background:#edf1f8;padding:1.1rem 1.5rem;margin:1.3rem 0}.fee-policy .overline {color:var(--action);margin-bottom:.25rem}
-.fee-policy p:nth-child(2){font-weight:700;font-size:1.12rem}.fee-policy .small {margin-top:.4rem}
+.fee-policy p,.fees-section>p.small{max-width:46rem}.fee-policy p:nth-child(2){font-weight:700;font-size:1.12rem}.fee-policy .small {margin-top:.4rem}
 .fee-terms,.fee-group,.fees-section>.text-link,.fee-jumps {margin-block:1.35rem}
 .fee-terms {max-width:46rem}.fee-group {padding-top:1.65rem}
 .fee-group h2 {font-size:clamp(1.6rem,2.5vw,2.4rem)}

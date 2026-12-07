@@ -107,7 +107,7 @@ html[lang="en"] .lp-hero h1 { letter-spacing: -.03em; font-weight: 700; }
 .lp-pause-icon { width: 26px; height: 26px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; display: grid; place-items: center; }
 .lp-pause-icon::before { content: ""; width: 8px; height: 9px; border-inline: 3px solid currentColor; }
 .lp-pause[aria-pressed="true"] .lp-pause-icon::before { width: 0; height: 0; border: 0; border-left: 8px solid currentColor; border-block: 5px solid transparent; margin-left: 3px; }
-.lp-credit { font-size: .72rem; color: rgba(255,255,255,.5); }
+.lp-credit { font-size: .78rem; color: rgba(255,255,255,.72); }
 /* Entrance, once */
 .motion [data-enter] { animation: lp-fade-up .9s var(--ease) both; animation-delay: calc(var(--e, 0) * .12s + .1s); }
 .motion [data-enter="1"] { --e: 0; } .motion [data-enter="2"] { --e: 1; animation: none; } .motion [data-enter="3"] { --e: 4; } .motion [data-enter="4"] { --e: 5; } .motion [data-enter="5"] { --e: 6; } .motion [data-enter="6"] { --e: 7; }
@@ -231,7 +231,7 @@ html[lang="en"] .lp-art-vert { font-size: 1.15rem; letter-spacing: .04em; }
 .lp-people i.on { background: var(--tone); border-color: var(--tone); }
 .lp-price { font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; white-space: nowrap; }
 .lp-fits { display: flex; flex-wrap: wrap; gap: .3rem; }
-.lp-fits > span { padding: .25rem .55rem; border-radius: 3px; font-size: .8rem; font-weight: 700; color: #6b7282; background: transparent; border: 1px solid #d6dbe3; }
+.lp-fits > span { padding: .25rem .55rem; border-radius: 3px; font-size: .8rem; font-weight: 700; color: #535b6b; background: transparent; border: 1px solid #d6dbe3; }
 .lp-fits > span.on { color: #fff; background: var(--blue); border-color: var(--blue); }
 .motion .lp-table-wrap:not(.in-view) .lp-bar i { transform: scaleX(0); }
 .motion .lp-table-wrap:not(.in-view) .lp-people i { transform: scale(0); }
@@ -289,7 +289,8 @@ html[lang="en"] .lp-art-vert { font-size: 1.15rem; letter-spacing: .04em; }
 .lp-play:hover .lp-play-icon { transform: scale(1.08); }
 @keyframes lp-ring { 0% { transform: scale(.9); opacity: .9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 .lp-film figcaption { display: flex; justify-content: space-between; gap: 1rem; margin-top: .75rem; font-size: .95rem; }
-.lp-film figcaption span { color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+.lp-film figcaption b { color: #fff; }
+.lp-film figcaption span { color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
 .lp-film-col { display: grid; gap: 16px; }
 .lp-film-links { display: grid; gap: 1px; border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.1); }
 .lp-film-links a { display: flex; justify-content: space-between; align-items: center; min-height: 64px; padding: 0 1.2rem; background: #1a2550; color: #fff; font-weight: 700; text-decoration: none; transition: background-color .25s; }
@@ -465,3 +466,6 @@ html[lang="en"] .lp-art-vert { font-size: 1.15rem; letter-spacing: .04em; }
 @media (prefers-reduced-motion: reduce) {
   .lp *, .lp *::before, .lp *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+/* Inside a guide page the moved table and record sit under the page title, so their heading steps down a size. */
+main > .editorial ~ .lp .lp-head h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); }

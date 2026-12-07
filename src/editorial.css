@@ -35,7 +35,7 @@
   cursor: pointer;
 }
 .editorial .font-editorial {
-  font-family: 'AppleMyungjo', 'NanumMyeongjo', 'Noto Serif CJK KR', 'Noto Serif KR', 'Batang', Georgia, serif;
+  font-family: var(--serif, 'Noto Serif KR', 'AppleMyungjo', 'Noto Serif CJK KR', Batang, Georgia, serif);
   letter-spacing: -0.025em;
 }
 .editorial .font-archival {
@@ -296,7 +296,7 @@
   background: var(--hanji-deep);
 }
 .editorial .index-num {
-  font-size: 11px; color: var(--stone); margin-bottom: 4px;
+  font-size: 12px; color: var(--stone); margin-bottom: 4px;
 }
 .editorial .index-cell:first-child .index-num {
   color: var(--vermilion); font-weight: 600;
@@ -349,8 +349,8 @@
   border-bottom-color: #36322C;
 }
 .editorial .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--vermilion);
   font-weight: 700;
@@ -363,10 +363,15 @@
   color: var(--brass);
 }
 .editorial .section-title {
-  font-size: clamp(24px, 2.8vw, 36px);
+  font-size: clamp(26px, 3.1vw, 42px);
   font-weight: 700;
   margin: 0;
-  line-height: 1.28;
+  line-height: 1.24;
+}
+.editorial h1.section-title {
+  font-size: clamp(2.05rem, 4.4vw, 3.9rem);
+  line-height: 1.16;
+  letter-spacing: -0.035em;
 }
 .editorial .section-desc {
   font-size: 14px;
@@ -484,12 +489,12 @@
 .editorial .poster-grid-5 .poster-card:hover .poster-thumb img { transform: scale(1.03); }
 .editorial .poster-grid-5 .poster-thumb-shade { background: linear-gradient(to top, rgba(8,14,28,.92) 0%, rgba(8,14,28,.45) 34%, transparent 58%), linear-gradient(to bottom, rgba(8,14,28,.45), transparent 22%); }
 .editorial .poster-best { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 7px; justify-self: start; width: max-content; max-width: calc(100% - 24px); padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(255,255,255,.95); color: #0c182c; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 6px 16px -8px rgba(0,0,0,.6); }
-.editorial .poster-best b { padding: 2px 8px; border-radius: 999px; background: #c0261d; color: #fff; font-size: 10.5px; letter-spacing: .08em; }
+.editorial .poster-best b { padding: 2px 8px; border-radius: 999px; background: #c0261d; color: #fff; font-size: 12px; letter-spacing: .08em; }
 .editorial .poster-grid-5 .poster-thumb-title { bottom: 16px; left: 16px; right: 16px; display: grid; gap: 4px; }
-.editorial .poster-grade-line { font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: rgba(255,255,255,.72); }
+.editorial .poster-grade-line { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: rgba(255,255,255,.84); }
 .editorial .poster-name { font-size: clamp(22px, 1.9vw, 27px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: #fff; }
 .editorial .poster-picks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.editorial .poster-picks span { padding: 3px 9px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(255,255,255,.08); }
+.editorial .poster-picks span { padding: 3px 9px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); }
 .editorial .poster-grid-5 .poster-card:focus-visible { outline: 3px solid #1d7fa0; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .editorial .poster-grid-5 .poster-card, .editorial .poster-grid-5 .poster-thumb img { transition: none; } .editorial .poster-grid-5 .poster-card:hover { transform: none; } }
 .editorial .poster-
@@ -790,7 +795,8 @@ to { stroke-dashoffset: -48; }
 .editorial .section-dark .diagram-caption {color:#cfdfef}
 .editorial .guide-link,.edition-service-links .guide-link {color:var(--accent,#31509a);text-decoration:underline;text-underline-offset:.22em;font-weight:650}
 .editorial .section-dark .guide-link {color:#a2e4de}
-.editorial .edition-slot .guide-link {display:inline-block;margin:.45rem 0}
+.editorial .edition-slot .guide-link {display:inline-block;margin:.2rem 0;padding-block:.5rem}
+.editorial .on-navy .guide-link {color:#b9cbff}
 .editorial .edition-references,.edition-service-links {display:flex;flex-wrap:wrap;gap:1.35rem}
 .edition-service-links {padding-block:2rem}
 .editorial .edition-anchor {display:block;scroll-margin-top:4.25rem}
@@ -798,8 +804,9 @@ to { stroke-dashoffset: -48; }
 .editorial .edition-table-wrap {overflow:auto;max-width:100%;min-width:0}
 .editorial .container > *, .editorial .boxoffice-grid > *, .editorial .split-12 > *, .editorial .split-6-6 > *, .editorial .grid-3 > *, .editorial .trail > * {min-width:0}
 .editorial .edition-table-wrap table {line-height:1.5}
-.editorial .edition-table-wrap td small {display:block;color:var(--stone);margin-top:.3rem}
-.editorial .trail {display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(1rem,2.5vw,2.25rem);padding:clamp(1rem,3vw,2rem)!important}
+.editorial .edition-table-wrap td small {display:block;color:var(--stone);margin-top:.3rem;font-size:12.5px}
+.editorial .trail img {height:auto}
+.editorial .trail {display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(1rem,2.5vw,2.25rem);padding:clamp(1rem,3vw,2rem)!important}
 .editorial .plate-card[data-enlarge]{display:block;cursor:zoom-in}
 .editorial [data-svg-hotspot] .hs-dot {fill:#16253c}
 .editorial [data-svg-hotspot] .hs-line {stroke:#3c5066;stroke-dasharray:3 3}
@@ -846,9 +853,19 @@ to { stroke-dashoffset: -48; }
   .editorial .hero-copy {padding:2rem 0 1rem}
   .editorial .hero-controls {margin-top:1.25rem;padding-top:1rem}
   .editorial .hero-caption-bar {padding:1rem;flex-wrap:wrap}
-  .editorial .section-head h1,.editorial .section-title {overflow-wrap:anywhere}
-  .editorial .editorial-table:has(thead) {min-width:33rem}
-  .editorial .edition-table-wrap:has(.editorial-table thead) {border-right:1px solid #c2d1dd}
+  .editorial .section-head h1,.editorial .section-title {overflow-wrap:anywhere;word-break:keep-all}
+  /* A table with column headings becomes one card per row; each cell carries its heading in data-label (added at build). */
+  .editorial .edition-table-wrap:has(.editorial-table thead) {overflow:visible!important;background:transparent!important;border:0!important}
+  .editorial .edition-table-wrap .editorial-table:has(thead) {display:block;min-width:0;font-size:14px}
+  .editorial .editorial-table:has(thead) thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .editorial .editorial-table:has(thead) tbody {display:grid;gap:.7rem}
+  .editorial .editorial-table:has(thead) tr {display:block;padding:.35rem 1rem;background:#fff;border:1px solid #c9d4e2;border-radius:10px}
+  .editorial .editorial-table:has(thead) tbody :is(td,th) {display:block;padding:.55rem 0;background:none;border:0;border-top:1px solid #e3e9f1;text-align:left!important;font-weight:inherit}
+  .editorial .editorial-table:has(thead) tbody :is(td,th):first-child {border-top:0;font-size:15px;font-weight:700}
+  .editorial .editorial-table:has(thead) tbody :is(td,th)[data-label]::before {content:attr(data-label);display:block;margin-bottom:.1rem;font-size:12.5px;font-weight:700;color:#4a5b70;line-height:1.45}
+  .editorial .editorial-table:has(thead) tbody :is(td,th):has(> button:only-child) {padding:.7rem 0}
+  .editorial .editorial-table:has(thead) tbody :is(td,th):has(> button:only-child)::before {content:none}
+  .editorial .editorial-table:has(thead) tbody :is(td,th) > button:only-child {width:100%;min-height:2.75rem}
   .editorial .edition-table-wrap {overscroll-behavior-x:contain}
   .editorial .trail {margin-block:1rem}
 }
