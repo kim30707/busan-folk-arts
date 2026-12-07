@@ -97,7 +97,7 @@ function publicMeta(c) {
         url:canonical(c.lang,row.key.split('.')[0])+'#fees',seller:id('association')})))});
     graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:feeQuestions(c).map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   }
-  const modified = pageModified(c.slug);
+  const modified = modifiedDate(c.slug,c.lang);
   if (modified) graph[3].dateModified = modified;
   if (c.slug !== 'index') graph.push({ '@type':'BreadcrumbList','@id':page + '#breadcrumb',itemListElement:[
     { '@type':'ListItem', position:1, name:c.t('홈','Home'), item:canonical(c.lang,'index') },
@@ -195,6 +195,15 @@ function render(c) {
 
 // A deployment can refresh the search-readable price snapshot from the public fee feed.
 let siteContent=[];
+function modifiedDate(slug,lang){
+  let latest=pageModified(slug)||'';
+  for(const row of siteContent){
+    if(row.page!=='global' && row.page!==lang+'.'+slug)continue;
+    const day=String(row.version||'').slice(0,10);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&day>latest)latest=day;
+  }
+  return latest;
+}
 if (process.env.SYNC_FEES === '1') {
   const resp=await fetch(connection.publicApi,{signal:AbortSignal.timeout(30000)});
   if (!resp.ok) throw Error('Cannot read public prices: '+resp.status);
@@ -246,7 +255,7 @@ await Promise.all(entries.map(([file,html]) => writeFile(join(output,file),html)
 await writeFile(join(output,'briefing.html'),briefingPage());
 if (base) {
   const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin').map(slug =>
-    `  <url><loc>${escape(canonical(lang,slug))}</loc>${pageModified(slug)?`<lastmod>${pageModified(slug)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
+    `  <url><loc>${escape(canonical(lang,slug))}</loc>${modifiedDate(slug,lang)?`<lastmod>${modifiedDate(slug,lang)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
   await writeFile(join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml.join('\n') + '\n</urlset>\n');
   await writeFile(join(output,'a903ee91c43c4a79a7c035fff02e0786.txt'),'a903ee91c43c4a79a7c035fff02e0786');
   await writeFile(join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',base).href}\n`);

@@ -73,17 +73,24 @@ export function editablePage(c,html,rows,title){
   if(n.content)walk(n.content,inside,copy,blocked,scope);
  }
  walk(tree);
- const head=tree.childNodes.find(x=>x.tagName==='html').childNodes.find(x=>x.tagName==='head');
+ const head=tree.childNodes.find(x=>x.tagName==='html').childNodes.find(x=>x.tagName==='head'),seo={};
  for(const [selector,label] of [['title','검색 제목'],['description','검색 설명']]){
   const titleNode=head.childNodes.find(n=>n.tagName==='title'),meta=head.childNodes.filter(n=>n.tagName==='meta'&&(attr(n,'name')===selector||attr(n,'property')==='og:'+selector));
   const value=selector==='title'?textOf(titleNode):attr(meta[0],'content');if(!value)continue;
   const id=field('text',value,label,'metadata');
+  if(active(id))seo[selector]=active(id);
   if(selector==='title'){set(titleNode,'data-office-meta',id);if(active(id))titleNode.childNodes[0].value=active(id)}
   for(const node of meta){set(node,'data-office-meta',id);if(active(id))set(node,'content',active(id))}
  }
- if(active('phone')||active('email'))for(const node of head.childNodes.filter(n=>attr(n,'type')==='application/ld+json')){
+ if(active('phone')||active('email')||seo.title||seo.description)for(const node of head.childNodes.filter(n=>attr(n,'type')==='application/ld+json')){
   const data=JSON.parse(textOf(node)),graph=data['@graph']||[];
-  for(const item of graph){if(item.telephone&&active('phone'))item.telephone=phoneHref(active('phone')).slice(4);if(item.email===email&&active('email'))item.email=active('email');}
+  for(const item of graph){
+   if(item['@type']==='WebPage'){if(seo.title)item.name=seo.title;if(seo.description)item.description=seo.description;}
+   for(const contact of [item,...(item.contactPoint||[])]){
+    if(contact.telephone&&active('phone'))contact.telephone=phoneHref(active('phone')).slice(4);
+    if(contact.email===email&&active('email'))contact.email=active('email');
+   }
+  }
   node.childNodes[0].value=json(data);
  }
  const config={page,prefix,photos:photoChoices,defaults};

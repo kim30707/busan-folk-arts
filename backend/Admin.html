@@ -89,8 +89,9 @@ const names={general:'일반 문의',yaryu:'동래야류',hakchum:'동래학춤'
 let editing=null;
 function rpc(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args))}
 async function call(name,...args){
- try{return webMode?(await officeRequest({action:'office-web-command',session,operation:name,data:args[0]})).result:await rpc(name,session,...args)}catch(error){
-  if(String(error?.message||error).includes('OFFICE_EXPIRED')){lockOffice();throw Error('관리자 비밀번호를 다시 입력하세요.')}
+ const requestedSession=session;
+ try{return webMode?(await officeRequest({action:'office-web-command',session:requestedSession,operation:name,data:args[0]})).result:await rpc(name,requestedSession,...args)}catch(error){
+  if(requestedSession===session && String(error?.message||error).includes('OFFICE_EXPIRED')){lockOffice();throw Error('관리자 비밀번호를 다시 입력하세요.')}
   throw error;
  }
 }
@@ -98,7 +99,11 @@ function element(tag,message,cls){const el=document.createElement(tag);if(messag
 function field(label,control){const el=element('label',label);el.append(control);return el}
 function showError(e){$('status').textContent=officeError(e)}
 function displayDate(time){const d=new Date(time);return isNaN(d.getTime())?'':d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}
-async function reload(){const data=await call('adminLoad');Object.assign(state,data);loadedPrivateLists=true;draw();return data}
+async function reload(){
+ const requestedSession=session,data=await call('adminLoad');
+ if(!requestedSession||requestedSession!==session)throw Error('OFFICE_EXPIRED');
+ Object.assign(state,data);loadedPrivateLists=true;draw();return data;
+}
 async function change(button,work){button.disabled=true;$('status').textContent='저장 중…';try{await work();await reload();$('status').textContent='저장했습니다.'}catch(e){showError(e)}finally{button.disabled=false}}
 function draw(){
  const filter=$('filter').value,list=$('inquiryList');list.replaceChildren();
