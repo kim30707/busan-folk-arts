@@ -8,11 +8,10 @@ function officeToken_() {
 function officeKey_(purpose,token) {
   return 'office-v1:' + purpose + ':' + digest_(officePasswordConfig_().verifier + '|' + token);
 }
-function checkOfficePassword_(password) {
-  // Both callers hold the script lock and have already proved Google ownership
-  // or supplied the one-time challenge from the owner's bound spreadsheet.
+function checkOfficePassword_(password,attemptKey) {
+  // Callers hold the script lock. New website devices have a separate attempt window.
   const properties = PropertiesService.getScriptProperties();
-  const attemptKey = 'office-password-attempts';
+  attemptKey = attemptKey || 'office-password-attempts';
   let attempts = JSON.parse(properties.getProperty(attemptKey) || 'null');
   if (!attempts || attempts.until <= Date.now()) attempts = {count:0, until:Date.now()+600000};
   if (attempts.count >= 5) throw new Error('OFFICE_WAIT');

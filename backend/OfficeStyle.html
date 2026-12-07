@@ -1,0 +1,28 @@
+<style>
+:root{color-scheme:light;--office-ink:#16243c;--office-blue:#284caa;--office-rule:#d6deea}
+body{color:var(--office-ink);background:#f3f6fa;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.office-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:18px max(calc((100vw - 1030px)/2),5vw);background:#142b50;color:white;border-bottom:4px solid #4265c8}
+.office-head h1{font-size:clamp(22px,3.5vw,32px);line-height:1.35;letter-spacing:-.035em}.office-head p{font-size:.83rem;color:#cfddf1}
+.office-head a{color:#fff;white-space:nowrap;font-size:.9rem;text-underline-offset:4px}
+main{max-width:1050px;padding:clamp(1rem,3vw,2.2rem) clamp(.85rem,3vw,1.5rem) 4rem}
+#officeLogin{max-width:27rem;padding:clamp(1.3rem,3vw,2rem);margin:clamp(1.2rem,9vh,5rem) auto;box-shadow:0 14px 40px #18325112}
+#officeLogin h2,#officeDashboard section>h2{letter-spacing:-.045em;color:var(--office-ink)}
+#officeLogin p,#officeDashboard section>p{color:#465771}#officeLogin label{font-weight:650}
+#officeLogin .checkline{display:flex;gap:.6rem;align-items:center;font-size:.9rem;font-weight:500;margin:.9rem 0}
+.checkline input{min-height:0!important;width:17px;height:17px;accent-color:var(--office-blue)}
+button.primary{background:var(--office-blue);border-color:var(--office-blue)}#loginSubmit{padding-inline:1.3rem}
+#officeDashboard>nav{display:flex;gap:.4rem;padding:.55rem;border:1px solid var(--office-rule);border-radius:10px;background:#fff;margin:0}
+#officeDashboard>nav button{border:0;min-height:44px;color:#34445d;font-weight:650;background:transparent}
+#officeDashboard>nav button[aria-pressed=true]{background:#223f76;color:white}
+.office-tools{display:flex;gap:1rem;align-items:center;justify-content:flex-end;margin:.45rem .1rem}
+.office-tools button{border:0;padding:.3rem 0;background:transparent;color:#405780;font-size:.85rem;text-decoration:underline;text-underline-offset:3px}
+#officeDashboard section{background:white;border:1px solid var(--office-rule);border-radius:12px;padding:clamp(1rem,3vw,2rem)}
+#officeDashboard section>h2{margin:0;font-size:clamp(24px,3.5vw,31px)}#officeDashboard details{border-top:1px solid var(--office-rule);padding:.8rem 0}
+#officeDashboard .editor{background:#f8faff;border:1px solid var(--office-rule);border-radius:9px;padding:clamp(.85rem,2vw,1.35rem)}
+#officeDashboard .editor h3{margin-top:0}#officeDashboard .editor button{border-radius:6px;margin:.5rem .45rem 0 0}
+input,select,textarea{color:var(--office-ink);border:1px solid #aebbd0;border-radius:6px}.rate-form input[type=number]{font-size:1.12rem;font-weight:650;font-variant-numeric:tabular-nums}
+#officeDashboard label{font-weight:600}#officeDashboard label input,#officeDashboard label select,#officeDashboard label textarea{display:block;margin-top:.25rem;font-weight:400}
+.edit-photo{width:min(100%,28rem);aspect-ratio:16/9;object-fit:cover;border-radius:6px}.preview-link{display:inline-block;margin:.7rem 0 0 .4rem}
+#status{margin:.4rem 0;color:#244d78;font-size:.92rem}#status:empty{min-height:0}
+@media(max-width:600px){.office-head{padding:1rem}.office-tools{flex-wrap:wrap}.grid{display:block}#officeDashboard>nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#officeDashboard>nav button{padding:.4rem .1rem;font-size:.86rem}}
+</style>

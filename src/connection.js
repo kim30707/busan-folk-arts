@@ -18,8 +18,8 @@
   // A published fee for the estimate: a number, null when it does not apply, or 'ask' when the office must confirm.
   function figure(option,field) {
     const source=option.dataset[field];
-    if (source==='') return null;
     const live=prices.get(option.value), value=live && live[field]!=null ? live[field] : source;
+    if (source==='' && (value==='' || value==null)) return null;
     return /^\d+$/.test(String(value)) ? Number(value) : 'ask';
   }
   function capacityOf(option) {
@@ -85,12 +85,25 @@
   }
   async function refresh() {
     try {
-      const response=await fetch(api,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)});
+      const url=new URL(api),page=document.getElementById('office-page');
+      if(page)url.searchParams.set('page',JSON.parse(page.textContent).page);
+      const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)});
       if(!response.ok) throw Error();
       const data=await response.json();
       if(data.service!=='busan-folk-arts'||!data.ok||!Array.isArray(data.prices)) throw Error();
       for(const row of data.prices) prices.set(row.key,row);
+      for(const el of document.querySelectorAll('[data-optional-fee]')){
+        const value=prices.get(el.dataset.optionalFee)?.[el.dataset.field];
+        el.hidden=el.dataset.applicable!=='true'&&(value==null||value==='');
+      }
+      for(const el of document.querySelectorAll('[data-fee-min]')){
+        const shows=el.dataset.feeMin==='traditions';
+        const amounts=data.prices.filter(r=>shows?['yaryu','hakchum','jisinbalgi','gomu','hallyangchum'].includes(r.key):r.key.startsWith('experiences.'))
+          .map(r=>r[shows?'invitation':'admission']).filter(v=>/^\d+$/.test(String(v))).map(Number);
+        el.textContent=amounts.length?money(String(Math.min(...amounts)))+t('부터',' and up'):t('사무국 확인','Contact office');
+      }
       document.dispatchEvent(new CustomEvent('association-prices',{detail:data.prices}));
+      document.dispatchEvent(new CustomEvent('association-content',{detail:data.content}));
       for(const el of elements) {
         const row=prices.get(el.dataset.priceKey);if(!row) continue;
         const key=el.dataset.priceField;
@@ -182,7 +195,7 @@
     });
     form.hidden=false;
   }
-  if(elements.length||feeds.length||form||document.getElementById('estimate-data')) {
+  if(elements.length||feeds.length||form||document.getElementById('estimate-data')||document.getElementById('office-page')) {
     refresh();
     window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

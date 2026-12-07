@@ -71,6 +71,9 @@ function applySchedule_(d) {
 }
 function adminSchedule(session,d) {
   requireOfficeSession_(session);
+  return officeSchedule_(d);
+}
+function officeSchedule_(d) {
   try { return lock_(() => applySchedule_(d)); }
   catch(err){
     if(err.message==='SCHEDULE_CONFLICT')throw new Error('같은 날짜에 다른 변경이 있습니다. 새로고침해 주세요.');

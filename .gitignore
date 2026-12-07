@@ -2,6 +2,8 @@
 !/.gitignore
 !/README.md
 !/build.mjs
+!/package.json
+!/package-lock.json
 !/src/
 !/backend/
 !/scripts/

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><base target="_top"><meta charset="utf-8"><title>협회 홈페이지 관리</title>
+<!doctype html><html lang="ko" data-office-mode="<?= officeMode ?>"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>홈페이지 관리자 · 부산민속예술보존협회</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#222e27;font:16px/1.55 system-ui,sans-serif}header{background:#173e33;color:white;padding:22px max(5vw,18px)}header p,header h1{margin:0}header p{font-size:14px;color:#dce7dc}h1{font-size:28px}main{max-width:1050px;margin:auto;padding:22px 18px}nav,.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 18px}button,select,input,textarea{font:inherit}button{padding:8px 15px;border:1px solid #728278;background:white;color:#173e33;cursor:pointer;border-radius:2px}button[aria-pressed=true],button.primary{background:#173e33;color:white}button:disabled{opacity:.6}h2{font-size:23px;margin:.35em 0}h3{font-size:18px;margin:.5rem 0}article,.editor{padding:16px;margin:12px 0;background:white;border:1px solid #c9d1c6}label{display:block;margin:10px 0}input,textarea,select{padding:7px;width:100%;border:1px solid #88968b;background:white}input,textarea{max-width:100%}textarea{min-height:72px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.muted,small{color:#52675b}.body{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}#status{min-height:24px;color:#74341f}a{color:#184d3a}[hidden]{display:none!important}@media(max-width:580px){.grid{display:block}}
 
@@ -17,13 +17,18 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 #officeLogin{max-width:28rem;margin:clamp(1rem,6vh,4rem) auto;background:#fff;border:1px solid #c9d5e4;border-radius:12px;padding:clamp(1rem,4vw,2rem)}
 #officeLogin h2{margin-top:0}#officeLogin input,#officeLogin button{min-height:44px;border-radius:6px}#officeLogin button{margin-top:.4rem}
 #loginStatus:empty{display:none}#loginStatus{color:#82352a;margin-bottom:0}
-</style></head><body><header><p>부산민속예술보존협회</p><h1>홈페이지 관리자</h1></header><main>
+</style><?!= officeStyle ?></head><body><header class="office-head"><div><p>부산민속예술보존협회</p><h1>홈페이지 관리자</h1></div><a href="https://kim30707.github.io/busan-folk-arts/" target="_blank" rel="noopener">홈페이지 보기 ↗</a></header><main>
 <form id="officeLogin" method="post" data-sheet-challenge="<?= sheetChallenge ?>">
-<h2>관리자 로그인</h2><p>협회 운영 계정을 확인했습니다. 관리자 비밀번호를 입력하세요.</p>
-<label for="officePassword">관리자 비밀번호</label><input id="officePassword" type="password" autocomplete="current-password" maxlength="128" required>
-<button class="primary" type="submit" disabled>로그인</button><p id="loginStatus" role="status" aria-live="polite"></p></form>
+<h2>관리자 로그인</h2><p id="loginIntro">공연·체험 요금과 홈페이지를 관리하려면 로그인하세요.</p>
+<div id="passStep"><label for="officePassword">관리자 비밀번호</label><input id="officePassword" type="password" autocomplete="current-password" maxlength="128" required></div>
+<div id="codeStep" hidden><label for="officeCode">운영 계정 이메일로 받은 8자리 코드</label><input id="officeCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}"></div>
+<label id="rememberLabel" class="checkline"><input id="rememberOffice" type="checkbox">이 기기 30일 기억</label>
+<button class="primary" id="loginSubmit" type="submit" disabled>로그인</button> <button type="button" id="restartLogin" hidden>다시 시작</button>
+<p id="loginStatus" role="status" aria-live="polite"></p>
+<p class="pair-open" hidden><a href="<?= pairUrl ?>" target="_blank" rel="noopener noreferrer">홈페이지 통합 관리자 열기 ↗</a></p></form>
 <div id="officeDashboard" hidden>
-<nav aria-label="관리 메뉴"><button id="calTab" aria-pressed="true">문의 일정</button><button id="inqTab" aria-pressed="false">공연문의</button><button id="priceTab" aria-pressed="false">공연요금</button><button id="postTab" aria-pressed="false">소식·공연·교육</button><button id="partnerTab" aria-pressed="false">여행사 파트너</button><button id="refresh">새로고침</button></nav>
+<nav aria-label="관리 메뉴"><button id="priceTab" aria-pressed="false">공연·체험 요금</button><button id="calTab" aria-pressed="true">일정 달력</button><button id="inqTab" aria-pressed="false">공연문의</button><button id="postTab" aria-pressed="false">소식·게시물</button><button id="contentTab" aria-pressed="false">홈페이지 편집</button><button id="partnerTab" aria-pressed="false">여행사 파트너</button></nav>
+<div class="office-tools"><button id="refresh">새로고침</button><button id="signOut">로그아웃</button><button id="forgetDevice" hidden>이 기기 연결 해제</button><a class="pair-open" hidden href="<?= pairUrl ?>" target="_blank" rel="noopener noreferrer">통합 관리자 열기 ↗</a></div>
 <p id="status" role="status" aria-live="polite"></p><section id="inquiries" hidden><h2>공연문의 접수함</h2>
 <label>처리 상태<select id="filter"><option>전체</option><option>접수</option><option>검토중</option><option>회신완료</option><option>종료</option></select></label><div id="inquiryList"></div></section>
 <section id="schedule"><h2>공연·체험 일정 관리</h2><p>달력에서 날짜를 누르고 문의 상태를 저장하세요. 날짜 아래의 문의 건수는 사무국에서 확인할 수 있습니다.</p>
@@ -35,9 +40,10 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <a class="month-source" href="https://www.busanminsok.or.kr/bbs/board.php?bo_table=schedule" target="_blank" rel="noopener noreferrer">예술관 공식 행사표 보기</a></div>
 <form id="calForm" class="editor calendar-editor"><h3>선택한 날짜 관리</h3><div class="grid"><label>선택한 날짜<input name="date" type="date" required></label><fieldset id="dayStateChoice"><legend>문의 상태</legend><div class="state-buttons"><label><input type="radio" name="state" value="default" checked><span>기본 일정</span></label><label><input type="radio" name="state" value="partial"><span>시간 협의</span></label><label><input type="radio" name="state" value="closed"><span>마감</span></label></div></fieldset></div>
 <p class="muted" id="calHint"></p><button type="submit" class="primary" disabled>날짜 상태 저장</button></form><h3>사무국에 등록한 일정</h3><div id="calList"></div></section>
-<section id="prices" hidden><h2>종목별 공연요금</h2><p>원 단위로 입력하세요. 0원은 무료, 빈칸은 사무국 확인으로 표시됩니다. 저장한 금액은 공연 상세와 문의 화면에서 읽어옵니다.</p><div id="priceList"></div></section>
-<section id="partners" hidden><h2>여행사 파트너</h2><p>신청을 확인하고 승인하면 안내 메일이 자동으로 나갑니다. 승인된 여행사는 파트너 페이지에서 이메일로 받은 6자리 코드로 로그인합니다. 거절하거나 해지하면 그 여행사의 로그인이 바로 끊깁니다.</p>
-<p class="muted" id="partnerReady"></p><label>처리 상태<select id="partnerFilter"><option>전체</option><option>대기</option><option>승인</option><option>거절</option><option>해지</option></select></label><div id="partnerList"></div></section>
+<section id="prices" hidden><h2>공연·체험 요금</h2><p>공연이나 프로그램을 고른 뒤 1인 요금과 단체 초청료를 원 단위로 입력하세요. 0원은 무료, 빈칸은 사무국 확인으로 표시됩니다.</p><label>공연·체험 선택<select id="pricePick"></select></label><div id="priceList"></div><a href="https://kim30707.github.io/busan-folk-arts/fees.html" target="_blank" rel="noopener">공개 정찰가표 보기 ↗</a></section>
+<section id="siteEdit" hidden><h2>홈페이지 편집</h2><p>페이지를 고르면 현재 문구·사진·링크를 수정할 수 있습니다.</p><div class="grid"><label>페이지<select id="contentPage"></select></label><label>항목 찾기<input id="contentSearch" type="search" placeholder="제목, 문구 또는 사진"></label></div><label>편집할 항목<select id="contentField"></select></label><div id="contentEditor"></div></section>
+<section id="partners" hidden><h2>여행사 파트너</h2><p>여행사 신청을 승인하면 안내 메일이 발송됩니다. 전용 요금과 자료도 여기서 수정할 수 있습니다.</p>
+<p class="muted" id="partnerReady"></p><details open><summary>여행사 신청·승인</summary><label>처리 상태<select id="partnerFilter"><option>전체</option><option>대기</option><option>승인</option><option>거절</option><option>해지</option></select></label><div id="partnerList"></div></details><details><summary>여행사 전용 요금</summary><label>프로그램<select id="tradePick"></select></label><div id="tradeEditor"></div></details><details><summary>여행사 배포 자료</summary><label>자료 선택<select id="tradeFilePick"></select></label><div id="tradeFileEditor"></div></details></section>
 <section id="posts" hidden><h2>소식·공연·교육 관리</h2><p>공개한 글은 홈페이지 게시판에 표시됩니다. 공연 일자는 해당 공연일을 입력하세요.</p>
 <button id="new" class="primary">새 글 작성</button>
 <form id="postForm" class="editor" hidden><h3 id="editTitle">글 작성</h3><div class="grid">
@@ -48,10 +54,11 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <label>한글 본문<textarea name="bodyKo" required maxlength="4500"></textarea></label><label>영문 본문<textarea name="bodyEn" maxlength="4500"></textarea></label>
 <button class="primary" type="submit">저장</button> <button id="cancel" type="button">닫기</button></form><div id="postList"></div></section></div></main>
 <?!= monthCalendar ?>
+<?!= officePanel ?>
 <script>
 const $=id=>document.getElementById(id);
-const state={inquiries:[],posts:[],prices:[],partners:{},calendar:null};
-const loginForm=$('officeLogin'),loginButton=loginForm.querySelector('button');
+const state={inquiries:[],posts:[],prices:[],partners:{},calendar:null,trade:{},content:[]};
+const loginForm=$('officeLogin'),loginButton=$('loginSubmit'),webMode=document.documentElement.dataset.officeMode==='web';
 let session='',ticket='',sheetCounts={},sheetConnection=false,loadedPrivateLists=false,sessionBusy=false,expiryTimer;
 const publicEndpoint='https://script.google.com/macros/s/AKfycbwbMAwPVpbokrH84np214SfaHYmVa-F7odZkU1Eqv_alqCcVIV03svuDDYEmlDn_yMS/exec';
 function denied(error){return /PERMISSION_DENIED|permission denied|reading from storage|스토리지에서 읽는/i.test(error?.message||String(error))}
@@ -82,14 +89,14 @@ const names={general:'일반 문의',yaryu:'동래야류',hakchum:'동래학춤'
 let editing=null;
 function rpc(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args))}
 async function call(name,...args){
- try{return await rpc(name,session,...args)}catch(error){
+ try{return webMode?(await officeRequest({action:'office-web-command',session,operation:name,data:args[0]})).result:await rpc(name,session,...args)}catch(error){
   if(String(error?.message||error).includes('OFFICE_EXPIRED')){lockOffice();throw Error('관리자 비밀번호를 다시 입력하세요.')}
   throw error;
  }
 }
 function element(tag,message,cls){const el=document.createElement(tag);if(message!=null)el.textContent=message;if(cls)el.className=cls;return el}
 function field(label,control){const el=element('label',label);el.append(control);return el}
-function showError(e){$('status').textContent=e.message||'연결하지 못했습니다. 다시 시도해 주세요.'}
+function showError(e){$('status').textContent=officeError(e)}
 function displayDate(time){const d=new Date(time);return isNaN(d.getTime())?'':d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}
 async function reload(){const data=await call('adminLoad');Object.assign(state,data);loadedPrivateLists=true;draw();return data}
 async function change(button,work){button.disabled=true;$('status').textContent='저장 중…';try{await work();await reload();$('status').textContent='저장했습니다.'}catch(e){showError(e)}finally{button.disabled=false}}
@@ -109,11 +116,7 @@ function draw(){
   const save=element('button','처리 내용 저장','primary');save.onclick=()=>change(save,()=>call('adminInquiry',{id:x.id,version:x.version,status:status.value,memo:memo.value}));
   detail.append(field('처리 상태',status),field('관리자 메모',memo),save);card.append(detail);list.append(card);
  }
- const prices=$('priceList');prices.replaceChildren();
- for(const x of state.prices){const card=element('form');card.className='editor';const fields=element('div',null,'grid');card.append(element('h3',x.name),fields);
-  for(const [key,label] of [['admission','1인 관람·체험료 (원)'],['invitation','단체·초청 1회 (원)'],['note','적용 조건'],['noteEn','영문 적용 조건']]){
-   const input=element('input');input.name=key;input.value=x[key];if(key==='admission'||key==='invitation'){input.type='number';input.min='0';input.step='1';input.max='9999999999'}else input.maxLength=key==='note'?300:350;fields.append(field(label,input))}
-  const save=element('button','요금 저장','primary');save.type='submit';card.append(save);card.onsubmit=e=>{e.preventDefault();change(save,()=>call('adminPrice',{...Object.fromEntries(new FormData(card)),key:x.key,version:x.version}))};prices.append(card)}
+ drawOfficeEditors();
  drawCalendar();
  const posts=$('postList');posts.replaceChildren();if(!state.posts.length)posts.append(element('p','새로 등록한 게시물이 없습니다.','muted'));
  for(const x of state.posts){const card=element('article'),edit=element('button','수정');edit.onclick=()=>editPost(x);card.append(element('small',x.kind+' · '+x.state+' · '+x.date),element('h3',x.ko),edit);posts.append(card)}
@@ -121,7 +124,7 @@ function draw(){
 }
 function drawPartners(){
  const info=state.partners||{},list=$('partnerList'),filter=$('partnerFilter').value;list.replaceChildren();
- $('partnerReady').textContent=info.ready?'여행사 단가 입력 '+info.rates+'건 · 내려받기 자료 '+info.files+'건. 금액과 자료 링크는 운영 시트의 ‘여행사 단가’, ‘여행사 자료’ 탭에서 입력하세요.':'관리자 화면을 처음 열면 운영 시트에 여행사 탭 세 개가 만들어집니다. 잠시 후 새로고침해 주세요.';
+ $('partnerReady').textContent=info.ready?'전용 요금 '+info.rates+'건 · 사용 중인 자료 '+info.files+'건':'등록된 여행사 항목이 없습니다.';
  const items=(info.partners||[]).filter(x=>filter==='전체'||x.status===filter);
  if(!items.length)list.append(element('p','해당하는 신청이 없습니다.','muted'));
  for(const x of items){
@@ -147,7 +150,7 @@ const dayLabels={open:'문의 가능',partial:'시간 협의',closed:'마감',pa
 const shortLabels={open:'가능',partial:'협의',closed:'마감',past:'지남',check:'확인',unknown:'…'};
 const dateFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric',weekday:'long'});
 const monthFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'UTC',year:'numeric',month:'long'});
-const initialDay=$('calendarPanel').dataset.initialDay;
+const initialDay=$('calendarPanel').dataset.initialDay||(webMode?new URLSearchParams(location.search).get('date'):'');
 let venue=null,venueLoading=false,month='',started=false,savingDay=false;
 let today=MonthCalendar.iso(new Date(Date.now()+9*3600000)),byDate=new Map(),counts=new Map();
 function officeDay(day){return MonthCalendar.dayState(day,today,!!state.calendar?.today,byDate.get(day)?.state,venue)}
@@ -230,19 +233,20 @@ calForm.onsubmit=async e=>{
 function editPost(item){editing=item;const form=$('postForm');form.reset();for(const field of form.elements)if(field.name&&item)field.value=item[field.name]||'';form.hidden=false;$('editTitle').textContent=item?'게시물 수정':'새 글 작성';form.elements.ko.focus()}
 $('postForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,d=Object.fromEntries(new FormData(form));d.id=editing?.id||'';d.version=editing?.version||'';await change(form.querySelector('button[type=submit]'),async()=>{await call('adminPost',d);form.hidden=true;editing=null})};
 $('new').onclick=()=>editPost(null);$('cancel').onclick=()=>{$('postForm').hidden=true;editing=null};$('filter').onchange=draw;
-function tab(active){for(const [key,id] of [['inquiries','inqTab'],['schedule','calTab'],['prices','priceTab'],['posts','postTab'],['partners','partnerTab']]){$(key).hidden=active!==key;$(id).setAttribute('aria-pressed',String(active===key))}}
+function tab(active){for(const [key,id] of [['inquiries','inqTab'],['schedule','calTab'],['prices','priceTab'],['posts','postTab'],['partners','partnerTab'],['siteEdit','contentTab']]){$(key).hidden=active!==key;$(id).setAttribute('aria-pressed',String(active===key))}if(active==='siteEdit')loadContentCatalog().catch(showError)}
 $('calTab').onclick=()=>tab('schedule');$('inqTab').onclick=()=>tab('inquiries');$('postTab').onclick=()=>tab('posts');$('priceTab').onclick=()=>tab('prices');$('partnerTab').onclick=()=>tab('partners');$('partnerFilter').onchange=drawPartners;$('refresh').onclick=async()=>{
  if(savingDay||sessionBusy)return;
  loadVenue();
  try{if(sheetConnection)await sheetCalendar('calendar-state');else await reload();$('status').textContent='목록을 갱신했습니다.'}
  catch(error){privateLoadError(error)}
 };
-function lockOffice(){
+function lockOffice(message='로그인 시간이 지났습니다. 관리자 비밀번호를 다시 입력하세요.'){
  clearTimeout(expiryTimer);session='';ticket='';sheetCounts={};loadedPrivateLists=false;sheetConnection=false;
- Object.assign(state,{inquiries:[],posts:[],prices:[],partners:{},calendar:null});
- for(const id of ['inquiryList','priceList','partnerList','postList','calList','monthDays'])$(id).replaceChildren();
+ clearWebSession();resetOfficeCode();
+ Object.assign(state,{inquiries:[],posts:[],prices:[],partners:{},calendar:null,trade:{},content:[]});
+ for(const id of ['inquiryList','priceList','partnerList','postList','calList','monthDays','contentEditor','tradeEditor','tradeFileEditor','tradeFilePick','tradePick'])$(id).replaceChildren();
  $('postForm').reset();$('postForm').hidden=true;editing=null;started=false;
- $('officeDashboard').hidden=true;loginForm.hidden=false;$('loginStatus').textContent='로그인 시간이 지났습니다. 관리자 비밀번호를 다시 입력하세요.';
+ $('officeDashboard').hidden=true;loginForm.hidden=false;$('loginStatus').textContent=message;
  $('officePassword').focus();
 }
 async function signIn(password){
@@ -268,20 +272,26 @@ loginForm.onsubmit=async event=>{
  const field=$('officePassword'),password=field.value;field.value='';loginButton.disabled=true;
  $('loginStatus').textContent='확인 중…';
  try{
-  const auth=await signIn(password);
+  const auth=webMode?await signInWeb(password):await signIn(password);
+  if(auth.challenge){requestOfficeCode(auth.challenge);return}
+  await enterOffice(auth,false);
+ }catch(error){$('loginStatus').textContent=webMode?officeError(error):loginMessage(error);($('codeStep').hidden?field:$('officeCode')).focus()}
+ finally{loginButton.disabled=false}
+};
+async function enterOffice(auth,resumed){
   session=auth.session||'';ticket=auth.ticket||'';sheetConnection=!session && !!ticket;
-  if(!session&&!ticket)throw Error();
+  if(!session&&!ticket)throw Error('OFFICE_EXPIRED');
+  if(webMode){rememberWebSession(auth);resetOfficeCode();}
   sheetCounts=auth.counts||{};state.calendar=auth.calendar||null;
-  loginForm.hidden=true;$('officeDashboard').hidden=false;tab('schedule');drawCalendar();loadVenue();
-  expiryTimer=setTimeout(lockOffice,(sheetConnection?15:30)*60000);
+  loginForm.hidden=true;$('officeDashboard').hidden=false;tab(webMode && !initialDay?'prices':'schedule');drawCalendar();loadVenue();
+  expiryTimer=setTimeout(()=>lockOffice(),auth.expires?Math.max(1,auth.expires-Date.now()):(sheetConnection?15:30)*60000);
+  $('forgetDevice').hidden=!webMode||!readBrowserValue('localStorage','folkOfficeDevice');
   if(sheetConnection){$('status').textContent='운영 시트 소유자로 일정 달력을 연결했습니다.';return}
   $('status').textContent='관리자 정보를 불러오고 있습니다.';
   try{
    await reload();$('status').textContent='관리자 계정을 확인했습니다.';
-   call('enableManagement').then(()=>{if(!state.partners?.ready)return reload()}).catch(showError);
-  }catch(error){privateLoadError(error)}
- }catch(error){$('loginStatus').textContent=loginMessage(error);field.focus()}
- finally{loginButton.disabled=false}
-};
-loginButton.disabled=false;
+   if(!webMode)call('enableManagement').then(()=>{if(!state.partners?.ready)return reload()}).catch(showError);
+  }catch(error){if(resumed && !session)return;privateLoadError(error)}
+}
+initOffice();
 </script></body></html>

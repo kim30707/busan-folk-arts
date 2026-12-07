@@ -1,5 +1,4 @@
-import { calendarPanel } from './calendar-panel.mjs';
-import { address, arts, board, connection, email, hall, history, info, org, sections, services, tel, phone } from './catalog.mjs';
+import { address, arts, board, email, hall, history, info, org, sections, services, tel, phone } from './catalog.mjs';
 import { archive, collection, programmes } from './home.mjs';
 import { boardList } from './news.mjs';
 import { button, crumbs, escape, heading, photo } from './layout.mjs';
@@ -16,21 +15,6 @@ function about(c) {
   const {t,v}=c;
   return `<div class="wrap section-pad"><div class="about-grid"><figure>${photo(c,'hall',{high:true})}<figcaption>${escape(v(hall))}</figcaption></figure><div><p class="overline">${t('부산 동래 · 금강공원','Geumgang Park, Dongnae')}</p><h2>${t('동래의 마당을 이어 온 사람들','Keeping Dongnae’s traditions alive')}</h2><p>${t('부산민속예술보존협회는 동래에서 전해 내려온 탈놀이와 풍물, 춤을 보존하고 전승합니다. 부산민속예술관을 중심으로 공개 공연과 전수교육, 학교와 지역축제를 찾아가는 활동을 이어 왔습니다.','The association preserves the mask theatre, ritual music and dance passed down in Dongnae. Its work at the Busan Folk Arts Center extends to public performances, teaching, schools and local festivals.')}</p><p>${t('2025년 9월 27일에는 창립 60주년을 맞아 다섯 전승 종목을 금강공원과 예술관 놀이마당에서 선보였습니다.','On 27 September 2025, it celebrated its 60th anniversary by presenting all five traditions in the arts centre courtyard and Geumgang Park.')}</p><a class="text-link" href="${escape(history+'&sca=2025')}">${t('협회 연혁 원문','Association history')}</a></div></div>
     ${button('visit.html',t('예술관 방문 안내','Visit the centre'),'outline')}</div><div class="lp">${trackRecord(c)}</div>`;
-}
-function admin(c,venueDates) {
-  const {t} = c;
-  const approval = new URL(connection.adminApp);
-  approval.searchParams.set('view', 'authorize');
-  const operatingSheet = 'https://drive.google.com/drive/search?q=' + encodeURIComponent('부산민속예술보존협회 홈페이지 운영');
-  return `<div class="wrap section-pad admin-calendar-layout">${calendarPanel(c,venueDates,connection.adminApp,operatingSheet)}<section class="admin-entry"><p class="overline">${t('협회 사무국','Association office')}</p>
-    <h2>${t('관리자 로그인','Administrator sign-in')}</h2>
-    <p>${t('관리자 달력에서 날짜를 누르면 마감이나 시간 협의를 지정할 수 있습니다. 문의 접수함·공연요금·소식도 이곳에서 관리하세요.','Choose a date in the dashboard calendar to close it or arrange a time. You can also manage enquiries, fees and notices.')}</p>
-    <p>${t('‘관리자 달력 열기’를 누르고 협회 운영 시트 소유자의 Google 계정으로 로그인한 뒤 관리자 비밀번호를 입력하세요.','Open the dashboard calendar, sign in with the Google account that owns the operating sheet, then enter the administrator password.')}</p>
-    <div class="actions">${button(connection.adminApp,t('관리자 달력 열기','Open dashboard calendar'),'vermilion')} ${button(operatingSheet,t('운영 시트 찾기','Find operating sheet'),'outline')}</div>
-    <p>${t('여러 Google 계정이 로그인되어 있다면 ‘운영 시트 찾기’에서 협회 시트를 열고 ‘홈페이지 관리 → 관리자 열기’를 누르세요. 휴대폰 브라우저의 비공개 창에서 소유자 계정 하나로 접속할 수도 있습니다.','If several Google accounts are signed in, open the operating sheet and select 홈페이지 관리 → 관리자 열기. On a phone you can also sign in as the owner in a private browser window.')} <a href="https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts">${t('Google 도움말','Google help')}</a></p>
-    <details><summary>${t('운영 시트에서 직접 관리','Manage the operating sheet directly')}</summary>
-    <p>${t('‘문의 일정’ 탭에서 날짜별 마감·시간 협의를 지정하거나 기본 일정으로 되돌릴 수 있습니다. ‘공연요금’ 탭에서 금액을 수정하세요. 컴퓨터에서는 시트 상단의 ‘홈페이지 관리 → 관리자 열기’로도 관리 화면을 열 수 있습니다.','Use 문의 일정 to close dates, request time coordination or restore the default schedule. Edit fees under 공연요금. On a computer, use 홈페이지 관리 → 관리자 열기 in the sheet menu to open the dashboard.')}</p>
-    ${button(approval.href,t('Google 권한 승인하기','Authorise with Google'),'outline')}</details></section></div>`;
 }
 function privacy(c) {
   const {t}=c;
@@ -54,7 +38,6 @@ export function portal(c,venueDates) {
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
     case 'partners': body=partnerContent(c);break;
-    case 'admin': body=admin(c,venueDates);break;
     default: throw Error('Unknown section '+c.slug);
   }
   return banner(c)+body;

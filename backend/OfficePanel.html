@@ -1,0 +1,144 @@
+<script>
+'use strict';
+const officeBase='https://kim30707.github.io/busan-folk-arts/';
+let officeChallenge='',siteCatalog=null,catalogLoading=null;
+function readBrowserValue(store,key){
+ try{return window[store].getItem(key)||''}catch{return ''}
+}
+function writeBrowserValue(store,key,value){
+ try{if(value)window[store].setItem(key,value);else window[store].removeItem(key)}catch{}
+}
+function clearWebSession(){if(webMode)writeBrowserValue('sessionStorage','folkOfficeSession','')}
+async function officeRequest(data){
+ const response=await fetch(publicEndpoint,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
+  headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data),signal:AbortSignal.timeout(45000)});
+ if(!response.ok)throw Error('UNAVAILABLE');
+ const result=await response.json();if(!result.ok)throw Error(result.code||'UNAVAILABLE');return result;
+}
+function officeError(error){
+ const m=String(error?.message||error);
+ const messages={CODE_INVALID:'코드를 다시 확인해 주세요.',CODE_EXPIRED:'확인 코드가 만료됐습니다. 다시 시작을 눌러 주세요.',
+  OFFICE_EXPIRED:'로그인 시간이 지났습니다. 관리자 비밀번호를 다시 입력하세요.',OFFICE_PASSWORD:'비밀번호가 맞지 않습니다.',
+  OFFICE_WAIT:'입력 횟수를 초과했습니다. 10분 후 다시 시도해 주세요.',OFFICE_MAIL_WAIT:'메일 발송 간격이 짧습니다. 받은편지함을 확인하고 잠시 후 다시 시도해 주세요.',
+  CONFLICT:'다른 변경이 먼저 저장됐습니다. 새로고침해서 확인해 주세요.',SCHEDULE_CONFLICT:'다른 일정 변경이 있습니다. 새로고침해 주세요.',
+  INVALID_AMOUNT:'금액은 0 이상의 원 단위 정수로 입력하세요.',INVALID_LINK:'https로 시작하는 주소를 입력하세요.',
+  DATE_PAST:'오늘 이후 날짜를 선택하세요.',INVALID:'입력한 내용과 길이를 확인해 주세요.',BUSY:'다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.',
+  UNAVAILABLE:'운영 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'};
+ return messages[m] || (/fetch|network|timeout|timed out/i.test(m)?'운영 서버에 연결하지 못했습니다. 새로고침해 주세요.':m);
+}
+let handoff='';
+function resetOfficeCode(){
+ officeChallenge='';$('officeCode').value='';$('officeCode').required=false;$('officePassword').required=true;
+ $('passStep').hidden=false;$('codeStep').hidden=true;$('restartLogin').hidden=true;$('loginSubmit').textContent='로그인';
+ $('rememberLabel').hidden=!webMode;
+}
+function requestOfficeCode(challenge){
+ officeChallenge=challenge;$('officePassword').required=false;$('officeCode').required=true;
+ $('codeStep').hidden=false;$('passStep').hidden=true;$('rememberLabel').hidden=true;$('restartLogin').hidden=false;
+ $('loginSubmit').textContent='확인하고 로그인';$('loginStatus').textContent='운영 계정 이메일로 확인 코드를 보냈습니다. 10분 안에 입력하세요.';$('officeCode').focus();
+}
+async function signInWeb(password){
+ if(officeChallenge)return officeRequest({action:'office-web-verify',challenge:officeChallenge,code:$('officeCode').value.trim()});
+ return officeRequest({action:'office-web-login',password,device:readBrowserValue('localStorage','folkOfficeDevice'),
+  pair:handoff,remember:$('rememberOffice').checked});
+}
+function rememberWebSession(auth){
+ if(auth.device)writeBrowserValue('localStorage','folkOfficeDevice',auth.device);
+ writeBrowserValue('sessionStorage','folkOfficeSession',JSON.stringify({session:auth.session,expires:auth.expires}));
+ if(handoff){handoff='';writeBrowserValue('sessionStorage','folkOfficeHandoff','')}
+}
+async function leaveOffice(forget){
+ try{if(webMode && session)await officeRequest({action:'office-web-logout',session,forget:forget?readBrowserValue('localStorage','folkOfficeDevice'):''});}
+ catch(error){if(!String(error.message).includes('OFFICE_EXPIRED')){showError(error);return}}
+ if(forget)writeBrowserValue('localStorage','folkOfficeDevice','');
+ lockOffice(forget?'이 기기 연결을 해제했습니다.':'로그아웃했습니다.');
+}
+function setChoices(select,pairs,preferred){
+ const wanted=preferred ?? select.value;
+ select.replaceChildren(...pairs.map(([value,label])=>new Option(label,String(value))));
+ if(pairs.some(([value])=>String(value)===wanted))select.value=wanted;
+}
+function editorField(form,key,label,value='',type='text',limit=300){
+ const input=element(type==='textarea'?'textarea':'input');input.name=key;input.value=value??'';
+ if(type!=='textarea')input.type=type;
+ if(type==='number'){input.min='0';input.step='1';input.max='9999999999'}else input.maxLength=limit;
+ form.append(field(label,input));return input;
+}
+function saveForm(form,title,work){
+ const submit=element('button',title,'primary');submit.type='submit';form.append(submit);
+ form.onsubmit=e=>{e.preventDefault();change(submit,()=>work(Object.fromEntries(new FormData(form))))};
+}
+function feeEditor(trade){
+ const pick=$(trade?'tradePick':'pricePick'),holder=$(trade?'tradeEditor':'priceList');
+ const rows=(trade?state.trade?.rates:state.prices)||[];setChoices(pick,rows.map(r=>[r.key,r.name]));
+ const item=rows.find(r=>r.key===pick.value);holder.replaceChildren();if(!item)return;
+ const form=element('form',null,'editor rate-form'),grid=element('div',null,'grid');form.append(element('h3',item.name),grid);
+ editorField(grid,'admission','1인 관람·체험료 (원)',item.admission,'number');
+ editorField(grid,'invitation','단체 초청료 · 1회 (원)',item.invitation,'number');
+ editorField(grid,'note','적용 조건',item.note,'textarea',300);editorField(grid,'noteEn','영문 적용 조건',item.noteEn,'textarea',350);
+ saveForm(form,trade?'여행사 요금 저장':'요금 저장',d=>call(trade?'adminPartnerRate':'adminPrice',{...d,key:item.key,version:item.version}));
+ holder.append(form);
+}
+function tradeFilesEditor(){
+ const items=state.trade?.files||[],pick=$('tradeFilePick'),holder=$('tradeFileEditor');
+ setChoices(pick,[['0','새 자료 추가'],...items.map(x=>[x.row,x.title])]);const item=items.find(x=>String(x.row)===pick.value)||{};
+ const form=element('form',null,'editor'),grid=element('div',null,'grid');form.append(grid);
+ editorField(grid,'title','자료 이름',item.title,'text',150).required=true;editorField(grid,'titleEn','영문 이름',item.titleEn,'text',180);
+ editorField(grid,'url','다운로드 주소 (https)',item.url,'url',1500).required=true;editorField(grid,'kind','종류',item.kind,'text',40);
+ editorField(grid,'about','설명',item.about,'textarea',500);editorField(grid,'aboutEn','영문 설명',item.aboutEn,'textarea',600);
+ editorField(grid,'order','표시 순서',item.order,'number').max='99999';
+ const active=element('select');active.name='active';setChoices(active,[['사용','사용'],['중지','중지']],item.active||'사용');grid.append(field('배포 상태',active));
+ saveForm(form,'자료 저장',d=>call('adminPartnerFile',{...d,row:item.row||0,version:item.version||''}));holder.replaceChildren(form);
+}
+async function loadContentCatalog(){
+ if(siteCatalog){contentFields();return}
+ if(!catalogLoading)catalogLoading=(async()=>{
+  const base=webMode?new URL(document.documentElement.dataset.siteRoot||'./',location.href).href:officeBase;
+  const r=await fetch(new URL('office-catalog.json',base),{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('UNAVAILABLE');
+  siteCatalog=await r.json();setChoices($('contentPage'),siteCatalog.pages.map(p=>[p.key,p.title]),'ko.index');
+ })().finally(()=>{catalogLoading=null});
+ await catalogLoading;contentFields();
+}
+function contentFields(){
+ if(!siteCatalog)return;
+ const page=siteCatalog.pages.find(p=>p.key===$('contentPage').value),q=$('contentSearch').value.toLowerCase();
+ const rows=(page?.fields||[]).filter(f=>(f.label+' '+f.value).toLowerCase().includes(q));
+ setChoices($('contentField'),rows.map(f=>[f.id,f.label]));const f=rows.find(x=>x.id===$('contentField').value),holder=$('contentEditor');
+ holder.replaceChildren();if(!f){holder.append(element('p','일치하는 항목이 없습니다.'));return}
+ const saved=(state.content||[]).find(r=>r.page===page.key&&r.field===f.id),value=saved?.value||f.value;
+ const form=element('form',null,'editor');form.append(element('h3',f.label));
+ if(f.kind==='photo'){
+  const img=element('img');img.className='edit-photo';const pick=element('select');pick.name='value';
+  setChoices(pick,Object.entries(siteCatalog.photos).map(([id,m])=>[id,m.alt[0]]),value);
+  const draw=()=>{img.src=officeBase+'media/'+pick.value+'.jpg';img.alt=siteCatalog.photos[pick.value]?.alt[0]||''};pick.onchange=draw;draw();form.append(img,field('협회 사진',pick));
+ }else{
+  const labels={text:'공개 문구',video:'YouTube 영상 ID (11자리)',link:'링크 주소',email:'대표 이메일',phone:'대표 전화번호'};
+  editorField(form,'value',labels[f.kind],value,f.kind==='text'?'textarea':f.kind==='link'?'url':f.kind==='email'?'email':'text',f.kind==='video'?11:4500).required=true;
+ }
+ function save(value){return call('adminContent',{page:page.key,field:f.id,kind:f.kind,value,version:saved?.version||''})}
+ saveForm(form,'홈페이지에 저장',d=>save(d.value));
+ if(saved?.value){const reset=element('button','기본값으로 복원');reset.type='button';reset.onclick=()=>change(reset,()=>save(''));form.append(reset)}
+ if(page.url){const a=element('a','공개 페이지 보기 ↗');a.className='preview-link';a.href=officeBase+page.url;a.target='_blank';a.rel='noopener noreferrer';form.append(a)}
+ holder.append(form);
+}
+function drawOfficeEditors(){feeEditor(false);feeEditor(true);tradeFilesEditor();if(siteCatalog)contentFields()}
+function initOffice(){
+ $('pricePick').onchange=()=>feeEditor(false);$('tradePick').onchange=()=>feeEditor(true);$('tradeFilePick').onchange=tradeFilesEditor;
+ $('contentTab').onclick=()=>tab('siteEdit');$('contentField').onchange=contentFields;$('contentSearch').oninput=contentFields;
+ $('contentPage').onchange=()=>{$('contentSearch').value='';contentFields()};
+ $('signOut').onclick=()=>leaveOffice(false);$('forgetDevice').onclick=()=>leaveOffice(true);
+ $('restartLogin').onclick=()=>{resetOfficeCode();$('loginStatus').textContent='';$('officePassword').focus()};
+ resetOfficeCode();loginButton.disabled=false;
+ if(!webMode){
+  $('loginIntro').textContent='협회 운영 계정을 확인했습니다. 관리자 비밀번호를 입력하세요.';
+  document.querySelectorAll('.pair-open').forEach(x=>{x.hidden=false});return;
+ }
+ const provided=new URLSearchParams(location.hash.slice(1)).get('connect');
+ if(provided){history.replaceState(null,'',location.pathname+location.search);if(/^[a-f0-9]{64}$/.test(provided))writeBrowserValue('sessionStorage','folkOfficeHandoff',provided);}
+ handoff=provided && /^[a-f0-9]{64}$/.test(provided)?provided:readBrowserValue('sessionStorage','folkOfficeHandoff');
+ $('loginIntro').textContent=handoff?'협회 운영 계정을 확인했습니다. 관리자 비밀번호를 입력하세요.':
+  readBrowserValue('localStorage','folkOfficeDevice')?'관리자 비밀번호를 입력하세요.':'새 기기는 비밀번호를 입력한 뒤 협회 운영 시트 소유자의 이메일로 확인합니다. 개인 기기는 30일간 기억할 수 있습니다.';
+ const raw=readBrowserValue('sessionStorage','folkOfficeSession');
+ if(raw && !handoff){try{const auth=JSON.parse(raw);if(auth.expires>Date.now() && /^[a-f0-9]{64}$/.test(auth.session))enterOffice(auth,true).catch(showError);else clearWebSession()}catch{clearWebSession()}}
+}
+</script>

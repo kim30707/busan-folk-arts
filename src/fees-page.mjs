@@ -19,6 +19,7 @@ const glyph = {
 const svg = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyph[key]+'</svg>';
 
 function shortWon(c, value) {
+  if (!Number.isFinite(value)) return c.t('사무국 확인','Contact office');
   return c.t((value >= 10000 && value % 10000 === 0 ? (value/10000).toLocaleString('ko-KR') + '만' : value.toLocaleString('ko-KR')) + '원', '₩' + value.toLocaleString('en-US'));
 }
 
@@ -27,8 +28,9 @@ function card(c, row) {
   const main = group
     ? '<p class="fb-price"><small>'+t('단체·초청 1회','Per engagement')+'</small><strong>'+amount(c,row,'invitation')+'</strong></p>'
     : '<p class="fb-price"><small>'+t('1인','Per person')+'</small><strong>'+amount(c,row,'admission')+'</strong></p>';
-  const sub = group && row.admission != null
-    ? '<p class="fb-sub">'+(row.admission === 0 ? t('참가자 무료','Free for participants') : t('개별 회차 1인 ','Open session per person ')+amount(c,row,'admission'))+'</p>' : '';
+  const extraField=group?'admission':'invitation';
+  const sub='<p class="fb-sub" data-optional-fee="'+row.key+'" data-field="'+extraField+'" data-applicable="'+(row[extraField]!=null)+'"'+(row[extraField]==null?' hidden':'')+'>'+
+    (group?t('개별 회차 1인 ','Open session per person '):t('단체 초청 1회 ','Per engagement '))+amount(c,row,extraField)+'</p>';
   const actions = group
     ? '<button type="button" class="fb-add" data-quote-btn="'+row.key+'">'+t('+ 견적함 담기','+ Add to estimate')+'</button><a class="fb-ask" href="'+ask(row.key)+'">'+t('예상 금액 보기','See estimate')+' →</a>'
     : '<a class="fb-ask" href="news.html">'+t('회차별 공지 보기','See listings')+' →</a>';
@@ -98,8 +100,8 @@ function steps(c) {
 export function feeBoard(c) {
   const {t,v} = c;
   const artRows = Object.keys(arts).map(key => fees.find(r => r.key === key));
-  const fromShow = Math.min(...artRows.map(r => r.invitation));
-  const fromWorkshop = Math.min(...selection('experiences').map(r => r.admission).filter(n => n > 0));
+  const fromShow = Math.min(...artRows.map(r => r.invitation).filter(Number.isFinite));
+  const fromWorkshop = Math.min(...selection('experiences').map(r => r.admission).filter(Number.isFinite));
   const groups = [['traditions',t('전승 공연','Traditions'),5],...Object.entries(services).map(([k,s]) => [k,v(s.name),selection(k).length])];
   const credit = '<p class="fb-credit">'+t('사진: 제57주년 동래민속예술축제(2022.05.07) · ','Photographs: Dongnae Folk Arts Festival, 7 May 2022 · ')+
     '<a href="'+escape(media.mask.post)+'">'+t('협회 사진 기록','association photo archive')+' ↗</a></p>';
@@ -107,8 +109,8 @@ export function feeBoard(c) {
     '<header class="fb-hero"><div class="fb-wrap"><p class="fb-eyebrow">FIXED FEES · '+fees.length+t('개 항목 공개',' published fees')+'</p>'+
     '<h1>'+t('공연·체험 정찰가','Performance and workshop fees')+'</h1>'+
     '<p class="fb-lead">'+t('모든 공연·체험의 기본 금액을 공개합니다. 날짜와 내용을 고르면 문의 화면에서 예상 금액이 바로 계산됩니다.','Every base fee is published. Pick a date and a programme on the enquiry page and the estimate is calculated for you.')+'</p>'+
-    (feeAsOf ? '<p class="fb-asof">'+t('요금 기준일 ','Fees as of ')+'<time datetime="'+feeAsOf+'">'+feeAsOf.replaceAll('-','.')+'</time></p>' : '')+'<dl class="fb-stats"><div><dt>'+t('공연 초청','Performances')+'</dt><dd>'+shortWon(c,fromShow)+t('부터',' and up')+'</dd></div>'+
-    '<div><dt>'+t('체험 1인','Workshops per person')+'</dt><dd>'+shortWon(c,fromWorkshop)+t('부터',' and up')+'</dd></div>'+
+    (feeAsOf ? '<p class="fb-asof">'+t('요금 기준일 ','Fees as of ')+'<time datetime="'+feeAsOf+'">'+feeAsOf.replaceAll('-','.')+'</time></p>' : '')+'<dl class="fb-stats"><div><dt>'+t('공연 초청','Performances')+'</dt><dd data-fee-min="traditions">'+shortWon(c,fromShow)+(Number.isFinite(fromShow)?t('부터',' and up'):'')+'</dd></div>'+
+    '<div><dt>'+t('체험 1인','Workshops per person')+'</dt><dd data-fee-min="experiences">'+shortWon(c,fromWorkshop)+(Number.isFinite(fromWorkshop)?t('부터',' and up'):'')+'</dd></div>'+
     '<div><dt>'+t('기본 기준','Base')+'</dt><dd>'+t('부산 시내 한 장소·한 회','One session, one Busan venue')+'</dd></div></dl>'+
     '<div class="fb-hero-actions"><a class="fb-cta" href="inquire.html#calendar">'+t('예상 금액 계산하기','Calculate an estimate')+' →</a><a class="fb-link" href="#fee-extra">'+t('추가 금액 안내','Extra charges')+' ↓</a></div></div></header>'+
     '<nav class="fb-jumps" aria-label="'+t('요금 분류','Fee categories')+'"><div class="fb-wrap">'+groups.map(([key,name,count]) => '<a href="#fee-'+key+'">'+escape(name)+'<b>'+count+'</b></a>').join('')+'</div></nav>'+

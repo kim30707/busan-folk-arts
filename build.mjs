@@ -14,6 +14,7 @@ import { portal } from './src/portal.mjs';
 import { costQuestion, feeQuestions, fees, selection } from './src/pricing.mjs';
 import { pageModified } from './src/freshness.mjs';
 import { briefingPage } from './src/briefing.mjs';
+import { commonPage, editablePage, photoChoices } from './src/office-catalog.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -79,7 +80,7 @@ function publicMeta(c) {
   if (c.slug === 'index') {
     // The home page shows these fees, questions and traditions in its own visible text and tables.
     graph.push({'@type':'OfferCatalog','@id':page+'#booking-fees',name:c.t('동래 전통공연 초청 정찰가','Fixed fees for booking Dongnae performances'),
-      provider:id('association'),itemListElement:Object.keys(arts).map(key => fees.find(row => row.key === key)).map(row => ({
+      provider:id('association'),itemListElement:Object.keys(arts).map(key => fees.find(row => row.key === key)).filter(row=>Number.isInteger(row.invitation)).map(row => ({
         '@type':'Offer',name:c.v(row.name)+' · '+c.t('단체·초청 1회','Per engagement'),description:c.v(row.note),price:row.invitation,priceCurrency:'KRW',
         url:canonical(c.lang,row.key)+'#fees',seller:id('association')}))});
     graph.push({'@type':'ItemList','@id':page+'#traditions',name:c.t('동래 다섯 마당','Five traditions of Dongnae'),itemListElement:Object.entries(arts).map(([key,item],i)=>({'@type':'ListItem',position:i+1,name:c.v(item.name),url:canonical(c.lang,key)}))});
@@ -149,15 +150,15 @@ function publicMeta(c) {
 // A plain-text fact sheet for answer engines; every line repeats what the public pages already show.
 function answerSheet(site) {
   const url = (slug, lang = 'ko') => canonical(lang, slug);
-  const won = n => n.toLocaleString('ko-KR') + '원';
+  const won = n => Number.isFinite(n)?n.toLocaleString('ko-KR') + '원':'사무국 확인';
   const lines = [
     '# 부산민속예술보존협회 (Busan Folklore Conservation Association)',
     '',
     '> 부산 동래의 무형유산 다섯 종목을 전승하는 단체입니다. 학교·축제·기업·극장·해외 행사 초청 공연과 체험을 운영하고 정찰가를 공개합니다. 부산민속예술관(부산광역시 동래구 우장춘로 195-46, 금강공원)을 거점으로 합니다. 1965년 창립.',
     '',
     '## 연락처',
-    `- 전화: ${'051-555-0092'} (+82 51 555 0092)`,
-    `- 이메일: ${email}`,
+    `- 전화: ${siteContent.find(x=>x.page==='global'&&x.field==='phone')?.value||'051-555-0092'}`,
+    `- 이메일: ${siteContent.find(x=>x.page==='global'&&x.field==='email')?.value||email}`,
     `- 온라인 문의·빈 날짜 달력: ${url('inquire')}`,
     `- 협회 공식 홈페이지: ${official}`,
     '',
@@ -193,11 +194,13 @@ function render(c) {
 }
 
 // A deployment can refresh the search-readable price snapshot from the public fee feed.
+let siteContent=[];
 if (process.env.SYNC_FEES === '1') {
   const resp=await fetch(connection.publicApi,{signal:AbortSignal.timeout(30000)});
   if (!resp.ok) throw Error('Cannot read public prices: '+resp.status);
   const data=await resp.json();
   if(data.service!=='busan-folk-arts'||!data.ok||!Array.isArray(data.prices))throw Error('Unexpected public price response');
+  siteContent=Array.isArray(data.content)?data.content:[];
   const byKey=new Map(data.prices.map(row=>[row.key,row]));
   for(const item of fees) {
     const live=byKey.get(item.key);
@@ -215,13 +218,26 @@ if (process.env.SYNC_VENUE === '1') {
   catch (error) { console.warn('Venue schedule could not be refreshed. Keeping the dated snapshot.',error.message); }
 }
 // Render and validate shared content before touching the output.
+const [adminTemplate,monthCalendar,officePanel,officeStyle]=await Promise.all(['Admin','MonthCalendar','OfficePanel','OfficeStyle'].map(name=>readFile(join(root,'backend',name+'.html'),'utf8')));
+function officePage(lang){
+  const values={initialDay:'',sheetChallenge:'',officeMode:'web',pairUrl:'',monthCalendar,officePanel,officeStyle};
+  const html=adminTemplate.replace(/<\?!=?\s*(\w+)\s*\?>|<\?=\s*(\w+)\s*\?>/g,(_,raw,escaped)=>{
+    const key=raw||escaped;if(!Object.hasOwn(values,key))throw Error('Unknown office template value '+key);return values[key];
+  });
+  return html.replace('data-office-mode="web"',`data-office-mode="web" data-site-root="${lang==='en'?'../':'./'}"`);
+}
+const catalog=[commonPage];
 const entries = languages.flatMap(lang => pages.map(slug => {
+  if(slug==='admin')return [fileName(lang,slug),officePage(lang)];
   const c = context(lang,slug);
   const editorial = editorialPage(c);
-  return [fileName(lang,slug), documentShell(c,editorial ?? render(c),publicMeta(c),editorial !== null)];
+  const title=slug==='index'?c.t('홈 첫 화면','Home'):heading(c);
+  const editable=editablePage(c,documentShell(c,editorial ?? render(c),publicMeta(c),editorial !== null),siteContent,title);
+  catalog.push(editable.catalog);return [fileName(lang,slug),editable.html];
 }));
 const source = join(root,'src');
 await mkdir(join(output,'en'),{recursive:true});
+await writeFile(join(output,'office-catalog.json'),JSON.stringify({pages:catalog,photos:photoChoices}));
 await writeFile(join(output,'venue-calendar.json'),JSON.stringify(venueDates)+'\n');
 await cp(join(source,'media'),join(output,'media'),{recursive:true});
 await Promise.all(browserAssetNames.map(name => cp(join(source,name),join(output,name))));

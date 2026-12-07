@@ -39,7 +39,7 @@ const icons = {
   groups:'<circle cx="8.5" cy="9" r="2.6"/><circle cx="16" cy="9.5" r="2.2"/><path d="M3.8 19c.6-3 2.4-4.6 4.7-4.6s4.1 1.6 4.7 4.6M14 14.6c2.6-.4 4.6 1 5.2 4.4"/>',
 };
 const icon = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[key]}</svg>`;
-const won = (n, c) => c.t(n >= 10000 ? (n / 10000).toLocaleString('ko-KR') + '만원' : n.toLocaleString('ko-KR') + '원', '₩' + n.toLocaleString('en-US'));
+const won = (n, c) => Number.isFinite(n)?c.t(n >= 10000 ? (n / 10000).toLocaleString('ko-KR') + '만원' : n.toLocaleString('ko-KR') + '원', '₩' + n.toLocaleString('en-US')):c.t('사무국 확인','Contact office');
 const ext = '<span class="lp-ext" aria-hidden="true">↗</span>';
 
 function hero(c) {

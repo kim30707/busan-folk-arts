@@ -57,11 +57,15 @@ function prices_() {
 function adminPage_(preferredDate,challenge) {
   const view=HtmlService.createTemplateFromFile('Admin');
   view.monthCalendar=HtmlService.createHtmlOutputFromFile('MonthCalendar').getContent();
+  view.officePanel=HtmlService.createHtmlOutputFromFile('OfficePanel').getContent();
+  view.officeStyle=HtmlService.createHtmlOutputFromFile('OfficeStyle').getContent();
   view.initialDay='';
   if (typeof preferredDate==='string') {
     try { view.initialDay=date_(preferredDate); } catch (err) {}
   }
   view.sheetChallenge=challenge || '';
+  view.officeMode='google';
+  view.pairUrl=officePairUrl_();
   return view.evaluate();
 }
 function doGet(e) {
@@ -73,7 +77,7 @@ function doGet(e) {
   }
   try {
     if (view === 'availability') return json_({ok:true, service:'busan-folk-arts', calendar:publicCalendar_()});
-    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_()});
+    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_(), content:siteContent_(e && e.parameter && e.parameter.page)});
   }
   catch (err) { return json_({ok:false,code:'UNAVAILABLE'}); }
 }
@@ -81,6 +85,15 @@ function doPost(e) {
   try {
     if (!e || !e.postData || e.postData.contents.length > 13500) throw new Error('INVALID');
     const d = JSON.parse(e.postData.contents);
+    if (typeof d.action==='string' && d.action.indexOf('office-web-')===0) {
+      try { return json_(webOffice_(d)); }
+      catch(error) {
+        const codes=['INVALID','BUSY','CODE_EXPIRED','CODE_INVALID','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','OFFICE_MAIL_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK'];
+        const msg=String(error.message || '');
+        const code=codes.includes(msg) ? msg : /다른 변경|새로고침/.test(msg) ? 'CONFLICT' : /0 이상의/.test(msg) ? 'INVALID_AMOUNT' : /확인해 주세요|입력하세요|이미 있습니다/.test(msg) ? 'INVALID' : 'UNAVAILABLE';
+        return json_({ok:false,code:code});
+      }
+    }
     if (d.action === 'office-calendar-login') return json_(unlockSheetCalendar_(d));
     if (d.action === 'calendar-date' || d.action === 'calendar-state') return json_(useCalendarSession_(d));
     if (typeof d.action === 'string' && d.action.indexOf('partner-') === 0) return json_(partnerAction_(d));
@@ -136,16 +149,22 @@ function expireInquiries_() {
 }
 function adminLoad(session) {
   requireOfficeSession_(session);
+  return officeLoad_();
+}
+function officeLoad_() {
   let calendar;
   try { calendar = adminCalendar_(); } catch (err) { calendar = {error:true}; }
   return { inquiries:rows_(sheet_('공연문의'),13).reverse().map(r => ({
     id:r[0], time:r[1], status:r[2], program:r[3], org:r[4], date:r[5], place:r[6], attendees:r[7], reply:r[8], details:r[9], memo:r[10], version:r[12],
   })), posts:rows_(sheet_('소식과 일정'),10).reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
-  })), prices:prices_(), calendar:calendar, partners:partnerList_() };
+  })), prices:prices_(), calendar:calendar, partners:partnerList_(), trade:officeTrade_(), content:siteContent_() };
 }
 function adminPrice(session,d) {
   requireOfficeSession_(session);
+  return officePrice_(d);
+}
+function officePrice_(d) {
   function amount(v) {
     const s = clean_(v,10);
     if (s === '') return '';
@@ -161,6 +180,9 @@ function adminPrice(session,d) {
 }
 function adminInquiry(session,d) {
   requireOfficeSession_(session);
+  return officeInquiry_(d);
+}
+function officeInquiry_(d) {
   if (!STATUS_.includes(d.status)) throw new Error('처리 상태를 확인해 주세요.');
   return lock_(() => {
     const sh = sheet_('공연문의'), rows = rows_(sh,13), idx = rows.findIndex(r => r[0] === d.id);
@@ -172,6 +194,9 @@ function adminInquiry(session,d) {
 }
 function adminPost(session,d) {
   requireOfficeSession_(session);
+  return officePost_(d);
+}
+function officePost_(d) {
   if (!KINDS_.includes(d.kind) || !['공개','비공개'].includes(d.state)) throw new Error('분류와 공개 상태를 확인해 주세요.');
   const title = clean_(d.ko,160), body = clean_(d.bodyKo,4500), date = date_(clean_(d.date,10));
   if (!title || !body || !date) throw new Error('제목, 일자와 본문을 입력해 주세요.');

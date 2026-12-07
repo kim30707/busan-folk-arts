@@ -332,6 +332,9 @@ function partnerList_() {
 
 function adminPartner(session,d) {
   requireOfficeSession_(session);
+  return officePartner_(d);
+}
+function officePartner_(d) {
   if (!PARTNER_STATUS_.includes(d.status)) throw new Error('처리 상태를 확인해 주세요.');
   const result = lock_(() => {
     const table = partnerTable_(), rows = table.rows, idx = rows.findIndex(r => r[0] === d.id);

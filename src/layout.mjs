@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fees } from './pricing.mjs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
-export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js'];
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','site-content.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js'];
 const calendarTools=readFileSync(new URL('../backend/MonthCalendar.html',import.meta.url),'utf8');
 const assetVersions = new Map(browserAssetNames.map(file => {
   const bytes = readFileSync(new URL(file, import.meta.url));
@@ -61,7 +61,8 @@ export function description(c) {
   if (sections[c.slug]) return c.v(sections[c.slug].desc);
   if (c.slug === 'visit') return c.t('부산 동래구 부산민속예술관의 주소, 온천장역에서 오는 길, 주차와 공연 관람 방법을 확인하세요.', 'Find the Busan Folk Arts Center in Dongnae, with directions from Oncheonjang Station, parking information and performance notices.');
   if (c.slug === 'inquire') return c.t('달력에서 부산 동래 전통공연·체험의 문의 가능일, 시간 협의일, 마감일을 확인하고 희망일과 프로그램을 사무국에 보내세요.', 'Check available dates for Dongnae folk performances and workshops, then send your preferred date and programme to the association.');
-  const from = Math.min(...Object.keys(arts).map(key => fees.find(row => row.key === key).invitation));
+  const from = Math.min(...Object.keys(arts).map(key => fees.find(row => row.key === key).invitation).filter(Number.isFinite));
+  if(!Number.isFinite(from))return c.t('동래 다섯 전통공연의 초청 내용과 빈 날짜를 확인하고 협회에 문의하세요.','Explore five Dongnae traditions, check availability and enquire with the association.');
   return c.t(`국가무형유산 동래야류와 동래학춤·지신밟기·고무·한량춤. 학교·축제·기업·극장·해외 행사 초청 정찰가(${(from/10000).toLocaleString('ko-KR')}만원부터)와 빈 날짜를 확인하고 부산민속예술보존협회에 바로 문의하세요.`, `Dongnae Yaryu mask theatre and four Busan heritage traditions. See fixed booking fees from ₩${from.toLocaleString('en-US')} for schools, festivals, companies, theatres and overseas events, check open dates and enquire.`);
 }
 
@@ -158,7 +159,7 @@ export function documentShell(c, body, metadata, editorial = false) {
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
 ${fontLinks}
-<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${['fees','inquire'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script src="${c.asset('connection.js')}" defer></script>
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${['fees','inquire'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
 ${editorial ? `<link rel="stylesheet" href="${c.asset('editorial.css')}"><script defer src="${c.asset('editorial.js')}"></script>` : ''}
 </head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}${actionBar(c)}</body></html>
 `;

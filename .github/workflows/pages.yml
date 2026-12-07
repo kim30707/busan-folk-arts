@@ -4,8 +4,10 @@ on:
     branches: [main]
     paths:
       - src/**
-      - backend/MonthCalendar.html
+      - backend/*.html
       - build.mjs
+      - package.json
+      - package-lock.json
       - scripts/**
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -31,6 +33,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build with public prices and the official venue schedule
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
