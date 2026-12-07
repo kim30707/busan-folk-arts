@@ -37,9 +37,9 @@ export function partnerContent(c) {
     ['date',t('단체 일정 문의','Group dates'),t('빈 날짜 달력에서 날짜를 고르고 인원과 일정을 사무국에 바로 문의합니다.','Pick a date on the availability calendar and send your group size and schedule to the office.')],
   ];
   const steps = [
-    [t('파트너 신청','Apply'),t('회사와 담당자 정보를 보내 주세요.','Send your company and contact details.')],
+    [t('파트너 신청','Apply'),t('회사와 담당자 정보를 보내 주세요.','Send your company and contact details.'),'apply'],
     [t('사무국 확인','Office review'),t('확인을 마치고 승인되면 신청하신 이메일로 안내 메일이 갑니다.','Once approved, you receive an email at the address you applied with.')],
-    [t('이메일 코드로 로그인','Sign in by email code'),t('메일로 받은 8자리 코드로 들어와 단가와 자료를 확인합니다. 비밀번호는 없습니다.','Enter the eight-digit code from your inbox to see rates and material. There is no password.')],
+    [t('이메일 코드로 로그인','Sign in by email code'),t('메일로 받은 8자리 코드로 들어와 단가와 자료를 확인합니다. 비밀번호는 없습니다.','Enter the eight-digit code from your inbox to see rates and material. There is no password.'),'signin'],
   ];
   return `<div class="wrap section-pad partner-page" data-partner-page>
   <script type="application/json" id="partner-text">${JSON.stringify(text).replace(/</g,'\\u003c')}</script>
@@ -61,7 +61,7 @@ export function partnerContent(c) {
     <section aria-labelledby="partner-offer-title"><h2 id="partner-offer-title">${t('파트너가 받는 것','What partners get')}</h2>
       <ul class="partner-offer">${offer.map(([key,title,line]) => `<li class="partner-offer-${key}"><h3>${title}</h3><p>${line}</p></li>`).join('')}</ul></section>
     <section aria-labelledby="partner-steps-title"><h2 id="partner-steps-title">${t('이용 절차','How it works')}</h2>
-      <ol class="partner-steps">${steps.map(([title,line]) => `<li><h3>${title}</h3><p>${line}</p></li>`).join('')}</ol></section>
+      <ol class="partner-steps">${steps.map(([title,line,target]) => `<li><h3>${target ? `<a href="#${target}">${title}</a>` : title}</h3><p>${line}</p></li>`).join('')}</ol></section>
   </div>
 
   <div class="partner-desk" data-partner-public>

@@ -14,6 +14,8 @@
 .partner-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .partner-steps li { counter-increment: step; display: grid; grid-template-columns: 2.4rem 1fr; column-gap: .9rem; padding: 1rem 0 0; border-top: 1px solid var(--line); }
 .partner-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--jade); color: white; font-weight: 750; font-variant-numeric: tabular-nums; }
+.partner-steps h3 a { display: inline-block; padding-block: .1rem; color: inherit; text-decoration: underline; text-decoration-color: #9aa8bc; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.partner-steps h3 a:hover { color: var(--action); text-decoration-color: currentColor; }
 
 .partner-desk { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3.4rem); align-items: start; }
 .partner-apply, .partner-signin { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.25rem, 3vw, 2.2rem); }
@@ -58,7 +60,7 @@
 
 @media (max-width: 960px) {
   .partner-desk { grid-template-columns: 1fr; }
-  .partner-signin { position: static; order: -1; }
+  .partner-signin { position: static; }
 }
 @media (max-width: 760px) {
   .partner-offer, .partner-files, .partner-steps { grid-template-columns: 1fr; }
