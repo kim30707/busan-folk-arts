@@ -330,8 +330,8 @@ function partnerList_() {
   };
 }
 
-function adminPartner(d) {
-  owner_();
+function adminPartner(session,d) {
+  requireOfficeSession_(session);
   if (!PARTNER_STATUS_.includes(d.status)) throw new Error('처리 상태를 확인해 주세요.');
   const result = lock_(() => {
     const table = partnerTable_(), rows = table.rows, idx = rows.findIndex(r => r[0] === d.id);

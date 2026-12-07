@@ -16,6 +16,7 @@ function owner_() {
   if (!active || active !== Session.getEffectiveUser().getEmail().toLowerCase()) throw new Error('관리자 Google 계정으로 로그인해 주세요.');
   const owner = SpreadsheetApp.openById(spreadsheetId_()).getOwner();
   if (!owner || active !== owner.getEmail().toLowerCase()) throw new Error('협회 운영 시트 소유자 계정으로 로그인해 주세요.');
+  return active;
 }
 function clean_(v,max) {
   if (v == null) return '';
@@ -53,23 +54,14 @@ function prices_() {
     key:r[0], name:r[1], admission:r[2], invitation:r[3], note:r[4], noteEn:r[5], version:r[6],
   }));
 }
-function adminPage_(preferredDate,ticket) {
+function adminPage_(preferredDate,challenge) {
   const view=HtmlService.createTemplateFromFile('Admin');
   view.monthCalendar=HtmlService.createHtmlOutputFromFile('MonthCalendar').getContent();
   view.initialDay='';
   if (typeof preferredDate==='string') {
     try { view.initialDay=date_(preferredDate); } catch (err) {}
   }
-  // Include only calendar state in the owner-checked HTML. Enquiry details use the private RPC.
-  let calendar=null,counts={};
-  try {
-    calendar=adminCalendar_();
-    const inquiries=sheet_('공연문의'),count=inquiries.getLastRow()-1;
-    if(count>0)for(const row of inquiries.getRange(2,6,count,1).getDisplayValues()){
-      if(/^\d{4}-\d{2}-\d{2}$/.test(row[0]))counts[row[0]]=(counts[row[0]]||0)+1;
-    }
-  } catch(err){calendar={error:true};}
-  view.initialCalendar=JSON.stringify({calendar:calendar,counts:counts,ticket:ticket||''}).replace(/</g,'\\u003c');
+  view.sheetChallenge=challenge || '';
   return view.evaluate();
 }
 function doGet(e) {
@@ -89,6 +81,7 @@ function doPost(e) {
   try {
     if (!e || !e.postData || e.postData.contents.length > 13500) throw new Error('INVALID');
     const d = JSON.parse(e.postData.contents);
+    if (d.action === 'office-calendar-login') return json_(unlockSheetCalendar_(d));
     if (d.action === 'calendar-date' || d.action === 'calendar-state') return json_(useCalendarSession_(d));
     if (typeof d.action === 'string' && d.action.indexOf('partner-') === 0) return json_(partnerAction_(d));
     if (d.action !== 'inquiry' || d.website || d.consent !== CONSENT_VERSION_ || !PROGRAMS_.includes(d.program) ||
@@ -112,7 +105,7 @@ function doPost(e) {
     });
     return json_({ok:true,receipt:result});
   } catch (err) {
-    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE','SESSION_EXPIRED','SCHEDULE_CONFLICT','CODE_INVALID','CODE_EXPIRED'].includes(err.message) ? err.message : 'UNAVAILABLE'});
+    return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE','SESSION_EXPIRED','SCHEDULE_CONFLICT','CODE_INVALID','CODE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT'].includes(err.message) ? err.message : 'UNAVAILABLE'});
   }
 }
 function onOpen() {
@@ -120,15 +113,15 @@ function onOpen() {
 }
 function openManagement() {
   owner_();
-  const html = adminPage_('',sheetCalendarTicket_()).setWidth(1020).setHeight(720);
+  const html = adminPage_('',sheetLoginChallenge_()).setWidth(1020).setHeight(720);
   SpreadsheetApp.getUi().showModalDialog(html,'홈페이지 관리');
 }
 function ensureRetention_() {
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'expireInquiries_'))
     ScriptApp.newTrigger('expireInquiries_').timeBased().everyDays(1).atHour(3).inTimezone('Asia/Seoul').create();
 }
-function enableManagement() {
-  owner_();
+function enableManagement(session) {
+  requireOfficeSession_(session);
   lock_(ensureRetention_);
   lock_(ensurePartnerSheets_);
   expireInquiries_();
@@ -141,8 +134,8 @@ function expireInquiries_() {
     expirePartners_();
   });
 }
-function adminLoad() {
-  owner_();
+function adminLoad(session) {
+  requireOfficeSession_(session);
   let calendar;
   try { calendar = adminCalendar_(); } catch (err) { calendar = {error:true}; }
   return { inquiries:rows_(sheet_('공연문의'),13).reverse().map(r => ({
@@ -151,8 +144,8 @@ function adminLoad() {
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
   })), prices:prices_(), calendar:calendar, partners:partnerList_() };
 }
-function adminPrice(d) {
-  owner_();
+function adminPrice(session,d) {
+  requireOfficeSession_(session);
   function amount(v) {
     const s = clean_(v,10);
     if (s === '') return '';
@@ -166,8 +159,8 @@ function adminPrice(d) {
     return true;
   });
 }
-function adminInquiry(d) {
-  owner_();
+function adminInquiry(session,d) {
+  requireOfficeSession_(session);
   if (!STATUS_.includes(d.status)) throw new Error('처리 상태를 확인해 주세요.');
   return lock_(() => {
     const sh = sheet_('공연문의'), rows = rows_(sh,13), idx = rows.findIndex(r => r[0] === d.id);
@@ -177,8 +170,8 @@ function adminInquiry(d) {
     return true;
   });
 }
-function adminPost(d) {
-  owner_();
+function adminPost(session,d) {
+  requireOfficeSession_(session);
   if (!KINDS_.includes(d.kind) || !['공개','비공개'].includes(d.state)) throw new Error('분류와 공개 상태를 확인해 주세요.');
   const title = clean_(d.ko,160), body = clean_(d.bodyKo,4500), date = date_(clean_(d.date,10));
   if (!title || !body || !date) throw new Error('제목, 일자와 본문을 입력해 주세요.');

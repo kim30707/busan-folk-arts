@@ -69,8 +69,8 @@ function applySchedule_(d) {
   }
   return true;
 }
-function adminSchedule(d) {
-  owner_();
+function adminSchedule(session,d) {
+  requireOfficeSession_(session);
   try { return lock_(() => applySchedule_(d)); }
   catch(err){
     if(err.message==='SCHEDULE_CONFLICT')throw new Error('같은 날짜에 다른 변경이 있습니다. 새로고침해 주세요.');
@@ -79,26 +79,20 @@ function adminSchedule(d) {
   }
 }
 
-// Only the owner opening the bound spreadsheet can start this short-lived calendar session.
+// Issued after the owner of the bound spreadsheet confirms the office password.
 // The public intake endpoint can consume it solely to update one date. No private lists are returned.
 function newCalendarTicket_(expires) {
   const remaining=Math.floor((expires-Date.now())/1000);
   if(remaining<1)return '';
   const token=Utilities.getUuid()+Utilities.getUuid();
-  CacheService.getScriptCache().put('office-day:'+digest_(token),String(expires),Math.min(remaining,900));
+  CacheService.getScriptCache().put(officeKey_('calendar',token),String(expires),Math.min(remaining,OFFICE_SHEET_SECONDS_));
   return token;
-}
-function sheetCalendarTicket_() {
-  owner_();
-  const active=SpreadsheetApp.getActiveSpreadsheet();
-  if(!active || active.getId()!==spreadsheetId_())return '';
-  return newCalendarTicket_(Date.now()+900000);
 }
 function useCalendarSession_(d) {
   const token=clean_(d.ticket,72);
   if(!/^(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}){2}$/i.test(token))throw new Error('SESSION_EXPIRED');
   return lock_(()=>{
-    const cache=CacheService.getScriptCache(),key='office-day:'+digest_(token);
+    const cache=CacheService.getScriptCache(),key=officeKey_('calendar',token);
     const expires=Number(cache.get(key));
     if(!Number.isFinite(expires) || expires<=Date.now())throw new Error('SESSION_EXPIRED');
     if(d.action==='calendar-date')applySchedule_(d);
