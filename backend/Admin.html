@@ -21,9 +21,8 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <form id="officeLogin" method="post" data-sheet-challenge="<?= sheetChallenge ?>">
 <h2>관리자 로그인</h2><p id="loginIntro">공연·체험 요금과 홈페이지를 관리하려면 로그인하세요.</p>
 <div id="passStep"><label for="officePassword">관리자 비밀번호</label><input id="officePassword" type="password" autocomplete="current-password" maxlength="128" required></div>
-<div id="codeStep" hidden><label for="officeCode">운영 계정 이메일로 받은 8자리 코드</label><input id="officeCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}"></div>
 <label id="rememberLabel" class="checkline"><input id="rememberOffice" type="checkbox">이 기기 30일 기억</label>
-<button class="primary" id="loginSubmit" type="submit" disabled>로그인</button> <button type="button" id="restartLogin" hidden>다시 시작</button>
+<button class="primary" id="loginSubmit" type="submit" disabled>로그인</button>
 <p id="loginStatus" role="status" aria-live="polite"></p>
 <p class="pair-open" hidden><a href="<?= pairUrl ?>" target="_blank" rel="noopener noreferrer">홈페이지 통합 관리자 열기 ↗</a></p></form>
 <div id="officeDashboard" hidden>
@@ -247,12 +246,12 @@ $('calTab').onclick=()=>tab('schedule');$('inqTab').onclick=()=>tab('inquiries')
 };
 function lockOffice(message='로그인 시간이 지났습니다. 관리자 비밀번호를 다시 입력하세요.'){
  clearTimeout(expiryTimer);session='';ticket='';sheetCounts={};loadedPrivateLists=false;sheetConnection=false;
- clearWebSession();resetOfficeCode();
+ clearWebSession();showLoginControls();
  Object.assign(state,{inquiries:[],posts:[],prices:[],partners:{},calendar:null,trade:{},content:[]});
  for(const id of ['inquiryList','priceList','partnerList','postList','calList','monthDays','contentEditor','tradeEditor','tradeFileEditor','tradeFilePick','tradePick'])$(id).replaceChildren();
  $('postForm').reset();$('postForm').hidden=true;editing=null;started=false;
  $('officeDashboard').hidden=true;loginForm.hidden=false;$('loginStatus').textContent=message;
- $('officePassword').focus();
+ if(!$('passStep').hidden)$('officePassword').focus();
 }
 async function signIn(password){
  const challenge=loginForm.dataset.sheetChallenge;
@@ -278,15 +277,14 @@ loginForm.onsubmit=async event=>{
  $('loginStatus').textContent='확인 중…';
  try{
   const auth=webMode?await signInWeb(password):await signIn(password);
-  if(auth.challenge){requestOfficeCode(auth.challenge);return}
   await enterOffice(auth,false);
- }catch(error){$('loginStatus').textContent=webMode?officeError(error):loginMessage(error);($('codeStep').hidden?field:$('officeCode')).focus()}
+ }catch(error){$('loginStatus').textContent=webMode?officeError(error):loginMessage(error);field.focus()}
  finally{loginButton.disabled=false}
 };
 async function enterOffice(auth,resumed){
   session=auth.session||'';ticket=auth.ticket||'';sheetConnection=!session && !!ticket;
   if(!session&&!ticket)throw Error('OFFICE_EXPIRED');
-  if(webMode){rememberWebSession(auth);resetOfficeCode();}
+  if(webMode)rememberWebSession(auth);
   sheetCounts=auth.counts||{};state.calendar=auth.calendar||null;
   loginForm.hidden=true;$('officeDashboard').hidden=false;tab(webMode && !initialDay?'prices':'schedule');drawCalendar();loadVenue();
   expiryTimer=setTimeout(()=>lockOffice(),auth.expires?Math.max(1,auth.expires-Date.now()):(sheetConnection?15:30)*60000);

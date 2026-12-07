@@ -1,7 +1,7 @@
 <script>
 'use strict';
 const officeBase='https://kim30707.github.io/busan-folk-arts/';
-let officeChallenge='',siteCatalog=null,catalogLoading=null;
+let siteCatalog=null,catalogLoading=null;
 function readBrowserValue(store,key){
  try{return window[store].getItem(key)||''}catch{return ''}
 }
@@ -17,40 +17,50 @@ async function officeRequest(data){
 }
 function officeError(error){
  const m=String(error?.message||error);
- const messages={CODE_INVALID:'코드를 다시 확인해 주세요.',CODE_EXPIRED:'확인 코드가 만료됐습니다. 다시 시작을 눌러 주세요.',
+ const messages={OFFICE_LINK_REQUIRED:'사무국 전용 링크를 다시 열어 주세요. 운영 시트에서도 최신 링크를 열 수 있습니다.',
   OFFICE_EXPIRED:'로그인 시간이 지났습니다. 관리자 비밀번호를 다시 입력하세요.',OFFICE_PASSWORD:'비밀번호가 맞지 않습니다.',
-  OFFICE_WAIT:'입력 횟수를 초과했습니다. 10분 후 다시 시도해 주세요.',OFFICE_MAIL_WAIT:'메일 발송 간격이 짧습니다. 받은편지함을 확인하고 잠시 후 다시 시도해 주세요.',
+  OFFICE_WAIT:'입력 횟수를 초과했습니다. 10분 후 다시 시도해 주세요.',
   CONFLICT:'다른 변경이 먼저 저장됐습니다. 새로고침해서 확인해 주세요.',SCHEDULE_CONFLICT:'다른 일정 변경이 있습니다. 새로고침해 주세요.',
   INVALID_AMOUNT:'금액은 0 이상의 원 단위 정수로 입력하세요.',INVALID_LINK:'https로 시작하는 주소를 입력하세요.',
   DATE_PAST:'오늘 이후 날짜를 선택하세요.',INVALID:'입력한 내용과 길이를 확인해 주세요.',BUSY:'다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.',
   UNAVAILABLE:'운영 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'};
  return messages[m] || (/fetch|network|timeout|timed out/i.test(m)?'운영 서버에 연결하지 못했습니다. 새로고침해 주세요.':m);
 }
-let handoff='';
-function resetOfficeCode(){
- officeChallenge='';$('officeCode').value='';$('officeCode').required=false;$('officePassword').required=true;
- $('passStep').hidden=false;$('codeStep').hidden=true;$('restartLogin').hidden=true;$('loginSubmit').textContent='로그인';
- $('rememberLabel').hidden=!webMode;
+let entry='',handoff='';
+function takeOfficeLink(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(!params.has('access') && !params.has('connect'))return false;
+ history.replaceState(null,'',location.pathname+location.search);
+ const token=name=>/^[a-f0-9]{64}$/.test(params.get(name)||'')?params.get(name):'';
+ entry=token('access');handoff=token('connect');
+ writeBrowserValue('sessionStorage','folkOfficeEntry',entry);
+ writeBrowserValue('sessionStorage','folkOfficeHandoff',handoff);
+ return true;
 }
-function requestOfficeCode(challenge){
- officeChallenge=challenge;$('officePassword').required=false;$('officeCode').required=true;
- $('codeStep').hidden=false;$('passStep').hidden=true;$('rememberLabel').hidden=true;$('restartLogin').hidden=false;
- $('loginSubmit').textContent='확인하고 로그인';$('loginStatus').textContent='운영 계정 이메일로 확인 코드를 보냈습니다. 10분 안에 입력하세요.';$('officeCode').focus();
+function showLoginControls(){
+ const ready=!webMode || !!(entry || handoff || readBrowserValue('localStorage','folkOfficeDevice'));
+ $('passStep').hidden=!ready;loginButton.hidden=!ready;loginButton.disabled=!ready;
+ $('rememberLabel').hidden=!webMode || !ready;
+ $('loginIntro').textContent=ready?'관리자 비밀번호를 입력하세요.':'사무국 전용 링크를 열어 주세요. 운영 시트의 ‘홈페이지 관리 → 관리자 열기’에서도 접속할 수 있습니다.';
 }
 async function signInWeb(password){
- if(officeChallenge)return officeRequest({action:'office-web-verify',challenge:officeChallenge,code:$('officeCode').value.trim()});
  return officeRequest({action:'office-web-login',password,device:readBrowserValue('localStorage','folkOfficeDevice'),
-  pair:handoff,remember:$('rememberOffice').checked});
+  entry,pair:handoff,remember:$('rememberOffice').checked});
 }
 function rememberWebSession(auth){
  if(auth.device)writeBrowserValue('localStorage','folkOfficeDevice',auth.device);
  writeBrowserValue('sessionStorage','folkOfficeSession',JSON.stringify({session:auth.session,expires:auth.expires}));
+ if(entry){entry='';writeBrowserValue('sessionStorage','folkOfficeEntry','')}
  if(handoff){handoff='';writeBrowserValue('sessionStorage','folkOfficeHandoff','')}
 }
 async function leaveOffice(forget){
  try{if(webMode && session)await officeRequest({action:'office-web-logout',session,forget:forget?readBrowserValue('localStorage','folkOfficeDevice'):''});}
  catch(error){if(!String(error.message).includes('OFFICE_EXPIRED')){showError(error);return}}
  if(forget)writeBrowserValue('localStorage','folkOfficeDevice','');
+ if(webMode){
+  entry='';handoff='';writeBrowserValue('sessionStorage','folkOfficeEntry','');writeBrowserValue('sessionStorage','folkOfficeHandoff','');
+  $('rememberOffice').checked=false;
+ }
  lockOffice(forget?'이 기기 연결을 해제했습니다.':'로그아웃했습니다.');
 }
 function setChoices(select,pairs,preferred){
@@ -127,18 +137,14 @@ function initOffice(){
  $('contentTab').onclick=()=>tab('siteEdit');$('contentField').onchange=contentFields;$('contentSearch').oninput=contentFields;
  $('contentPage').onchange=()=>{$('contentSearch').value='';contentFields()};
  $('signOut').onclick=()=>leaveOffice(false);$('forgetDevice').onclick=()=>leaveOffice(true);
- $('restartLogin').onclick=()=>{resetOfficeCode();$('loginStatus').textContent='';$('officePassword').focus()};
- resetOfficeCode();loginButton.disabled=false;
  if(!webMode){
-  $('loginIntro').textContent='협회 운영 계정을 확인했습니다. 관리자 비밀번호를 입력하세요.';
+  showLoginControls();
   document.querySelectorAll('.pair-open').forEach(x=>{x.hidden=false});return;
  }
- const provided=new URLSearchParams(location.hash.slice(1)).get('connect');
- if(provided){history.replaceState(null,'',location.pathname+location.search);if(/^[a-f0-9]{64}$/.test(provided))writeBrowserValue('sessionStorage','folkOfficeHandoff',provided);}
- handoff=provided && /^[a-f0-9]{64}$/.test(provided)?provided:readBrowserValue('sessionStorage','folkOfficeHandoff');
- $('loginIntro').textContent=handoff?'협회 운영 계정을 확인했습니다. 관리자 비밀번호를 입력하세요.':
-  readBrowserValue('localStorage','folkOfficeDevice')?'관리자 비밀번호를 입력하세요.':'새 기기는 비밀번호를 입력한 뒤 협회 운영 시트 소유자의 이메일로 확인합니다. 개인 기기는 30일간 기억할 수 있습니다.';
+ entry=readBrowserValue('sessionStorage','folkOfficeEntry');handoff=readBrowserValue('sessionStorage','folkOfficeHandoff');
+ const provided=takeOfficeLink();if(provided)clearWebSession();showLoginControls();
+ window.addEventListener('hashchange',()=>{if(takeOfficeLink() && !loginForm.hidden){showLoginControls();$('loginStatus').textContent='';}});
  const raw=readBrowserValue('sessionStorage','folkOfficeSession');
- if(raw && !handoff){try{const auth=JSON.parse(raw);if(auth.expires>Date.now() && /^[a-f0-9]{64}$/.test(auth.session))enterOffice(auth,true).catch(showError);else clearWebSession()}catch{clearWebSession()}}
+ if(raw && !provided){try{const auth=JSON.parse(raw);if(auth.expires>Date.now() && /^[a-f0-9]{64}$/.test(auth.session))enterOffice(auth,true).catch(showError);else clearWebSession()}catch{clearWebSession()}}
 }
 </script>

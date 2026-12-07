@@ -8,21 +8,27 @@ function officeToken_() {
 function officeKey_(purpose,token) {
   return 'office-v1:' + purpose + ':' + digest_(officePasswordConfig_().verifier + '|' + token);
 }
-function checkOfficePassword_(password,attemptKey) {
-  // Callers hold the script lock. New website devices have a separate attempt window.
+function officeSignature_(message,key) {
+  return Utilities.computeHmacSha256Signature(message,key,Utilities.Charset.UTF_8)
+    .map(n => ('0'+((n+256)%256).toString(16)).slice(-2)).join('');
+}
+function sameOfficeDigest_(a,b) {
+  if (typeof a!=='string' || typeof b!=='string' || a.length!==64 || b.length!==64) return false;
+  let mismatch=0;
+  for(let i=0;i<64;i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch===0;
+}
+function checkOfficePassword_(password) {
+  // Callers hold the script lock and have already established office access.
   const properties = PropertiesService.getScriptProperties();
-  attemptKey = attemptKey || 'office-password-attempts';
+  const attemptKey = 'office-password-attempts';
   let attempts = JSON.parse(properties.getProperty(attemptKey) || 'null');
   if (!attempts || attempts.until <= Date.now()) attempts = {count:0, until:Date.now()+600000};
   if (attempts.count >= 5) throw new Error('OFFICE_WAIT');
   const config = officePasswordConfig_();
   if (!/^[a-f0-9]{64}$/.test(config.key) || !/^[a-f0-9]{64}$/.test(config.verifier)) throw new Error('OFFICE_CONFIG');
   const candidate = typeof password === 'string' && password.length <= 128 ? password : '';
-  const mac = Utilities.computeHmacSha256Signature('office-password-v1|' + candidate,config.key,Utilities.Charset.UTF_8);
-  const hex = mac.map(n => ('0'+((n+256)%256).toString(16)).slice(-2)).join('');
-  let mismatch = candidate.length ? 0 : 1;
-  for (let i=0; i<hex.length; i++) mismatch |= hex.charCodeAt(i) ^ config.verifier.charCodeAt(i);
-  if (mismatch) {
+  if (!candidate || !sameOfficeDigest_(officeSignature_('office-password-v1|' + candidate,config.key),config.verifier)) {
     attempts.count++;
     properties.setProperty(attemptKey,JSON.stringify(attempts));
     throw new Error(attempts.count >= 5 ? 'OFFICE_WAIT' : 'OFFICE_PASSWORD');

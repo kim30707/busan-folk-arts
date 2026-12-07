@@ -88,7 +88,7 @@ function doPost(e) {
     if (typeof d.action==='string' && d.action.indexOf('office-web-')===0) {
       try { return json_(webOffice_(d)); }
       catch(error) {
-        const codes=['INVALID','BUSY','CODE_EXPIRED','CODE_INVALID','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','OFFICE_MAIL_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK'];
+        const codes=['INVALID','BUSY','OFFICE_LINK_REQUIRED','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK'];
         const msg=String(error.message || '');
         const code=codes.includes(msg) ? msg : /다른 변경|새로고침/.test(msg) ? 'CONFLICT' : /0 이상의/.test(msg) ? 'INVALID_AMOUNT' : /확인해 주세요|입력하세요|이미 있습니다/.test(msg) ? 'INVALID' : 'UNAVAILABLE';
         return json_({ok:false,code:code});
