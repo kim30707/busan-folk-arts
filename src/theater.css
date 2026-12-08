@@ -144,6 +144,16 @@
 .stage-lookup p { color: var(--muted); }
 .stage-lookup form { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.1rem, 3vw, 1.8rem); }
 .stage-lookup .form-grid { margin-top: 0; }
+.stage-lookup form h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.stage-lookup .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.stage-showpw { display: inline-flex; align-items: center; gap: .4rem; margin: .6rem 0 0; font-size: .9rem; color: var(--muted); cursor: pointer; }
+.stage-showpw input { width: 1.05rem; height: 1.05rem; }
+.stage-pw-help { grid-column: 1 / -1; margin: -.3rem 0 0; }
+.stage-pw-help .stage-showpw { margin: 0 0 0 .6rem; }
+button.text-link { padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; }
+.stage-tickets { display: grid; gap: .8rem; margin-top: .6rem; }
+.stage-tickets > p { margin: 0; font-weight: 650; color: var(--ink); }
+.stage-tickets .stage-ticket { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; }
 .stage-ticket { display: grid; gap: .3rem; }
 .stage-ticket .button { justify-self: start; margin-top: .6rem; }
 

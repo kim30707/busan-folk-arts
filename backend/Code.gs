@@ -124,7 +124,7 @@ function doPost(e) {
     if (typeof d.action === 'string' && d.action.indexOf('stage-') === 0) {
       try { return json_(stageAction_(d)); }
       catch (error) {
-        const codes = ['INVALID','BUSY','RATE_LIMIT','DATE_PAST','CONFLICT','STAGE_CLOSED','STAGE_FULL','STAGE_LIMIT','STAGE_LOGIN','STAGE_WAIT','STAGE_EXPIRED','STAGE_NOT_FOUND','POSTER_INVALID','SEAT_TAKEN','STAGE_SOON','STAGE_IN_USE'];
+        const codes = ['INVALID','BUSY','RATE_LIMIT','DATE_PAST','CONFLICT','STAGE_CLOSED','STAGE_FULL','STAGE_LIMIT','STAGE_LOGIN','STAGE_WAIT','STAGE_EXPIRED','STAGE_NOT_FOUND','POSTER_INVALID','SEAT_TAKEN','STAGE_SOON','STAGE_IN_USE','STAGE_CODE'];
         return json_({ok:false, code:codes.includes(error.message) ? error.message : 'UNAVAILABLE'});
       }
     }

@@ -302,6 +302,7 @@
       if (!at) return;
       current = found; session = at; requestId = crypto.randomUUID(); chosenSeats = new Set();
       form.reset(); result.textContent = ''; send.hidden = false; send.disabled = false;
+      form.querySelectorAll('input[name^="password"]').forEach(input => { input.type = 'password'; });
       form.querySelector('[data-book-when]').textContent = when(at.date, at.time) + ' · ' + found.place;
       form.querySelector('[data-book-title]').textContent = ko ? found.title : found.titleEn || found.title;
       form.querySelector('[data-book-left]').textContent = fill(text.left, { n: at.left }) + ' · ' + terms();
@@ -333,9 +334,10 @@
       if (!current || send.disabled || !form.reportValidity()) return;
       if (chosen() && !chosenSeats.size) { sum(text.pickNone); return; }
       const values = Object.fromEntries(new FormData(form));
+      if (values.password !== values.password2) { result.textContent = text.pwMismatch; form.elements.password2.focus(); return; }
       send.disabled = true; result.textContent = text.sending;
       try {
-        const body = { action: 'stage-book', show: current.id, session: session.key, name: values.name, email: values.email.trim(), phone: values.phone || '', payer: values.payer || '',
+        const body = { action: 'stage-book', show: current.id, session: session.key, name: values.name, email: values.email.trim(), password: values.password, phone: values.phone || '', payer: values.payer || '',
           consent: text.consent, requestId, website: values.website || '' };
         if (chosen()) body.seats = [...chosenSeats].sort(seatOrder); else body.count = values.count;
         const data = await post(body);
@@ -363,43 +365,98 @@
     dialog.addEventListener('close', () => { if (!dialog.open) { current = null; session = null; } });
   }
 
-  /* Look-up and cancellation (tickets page) */
-  const lookup = document.getElementById('stage-lookup-form');
+  /* 'Show password' boxes, on the booking form and the look-up forms */
+  document.addEventListener('change', event => {
+    const box = event.target.closest('input[data-showpw]');
+    if (box) box.closest('form').querySelectorAll('input[name^="password"]').forEach(input => { input.type = box.checked ? 'text' : 'password'; });
+  });
+
+  /* Look-up and cancellation (tickets page): the email and the password chosen when booking show every booking made
+     with that email. A forgotten password is set again with a number sent to the email. */
+  const lookup = document.getElementById('stage-lookup-form'), forgot = document.getElementById('stage-forgot-form');
   if (lookup) {
     const lookupResult = lookup.querySelector('[data-lookup-result]');
     lookup.hidden = false;
-    const prefill = new URLSearchParams(location.search).get('receipt');
-    if (prefill && /^SY[A-Z0-9]{8}$/i.test(prefill)) lookup.elements.receipt.value = prefill.toUpperCase();
+    const ticketBox = (b, login) => {
+      const box = el('div', 'stage-ticket');
+      const state = { '예매': text.booked, '입금 대기': text.waiting }[b.status] || text.cancelled;
+      const name = el('strong'), line = el('p', null, b.receipt + ' · ' + seatLine(b) + ' · ' + state);
+      if (validId(b.show)) { const a = el('a', null, ko ? b.title : b.titleEn || b.title); a.href = showHref(b.show); name.append(a); } else name.textContent = ko ? b.title : b.titleEn || b.title;
+      box.append(el('p', 'stage-when', when(b.date, b.time) + ' · ' + b.place), name, line);
+      if (b.pay) box.append(payment(b));
+      if (b.cancellable) {
+        const cancel = el('button', 'button outline', text.cancel); cancel.type = 'button';
+        cancel.addEventListener('click', async () => {
+          if (!confirm(b.amount ? text.cancelPaid : text.cancelAsk)) return;
+          cancel.disabled = true;
+          try {
+            const done = await post({ action: 'stage-cancel', receipt: b.receipt, email: login.email, password: login.password });
+            if (done.ok) { line.textContent = b.receipt + ' · ' + seatLine(b) + ' · ' + text.cancelled; box.querySelector('.stage-pay')?.remove(); cancel.replaceWith(el('p', null, text.cancelDone)); }
+            else { cancel.disabled = false; box.append(el('p', 'stage-warn', done.code === 'STAGE_CLOSED' ? text.shut : done.code === 'RATE_LIMIT' ? text.lookupBusy : text.error)); }
+          } catch { cancel.disabled = false; box.append(el('p', 'stage-warn', text.error)); }
+        });
+        box.append(cancel);
+      }
+      return box;
+    };
+    const showTickets = (bookings, login, lead) => {
+      const list = el('div', 'stage-tickets');
+      if (lead) list.append(el('p', null, lead));
+      list.append(el('p', null, fill(text.lookupCount, { n: bookings.length })), ...bookings.map(b => ticketBox(b, login)));
+      lookupResult.replaceChildren(list);
+    };
     lookup.addEventListener('submit', async event => {
       event.preventDefault();
       if (!lookup.reportValidity()) return;
-      const values = Object.fromEntries(new FormData(lookup)), email = values.email.trim();
+      const login = { email: lookup.elements.email.value.trim(), password: lookup.elements.password.value };
       lookupResult.textContent = '…';
       try {
-        const data = await post({ action: 'stage-lookup', receipt: values.receipt.trim(), email });
+        const data = await post({ action: 'stage-lookup', ...login });
         if (!data.ok) { lookupResult.textContent = data.code === 'RATE_LIMIT' ? text.lookupBusy : data.code === 'STAGE_NOT_FOUND' || data.code === 'INVALID' ? text.lookupNone : text.error; return; }
-        const b = data.booking, box = el('div', 'stage-ticket');
-        const state = { '예매': text.booked, '입금 대기': text.waiting }[b.status] || text.cancelled;
-        const name = el('strong');
-        if (validId(b.show)) { const a = el('a', null, ko ? b.title : b.titleEn || b.title); a.href = showHref(b.show); name.append(a); } else name.textContent = ko ? b.title : b.titleEn || b.title;
-        box.append(el('p', 'stage-when', when(b.date, b.time) + ' · ' + b.place), name, el('p', null, b.receipt + ' · ' + seatLine(b) + ' · ' + state));
-        if (b.pay) box.append(payment(b));
-        if (b.cancellable) {
-          const cancel = el('button', 'button outline', text.cancel); cancel.type = 'button';
-          cancel.addEventListener('click', async () => {
-            if (!confirm(b.amount ? text.cancelPaid : text.cancelAsk)) return;
-            cancel.disabled = true;
-            try {
-              const done = await post({ action: 'stage-cancel', receipt: b.receipt, email });
-              lookupResult.textContent = done.ok ? text.cancelDone : text.error;
-            } catch { lookupResult.textContent = text.error; cancel.disabled = false; }
-          });
-          box.append(cancel);
-        }
-        lookupResult.replaceChildren(box);
+        showTickets(data.bookings || [], login);
       } catch { lookupResult.textContent = text.error; }
       finally { lookupResult.focus(); }
     });
+    if (forgot) {
+      const forgotResult = forgot.querySelector('[data-forgot-result]'), send = forgot.querySelector('[data-forgot-send]');
+      const steps = forgot.querySelectorAll('[data-reset-step]');
+      const stepTwo = on => {
+        steps.forEach(x => { x.hidden = !on; });
+        ['code', 'password', 'password2'].forEach(n => { forgot.elements[n].required = on; });
+        send.textContent = on ? text.setPassword : text.sendCode;
+      };
+      lookup.querySelector('[data-forgot]').addEventListener('click', () => {
+        forgot.reset(); stepTwo(false); forgotResult.textContent = '';
+        forgot.querySelectorAll('input[name^="password"]').forEach(input => { input.type = 'password'; });
+        forgot.elements.email.value = lookup.elements.email.value;
+        lookup.hidden = true; forgot.hidden = false; forgot.elements.email.focus();
+      });
+      forgot.querySelector('[data-forgot-back]').addEventListener('click', () => { forgot.hidden = true; lookup.hidden = false; lookup.elements.email.focus(); });
+      forgot.elements.email.addEventListener('input', () => { if (!steps[0].hidden) { stepTwo(false); forgotResult.textContent = ''; } });
+      forgot.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!forgot.reportValidity()) return;
+        const email = forgot.elements.email.value.trim(), second = !steps[0].hidden;
+        if (second && forgot.elements.password.value !== forgot.elements.password2.value) { forgotResult.textContent = text.pwMismatch; forgot.elements.password2.focus(); return; }
+        send.disabled = true; forgotResult.textContent = '…';
+        try {
+          if (!second) {
+            const data = await post({ action: 'stage-forgot', email });
+            if (!data.ok) { forgotResult.textContent = data.code === 'RATE_LIMIT' ? text.lookupBusy : text.error; return; }
+            stepTwo(true); forgotResult.textContent = text.codeSent; forgot.elements.code.focus();
+            return;
+          }
+          const login = { email, password: forgot.elements.password.value };
+          const data = await post({ action: 'stage-reset', email, code: forgot.elements.code.value.trim(), password: login.password });
+          if (!data.ok) { forgotResult.textContent = data.code === 'STAGE_CODE' ? text.codeWrong : data.code === 'RATE_LIMIT' ? text.lookupBusy : text.error; return; }
+          forgot.hidden = true; lookup.hidden = false;
+          lookup.elements.email.value = email; lookup.elements.password.value = '';
+          showTickets(data.bookings || [], login, text.resetDone);
+          lookupResult.focus();
+        } catch { forgotResult.textContent = text.error; }
+        finally { send.disabled = false; }
+      });
+    }
   }
 
   /* Hire calendar: days with an event on the arts centre's own schedule, and the first Monday of each month. */

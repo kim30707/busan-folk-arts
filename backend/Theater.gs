@@ -15,10 +15,10 @@ const STAGE_POSTERS_ = '포스터 파일';
 const STAGE_SHOW_HEADERS_ = ['공연 ID','단체 ID','공연명','영문 공연명','여는 단체','공연일','시작 시각','장소','좌석 수','막아 둔 좌석','1회 최대 매수','소개','관람 안내','포스터','첫 화면 배너','공개 상태','예매','알림 메일','수정 시각','등록 시각',
   '좌석 방식','좌석 배치','1석 금액','입금 은행','계좌번호','예금주','입금 기한(일)',
   '회차','장르','관람 연령','관람 시간(분)','인터미션(분)','출연','주최','주관·기획','공연 문의','공지사항','할인 정보','취소·환불 규정','상세 이미지','티켓 오픈'];
-const STAGE_BOOKING_HEADERS_ = ['예매번호','공연 ID','신청 시각','이름','연락처','매수','상태','동의 버전','중복 확인','메모','수정 시각','이메일','좌석','금액','입금 기한','입금자명','회차'];
+const STAGE_BOOKING_HEADERS_ = ['예매번호','공연 ID','신청 시각','이름','연락처','매수','상태','동의 버전','중복 확인','메모','수정 시각','이메일','좌석','금액','입금 기한','입금자명','회차','예매 비밀번호 확인값'];
 const STAGE_GROUP_HEADERS_ = ['단체 ID','단체명','아이디','비밀번호 확인값','소금값','상태','담당자 메일','메모','등록 시각','수정 시각'];
 const STAGE_POSTER_HEADERS_ = ['포스터 ID','올린 곳','올린 시각','형식','너비','높이','조각 수','파일 1','파일 2','파일 3','파일 4','파일 5','파일 6','파일 7','파일 8','파일 9','파일 10','파일 11','파일 12'];
-const STAGE_CONSENT_ = '2026-12-09.2';
+const STAGE_CONSENT_ = '2026-12-09.3';
 // A paid booking holds its seats as '입금 대기' until the group confirms the transfer.
 const STAGE_STATUSES_ = ['예매','입금 대기','취소'];
 const STAGE_SEAT_ = /^[A-Z]([1-9]|[1-3]\d|40)$/;
@@ -92,6 +92,17 @@ function stageLetters_(length) {
 }
 function stagePassword_() { const s = stageLetters_(12); return s.slice(0,4) + '-' + s.slice(4,8) + '-' + s.slice(8); }
 function stagePasswordHash_(salt, password) { return officeSignature_('stage-password-v1|' + salt + '|' + password, stageSecret_()); }
+// The audience picks a password when booking and finds its bookings with it and the email. The sheet keeps only a salted,
+// keyed check value ('salt:check'), so neither the office nor anyone reading the sheet can recover it.
+function stageBookerPassword_(value) {
+  const password = typeof value === 'string' ? value.trim() : '';
+  return password.length >= 4 && password.length <= 30 ? password : '';
+}
+function stageBookerSeal_(password) { const salt = stageLetters_(16); return salt + ':' + stagePasswordHash_(salt, 'booker|' + password); }
+function stageBookerOpens_(sealed, password) {
+  const text = String(sealed || ''), at = text.indexOf(':');
+  return at > 0 && !!password && sameOfficeDigest_(stagePasswordHash_(text.slice(0, at), 'booker|' + password), text.slice(at + 1));
+}
 function stagePhone_(value) {
   const digits = clean_(value, 20).replace(/[\s.-]/g,'');
   if (!/^0\d{8,10}$/.test(digits)) throw new Error('INVALID');
@@ -319,14 +330,15 @@ function stageReceipt_(rows) {
   for (let i = 0; i < 5; i++) { const r = 'SY' + stageLetters_(8); if (!rows.some(x => x[0] === r)) return r; }
   throw new Error('BUSY');
 }
-// A booking names an email address for its mails and one session of the show; the phone number is optional. A
+// A booking names an email address for its mails, a password for finding it again, and one session of the show; the phone
+// number is optional. A
 // chosen-seat show takes a list of seats, a first-come show a count. A paid show holds the seats as '입금 대기' until the
 // group confirms the transfer.
 function stageBookSeats_(d) {
   if (d.website || d.consent !== STAGE_CONSENT_ || !/^[a-f0-9-]{36}$/i.test(d.requestId || '') || !STAGE_SHOW_ID_.test(d.show || '')) throw new Error('INVALID');
   const name = clean_(d.name, 30), email = stageEmail_(d.email), phone = d.phone ? stagePhone_(d.phone) : '', payer = clean_(d.payer, 30);
-  const asked = clean_(d.session, 16);
-  if (!name || !email || asked && !/^\d{4}-\d{2}-\d{2} ([01]\d|2[0-3]):[0-5]\d$/.test(asked)) throw new Error('INVALID');
+  const asked = clean_(d.session, 16), password = stageBookerPassword_(d.password);
+  if (!name || !email || !password || asked && !/^\d{4}-\d{2}-\d{2} ([01]\d|2[0-3]):[0-5]\d$/.test(asked)) throw new Error('INVALID');
   const wanted = Array.isArray(d.seats) ? d.seats : null;
   if (wanted && (wanted.length < 1 || wanted.length > 20 || wanted.some(x => typeof x !== 'string' || !STAGE_SEAT_.test(x)) || new Set(wanted).size !== wanted.length)) throw new Error('INVALID');
   const count = wanted ? wanted.length : stageInt_(d.count, 1, 20);
@@ -360,7 +372,7 @@ function stageBookSeats_(d) {
     } else if (wanted) throw new Error('INVALID');
     const amount = (Number(show[22]) || 0) * count, time = now_(), receipt = stageReceipt_(table.rows);
     const row = [receipt, show[0], time, name, phone, count, amount > 0 ? '입금 대기' : '예매', STAGE_CONSENT_, key, '', time,
-      email, seats, String(amount), amount > 0 ? stageDue_(show, session) : '', amount > 0 ? payer || name : '', session];
+      email, seats, String(amount), amount > 0 ? stageDue_(show, session) : '', amount > 0 ? payer || name : '', session, stageBookerSeal_(password)];
     store_(table.sh.getRange(table.sh.getLastRow() + 1, 1, 1, STAGE_BOOKING_HEADERS_.length), row);
     dropStageCache_(show[0]);
     return {row:row, left:left - count, show:show, fresh:true};
@@ -397,7 +409,7 @@ function stageMailBooker_(r, s, kind) {
   try {
     const cache = CacheService.getScriptCache(), slot = 'stage-mail:' + digest_(to);
     if (partnerHits_(cache, slot) >= 6 || MailApp.getRemainingDailyQuota() <= 15) return false;
-    const link = STAGE_SITE_ + 'theater.html?receipt=' + r[0] + '#lookup', head = {
+    const link = STAGE_SITE_ + 'theater.html#lookup', head = {
       new:r[6] === '입금 대기' ? '예매가 접수되었습니다. 아래 계좌로 입금하면 공연 단체가 확인한 뒤 예매가 확정됩니다.' : '예매가 확정되었습니다.',
       paid:'공연 단체가 입금을 확인해 예매가 확정되었습니다.',
       restore:r[6] === '입금 대기' ? '취소되었던 예매가 다시 살아났습니다. 아래 계좌로 입금해 주세요.' : '취소되었던 예매가 다시 확정되었습니다.',
@@ -407,7 +419,7 @@ function stageMailBooker_(r, s, kind) {
     if (r[6] === '입금 대기' && kind !== 'cancel') lines.push('입금 계좌: ' + s[23] + ' ' + s[24] + ' (예금주 ' + s[25] + ')', '입금 기한: ' + r[14] + '까지',
       '입금자명: 예매할 때 적은 입금자명으로 보내 주세요.', '기한 안에 입금하지 않으면 공연 단체가 예매를 취소할 수 있습니다.');
     if (kind === 'cancel' && Number(r[13]) > 0) lines.push('', '이미 입금하셨다면 환불은 공연을 여는 단체에 문의해 주세요.');
-    lines.push('', '예매 확인·취소 (예매번호와 이 메일 주소로 조회): ' + link);
+    lines.push('', '예매 확인·취소 (이 메일 주소와 예매할 때 정한 비밀번호로 조회): ' + link);
     if (s[17]) lines.push('공연 문의: 이 메일에 답장하면 공연 담당자에게 갑니다.');
     lines.push('공연 정보: ' + STAGE_SITE_ + 'show-' + s[0] + '.html');
     lines.push('', '직접 예매하지 않았다면 이 메일은 무시해 주세요.', '부산민속예술보존협회 · ' + STAGE_SITE_ + 'theater.html');
@@ -435,26 +447,34 @@ function stageNotify_(show, r, left, kind) {
     MailApp.sendEmail({to:to, name:'부산민속예술보존협회 송유당 예매', subject:subject, body:lines.join('\n')});
   } catch (err) {}
 }
-function stageFindBooking_(d) {
-  const receipt = clean_(d.receipt, 12).toUpperCase(), email = stageEmail_(d.email);
-  if (!STAGE_RECEIPT_.test(receipt) || !email) throw new Error('INVALID');
-  const cache = CacheService.getScriptCache(), slot = 'stage-look:' + digest_(receipt);
-  if (partnerHits_(cache, slot) >= 8 || partnerHits_(cache, 'stage-look-all') >= 400) throw new Error('RATE_LIMIT');
+// The audience finds its bookings with the email and the password chosen when booking. An unknown address and a wrong
+// password get the same answer; tries are counted per address, with a daily cap on wrong ones.
+function stageFindBookings_(d) {
+  const email = stageEmail_(d.email), password = stageBookerPassword_(d.password);
+  if (!email || !password) throw new Error('INVALID');
+  const cache = CacheService.getScriptCache(), slot = 'stage-look:' + digest_(email), misses = 'stage-look-miss:' + digest_(email);
+  if (partnerHits_(cache, slot) >= 8 || partnerHits_(cache, misses) >= 20 || partnerHits_(cache, 'stage-look-all') >= 400) throw new Error('RATE_LIMIT');
   partnerBump_(cache, slot, 600); partnerBump_(cache, 'stage-look-all', 600);
-  const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === receipt && r[11] === email);
-  if (at < 0) throw new Error('STAGE_NOT_FOUND');
-  const show = stageTable_(STAGE_SHOWS_, STAGE_SHOW_HEADERS_).rows.find(r => r[0] === table.rows[at][1]);
-  if (!show) throw new Error('STAGE_NOT_FOUND');
-  return {table:table, at:at, row:table.rows[at], show:show};
+  const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), shows = stageTable_(STAGE_SHOWS_, STAGE_SHOW_HEADERS_).rows, found = [];
+  table.rows.forEach(r => {
+    if (r[11] !== email || !stageBookerOpens_(r[17], password)) return;
+    const show = shows.find(x => x[0] === r[1]);
+    if (show) found.push({row:r, show:show});
+  });
+  if (!found.length) { partnerBump_(cache, misses, 86400); throw new Error('STAGE_NOT_FOUND'); }
+  return found;
 }
-function stageLookup_(d) {
-  const found = stageFindBooking_(d);
-  return {ok:true, booking:stageTicket_(found.row, found.show)};
+function stageTickets_(found) {
+  return found.map(f => stageTicket_(f.row, f.show)).sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time) || a.receipt.localeCompare(b.receipt));
 }
+function stageLookup_(d) { return {ok:true, bookings:stageTickets_(stageFindBookings_(d))}; }
 function stageCancel_(d) {
-  const found = stageFindBooking_(d);
+  const receipt = clean_(d.receipt, 12).toUpperCase();
+  if (!STAGE_RECEIPT_.test(receipt)) throw new Error('INVALID');
+  const found = stageFindBookings_(d).find(f => f.row[0] === receipt);
+  if (!found) throw new Error('STAGE_NOT_FOUND');
   const done = lock_(() => {
-    const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === found.row[0] && r[11] === found.row[11]);
+    const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === receipt && r[11] === found.row[11]);
     if (at < 0) throw new Error('STAGE_NOT_FOUND');
     const row = table.rows[at];
     if (!stageActive_(row) || stageStarted_(found.show, stageSessionOf_(row, found.show))) throw new Error('STAGE_CLOSED');
@@ -466,7 +486,59 @@ function stageCancel_(d) {
   });
   stageMailBooker_(done.row, found.show, 'cancel');
   stageNotify_(found.show, done.was, done.left, 'cancel');
+  return {ok:true, booking:stageTicket_(done.row, found.show)};
+}
+// A forgotten password: a six-digit number goes to the address, if it has bookings, and sets a new password for all of
+// them. The answer is the same whether or not the address has bookings; the number lasts 15 minutes and five tries.
+function stageForgot_(d) {
+  const email = stageEmail_(d.email);
+  if (!email) throw new Error('INVALID');
+  const cache = CacheService.getScriptCache(), slot = 'stage-forgot:' + digest_(email);
+  if (partnerHits_(cache, slot) >= 3 || partnerHits_(cache, 'stage-forgot-all') >= 100) throw new Error('RATE_LIMIT');
+  partnerBump_(cache, slot, 3600); partnerBump_(cache, 'stage-forgot-all', 3600);
+  if (!stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_).rows.some(r => r[11] === email)) return {ok:true};
+  const hex = Utilities.getUuid().replace(/-/g,''), code = String(parseInt(hex.slice(0, 12), 16) % 1000000).padStart(6, '0');
+  cache.put('stage-reset:' + digest_(email), JSON.stringify({check:stageHash_('reset', email + '|' + code), tries:0}), 900);
+  stageMailCode_(email, code);
   return {ok:true};
+}
+function stageReset_(d) {
+  const email = stageEmail_(d.email), code = clean_(d.code, 6), password = stageBookerPassword_(d.password);
+  if (!email || !/^\d{6}$/.test(code) || !password) throw new Error('INVALID');
+  const cache = CacheService.getScriptCache(), key = 'stage-reset:' + digest_(email);
+  let saved = null;
+  try { saved = JSON.parse(cache.get(key) || 'null'); } catch (err) {}
+  if (!saved || saved.tries >= 5) { cache.remove(key); throw new Error('STAGE_CODE'); }
+  if (!sameOfficeDigest_(stageHash_('reset', email + '|' + code), saved.check)) {
+    saved.tries += 1; cache.put(key, JSON.stringify(saved), 900);
+    throw new Error('STAGE_CODE');
+  }
+  cache.remove(key);
+  const found = lock_(() => {
+    const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), shows = stageTable_(STAGE_SHOWS_, STAGE_SHOW_HEADERS_).rows, seal = stageBookerSeal_(password), out = [];
+    table.rows.forEach((r, at) => {
+      if (r[11] !== email) return;
+      r[17] = seal;
+      store_(table.sh.getRange(at + 2, 18, 1, 1), [seal]);
+      const show = shows.find(x => x[0] === r[1]);
+      if (show) out.push({row:r, show:show});
+    });
+    return out;
+  });
+  cache.remove('stage-look-miss:' + digest_(email));
+  return {ok:true, bookings:stageTickets_(found)};
+}
+function stageMailCode_(to, code) {
+  try {
+    const cache = CacheService.getScriptCache(), slot = 'stage-mail:' + digest_(to);
+    if (partnerHits_(cache, slot) >= 6 || MailApp.getRemainingDailyQuota() <= 15) return false;
+    MailApp.sendEmail({to:to, name:'부산민속예술보존협회', subject:'[송유당 예매] 비밀번호 다시 정하기 확인 번호',
+      body:['송유당 예매 비밀번호를 다시 정하는 확인 번호입니다.', '', '확인 번호: ' + code, '', '15분 안에 예매 확인 화면에 넣고 새 비밀번호를 정하세요.',
+        '새 비밀번호는 이 이메일로 한 모든 예매에 적용됩니다.', '', '직접 요청하지 않았다면 이 메일은 무시해 주세요. 지금 비밀번호는 그대로입니다.',
+        '부산민속예술보존협회 · ' + STAGE_SITE_ + 'theater.html#lookup'].join('\n')});
+    partnerBump_(cache, slot, 86400);
+    return true;
+  } catch (err) { return false; }
 }
 
 // --- Hiring groups: sign-in and their own shows ------------------------------------------------
@@ -663,6 +735,8 @@ function stageAction_(d) {
     case 'stage-book': return stageBookSeats_(d);
     case 'stage-lookup': return stageLookup_(d);
     case 'stage-cancel': return stageCancel_(d);
+    case 'stage-forgot': return stageForgot_(d);
+    case 'stage-reset': return stageReset_(d);
     case 'stage-login': return lock_(() => stageLogin_(d));
     case 'stage-logout': {
       if (typeof d.session === 'string' && STAGE_TOKEN_.test(d.session)) CacheService.getScriptCache().remove('stage-session:' + stageHash_('session', d.session));

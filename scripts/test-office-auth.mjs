@@ -189,7 +189,7 @@ function theatre() {
 }
 const show = (extra={}) => ({title:'송년 탈춤 한마당',titleEn:'Year-end mask dance',date:inDays(12),time:'19:30',capacity:'10',held:'2',perMax:'4',
   about:'다 함께 보는 송년 공연입니다.',guide:'7세 이상 · 70분',poster:'',banner:'예',state:'공개',booking:'받기',notify:'group@example.test',...extra});
-const seat = (extra={}) => ({action:'stage-book',show:'',name:'김관람',email:'fan@example.test',phone:'',count:'1',consent:'2026-12-09.2',requestId:randomUUID(),website:'',...extra});
+const seat = (extra={}) => ({action:'stage-book',show:'',name:'김관람',email:'fan@example.test',phone:'',count:'1',password:'pw1234',consent:'2026-12-09.3',requestId:randomUUID(),website:'',...extra});
 
 test('a hiring group signs in with the login the office issued and runs only its own show',()=>{
   const f=theatre();
@@ -243,11 +243,11 @@ test('audience seats are first come, limited per email, never oversold and can b
   assert.equal(f.post(seat({show:id,email:'d@example.test'})).code,'STAGE_FULL');
   assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].open,false);
   const receipt=a.booking.receipt;
-  assert.equal(f.post({action:'stage-lookup',receipt,email:'b@example.test'}).code,'STAGE_NOT_FOUND');
-  const found=f.post({action:'stage-lookup',receipt:receipt.toLowerCase(),email:' Fan@Example.test '});
-  assert.equal(found.booking.count,3);assert.equal(found.booking.cancellable,true);
-  assert.equal(f.post({action:'stage-cancel',receipt,email:'fan@example.test'}).ok,true);
-  assert.equal(f.post({action:'stage-cancel',receipt,email:'fan@example.test'}).code,'STAGE_CLOSED');
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'wrong-pass'}).code,'STAGE_NOT_FOUND');
+  const found=f.post({action:'stage-lookup',email:' Fan@Example.test ',password:'pw1234'});
+  assert.equal(found.bookings.length,1);assert.equal(found.bookings[0].count,3);assert.equal(found.bookings[0].cancellable,true);
+  assert.equal(f.post({action:'stage-cancel',receipt:receipt.toLowerCase(),email:'fan@example.test',password:'pw1234'}).ok,true);
+  assert.equal(f.post({action:'stage-cancel',receipt,email:'fan@example.test',password:'pw1234'}).code,'STAGE_CLOSED');
   assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].left,3);
   const data=f.post({action:'stage-data',session});
   assert.deepEqual(data.bookings.map(b=>[b.email,b.count,b.status]).sort(),[['b@example.test',4,'예매'],['c@example.test',1,'예매'],['fan@example.test',3,'취소']]);
@@ -320,17 +320,17 @@ test('a paid show with chosen seats holds them until the group confirms the tran
   assert.equal(f.post({action:'stage-save',session,show:{...paid,id,version:s.version,layout:JSON.stringify({...plan,blocked:['B2']})}}).code,'STAGE_IN_USE');
   assert.equal(f.post({action:'stage-save',session,show:{...paid,id,version:s.version,layout:JSON.stringify({...plan,blocked:['A1','C4']})}}).ok,true);
   assert.equal(mine().left,8);
-  // Look-up needs the receipt and the same address; the account is shown to the person who booked.
-  assert.equal(f.post({action:'stage-lookup',receipt:ticket.receipt,email:'b@example.test'}).code,'STAGE_NOT_FOUND');
-  assert.equal(f.post({action:'stage-lookup',receipt:ticket.receipt,email:'fan@example.test'}).booking.pay.bank,'농협');
+  // Look-up needs the address and its password; the account is shown to the person who booked.
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'not-mine'}).code,'STAGE_NOT_FOUND');
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'pw1234'}).bookings.find(x=>x.receipt===ticket.receipt).pay.bank,'농협');
   // The group confirms the transfer and the audience hears of it.
   let b=f.post({action:'stage-data',session}).bookings[0];
   const confirmed=f.post({action:'stage-booking',session,id:b.id,version:b.version,status:'예매',memo:'입금 확인'});
   assert.equal(confirmed.ok,true);assert.equal(confirmed.mailed,true);
   assert.match(f.mail.at(-1).subject,/입금 확인/);assert.equal(f.mail.at(-1).to,'fan@example.test');
-  assert.equal(f.post({action:'stage-lookup',receipt:ticket.receipt,email:'fan@example.test'}).booking.pay,undefined);
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'pw1234'}).bookings.find(x=>x.receipt===ticket.receipt).pay,undefined);
   // The audience cancels; someone else takes a freed seat, so the old booking cannot come back.
-  assert.equal(f.post({action:'stage-cancel',receipt:ticket.receipt,email:'fan@example.test'}).ok,true);
+  assert.equal(f.post({action:'stage-cancel',receipt:ticket.receipt,email:'fan@example.test',password:'pw1234'}).ok,true);
   assert.match(f.mail.filter(m=>m.to==='fan@example.test').at(-1).body,/환불은 공연을 여는 단체에/);
   assert.equal(f.post(seat({show:id,email:'b@example.test',seats:['B2']})).ok,true);
   b=f.post({action:'stage-data',session}).bookings.find(x=>x.email==='fan@example.test');
@@ -348,9 +348,9 @@ test('show rows written before the seat and price columns still read as free fir
   sheet.set('송유당 공연',[old,['SABCDEF012345','','옛 공연','','협회',inDays(3),'19:00','송유당','50','0','4','','','','','공개','받기','','v1','v1']]);
   const listed=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];
   assert.equal(listed.mode,'선착순');assert.equal(listed.price,0);assert.equal(listed.left,50);
-  assert.equal(f.post(seat({show:'SABCDEF012345',count:'2'})).ok,true);
-  // The office's next save rewrites the header row with the new columns.
+  // The office's next save rewrites the header row with the new columns (a show exists only once the office has worked).
   const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
+  assert.equal(f.post(seat({show:'SABCDEF012345',count:'2'})).ok,true);
   assert.ok(pw);assert.equal(sheet.get('송유당 공연')[0].length,41);assert.equal(sheet.get('송유당 공연')[0][26],'입금 기한(일)');
   assert.equal(sheet.get('송유당 공연')[0][27],'회차');assert.equal(sheet.get('송유당 공연')[1][2],'옛 공연','old rows stay where they were');
   // The old booking belongs to the show's one session.
@@ -499,4 +499,43 @@ test('a theatre hire enquiry is received without the performance calendar',()=>{
     details:'송유당 대관 문의',consent:'2026-12-06',requestId:randomUUID(),website:''};
   const sent=f.post(enquiry);assert.equal(sent.ok,true);assert.match(sent.receipt,/^DA-/);
   assert.equal(f.post({...enquiry,requestId:randomUUID(),date:inDays(-3)}).code,'DATE_PAST');
+});
+
+test('the audience finds its bookings with the email and its booking password, and can set a new one by mail',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const one=f.post({action:'stage-save',session,show:show()}).id, two=f.post({action:'stage-save',session,show:show({title:'정월 국악 산책',date:inDays(20)})}).id;
+  assert.equal(f.post(seat({show:one,password:''})).code,'INVALID','a booking needs a password');
+  assert.equal(f.post(seat({show:one,password:'abc'})).code,'INVALID','of four characters or more');
+  const a=f.post(seat({show:one,password:'my secret'})).booking, b=f.post(seat({show:two,password:'my secret'})).booking;
+  const c=f.post(seat({show:two,password:'another pw',count:'2'})).booking;
+  assert.ok(!JSON.stringify(f.tables.get('송유당 예매')).includes('my secret'),'only a check value is stored');
+  const mine=f.post({action:'stage-lookup',email:'fan@example.test',password:'my secret'});
+  assert.deepEqual(mine.bookings.map(x=>x.receipt),[a.receipt,b.receipt],'every booking with that email and password, earliest show first');
+  assert.deepEqual(f.post({action:'stage-lookup',email:'fan@example.test',password:'another pw'}).bookings.map(x=>x.receipt),[c.receipt]);
+  assert.equal(f.post({action:'stage-lookup',email:'other@example.test',password:'my secret'}).code,'STAGE_NOT_FOUND');
+  assert.equal(f.post({action:'stage-cancel',receipt:a.receipt,email:'fan@example.test',password:'another pw'}).code,'STAGE_NOT_FOUND','a cancel needs the password of that booking');
+  // A forgotten password: the same answer for an address with no bookings, and no mail goes there.
+  const before=f.mail.length;
+  assert.equal(f.post({action:'stage-forgot',email:'nobody@example.test'}).ok,true);assert.equal(f.mail.length,before);
+  assert.equal(f.post({action:'stage-forgot',email:'Fan@example.test'}).ok,true);
+  const letter=f.mail.at(-1);assert.equal(letter.to,'fan@example.test');assert.match(letter.subject,/비밀번호/);
+  const code=letter.body.match(/확인 번호: (\d{6})/)[1];
+  const wrong=String((Number(code)+1)%1000000).padStart(6,'0');
+  assert.equal(f.post({action:'stage-reset',email:'fan@example.test',code:wrong,password:'brand new'}).code,'STAGE_CODE');
+  const reset=f.post({action:'stage-reset',email:'fan@example.test',code,password:'brand new'});
+  assert.equal(reset.ok,true);assert.equal(reset.bookings.length,3,'the new password covers every booking with that email');
+  assert.equal(f.post({action:'stage-reset',email:'fan@example.test',code,password:'again new'}).code,'STAGE_CODE','a number works once');
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'my secret'}).code,'STAGE_NOT_FOUND');
+  assert.equal(f.post({action:'stage-cancel',receipt:c.receipt,email:'fan@example.test',password:'brand new'}).ok,true);
+  // Five wrong numbers end the number; repeated look-ups are slowed down.
+  f.post({action:'stage-forgot',email:'fan@example.test'});
+  const next=f.mail.at(-1).body.match(/확인 번호: (\d{6})/)[1], bad=String((Number(next)+7)%1000000).padStart(6,'0');
+  for(let i=0;i<5;i++)assert.equal(f.post({action:'stage-reset',email:'fan@example.test',code:bad,password:'brand new 2'}).code,'STAGE_CODE');
+  assert.equal(f.post({action:'stage-reset',email:'fan@example.test',code:next,password:'brand new 2'}).code,'STAGE_CODE');
+  for(let i=0;i<5;i++)f.post({action:'stage-lookup',email:'fan@example.test',password:'wrong '+i});
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'brand new'}).code,'RATE_LIMIT');
+  f.advance(11*60*1000);
+  assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'brand new'}).bookings.length,3);
 });

@@ -13,7 +13,7 @@ export const ShowRender = renderer.ShowRender;
 // and the audience books with an email address. The tickets page lists the shows as ticket sites do (poster cards with
 // D-day and sale state) and every show has its own page with the details, sessions and booking (9 December 2026). Hire facts are taken from the association's own notice of hire
 // forms and rules (form library, post 36).
-export const stageConsent = '2026-12-09.2';
+export const stageConsent = '2026-12-09.3';
 export const hireForms = board('reference', 36);
 export const venueSchedule = board('schedule');
 
@@ -34,7 +34,7 @@ function stageText(c) {
     bookFree:t('무료 예매하기','Book free seats'), bookPaid:t('예매하고 입금 안내 받기','Book and get payment details'),
     doneFree:t('예매되었습니다. 예매번호 {r}','Booked. Reference {r}'),
     donePaid:t('예매가 접수되었습니다. 예매번호 {r}','Booking received. Reference {r}'),
-    keep:t('예매번호를 저장해 두세요. 예매 확인·취소에 필요합니다. 입장 방법은 공연을 여는 단체의 안내를 따릅니다.','Keep the reference. You need it to check or cancel. Admission follows the presenting group’s instructions.'),
+    keep:t('예매 확인·취소는 공연안내 및 예매 페이지에서 이 이메일과 예매 비밀번호로 합니다. 입장 방법은 공연을 여는 단체의 안내를 따릅니다.','Check or cancel on the Shows & tickets page with this email and your booking password. Admission follows the presenting group’s instructions.'),
     mailed:t('예매 내용을 {e} 로 보냈습니다. 메일이 보이지 않으면 스팸함도 확인해 주세요.','We sent the details to {e}. Check your spam folder if you cannot see it.'),
     notMailed:t('확인 메일을 보내지 못했습니다. 이 화면의 예매 내용을 캡처하거나 적어 두세요.','The confirmation email could not be sent. Take a screenshot or note down the details on this screen.'),
     payHead:t('입금 안내','How to pay'), payAmount:t('금액','Amount'), payAccount:t('입금 계좌','Account'), payHolder:t('예금주','Account holder'),
@@ -55,7 +55,13 @@ function stageText(c) {
     busy:t('예매가 몰리고 있습니다. 잠시 후 다시 시도해 주세요.','Many people are booking. Please try again shortly.'),
     error:t('예매를 확인하지 못했습니다. 같은 내용으로 다시 보내거나 사무국에 전화해 주세요.','The booking could not be confirmed. Send it again or call the office.'),
     perMax:t('1인 최대 {n}매','Up to {n} seats each'),
-    lookupNone:t('예매번호와 이메일이 맞는 예매가 없습니다.','No booking matches that reference and email address.'),
+    lookupNone:t('이메일과 예매 비밀번호가 맞는 예매가 없습니다. 비밀번호가 생각나지 않으면 ‘비밀번호를 잊으셨나요?’를 눌러 주세요.','No booking matches that email and password. If you have forgotten the password, choose ‘Forgot your password?’.'),
+    lookupCount:t('이 이메일로 한 예매 {n}건','{n} bookings with this email'),
+    pwMismatch:t('비밀번호와 비밀번호 확인이 서로 다릅니다.','The two passwords do not match.'),
+    codeSent:t('이 이메일로 한 예매가 있으면 확인 번호 6자리를 보냈습니다. 15분 안에 아래에 넣고 새 비밀번호를 정하세요. 메일이 오지 않으면 스팸함을 보거나 공연 문의로 연락해 주세요.','If this email has bookings, we have sent it a six-digit number. Enter it below within 15 minutes and choose a new password. If nothing arrives, check your spam folder or contact the group.'),
+    codeWrong:t('확인 번호가 맞지 않거나 15분이 지났습니다. 번호를 다시 받아 주세요.','The number is wrong or has expired. Ask for a new one.'),
+    resetDone:t('새 비밀번호로 바꿨습니다. 이 이메일로 한 예매입니다.','Your new password is set. Here are the bookings with this email.'),
+    sendCode:t('확인 번호 받기','Send me a number'), setPassword:t('새 비밀번호로 바꾸고 예매 보기','Set the new password and show my bookings'),
     lookupBusy:t('조회 횟수를 넘었습니다. 10분 뒤 다시 시도해 주세요.','Too many look-ups. Try again in ten minutes.'),
     booked:t('예매 확정','Confirmed'), waiting:t('입금 대기','Awaiting payment'), cancelled:t('취소됨','Cancelled'),
     cancel:t('예매 취소','Cancel booking'), cancelAsk:t('이 예매를 취소할까요? 취소한 좌석은 다른 분이 예매할 수 있습니다.','Cancel this booking? The seats go back on sale.'),
@@ -85,7 +91,7 @@ function stageText(c) {
     wheelchair:t('송유당 휠체어석은 온라인으로 판매하지 않습니다. 필요하시면 공연 문의로 연락해 주세요.','Wheelchair spaces are not sold online; please contact the group.'),
     guideMail:t('예매·입금·취소 안내는 예매할 때 적은 이메일로 갑니다.','Booking, payment and cancellation notices go to the email you book with.'),
     guideVisit:t('부산민속예술관 오시는 길과 주차 안내 보기','Directions and parking for the Busan Folk Arts Center'),
-    refundCancel:t('예매 취소는 공연 시작 전까지 ‘예매 확인·취소’에서 예매번호와 이메일로 할 수 있습니다.','Cancel before the show starts under “Check or cancel a booking” with your reference and email.'),
+    refundCancel:t('예매 취소는 공연 시작 전까지 ‘예매 확인·취소’에서 이메일과 예매 비밀번호로 할 수 있습니다.','Cancel before the show starts under “Check or cancel a booking” with your email and booking password.'),
     refundPaid:t('입금한 관람료의 환불은 공연을 여는 단체가 처리합니다. 위 규정을 따르고, 규정이 없으면 공연 단체에 문의해 주세요.','Refunds of paid tickets are handled by the presenting group under the rules above; ask the group if none are given.'),
     platform:t('예매 접수','Booking desk'), platformName:t('부산민속예술보존협회 홈페이지','Busan Folklore Conservation Association website'),
     sellerNote:t('공연 내용과 관람료·환불은 공연을 여는 단체가 책임지고, 협회는 송유당 공연의 예매 접수를 돕습니다.','The presenting group is responsible for the show, the price and refunds; the association runs the booking desk for Songyudang shows.'),
@@ -213,13 +219,16 @@ function bookingDialog(c) {
       <div class="form-grid">
         ${field(t('이름 (필수)','Name (required)'),'<input name="name" autocomplete="name" maxlength="30" required>')}
         ${field(t('이메일 (필수 · 예매 안내를 받습니다)','Email (required · for your booking details)'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
+        ${field(t('예매 비밀번호 (필수 · 4자 이상)','Booking password (required · 4+ characters)'),'<input name="password" type="password" autocomplete="new-password" minlength="4" maxlength="30" required>')}
+        ${field(t('비밀번호 확인','Password again'),'<input name="password2" type="password" autocomplete="new-password" minlength="4" maxlength="30" required>')}
+        <p class="small stage-pw-help">${t('예매를 확인하거나 취소할 때 이메일과 함께 넣습니다.','You enter it with your email to check or cancel the booking.')} <label class="stage-showpw"><input type="checkbox" data-showpw> ${t('비밀번호 보이기','Show password')}</label></p>
         ${field(t('휴대전화 (선택)','Mobile phone (optional)'),'<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000">')}
         <label class="field" data-book-count><span>${t('매수','Seats')}</span><select name="count"></select></label>
         <label class="field" data-book-payer hidden><span>${t('입금자명 (빈칸이면 이름)','Payer name (blank: your name)')}</span><input name="payer" maxlength="30"></label>
       </div>
       <p class="stage-total" data-book-total aria-live="polite"></p>
       <label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-      <p class="small">${t('예매 확인과 공연 안내를 위해 이름과 이메일을 받고, 휴대전화 번호와 입금자명은 적은 경우에만 받습니다. 예매·입금·취소 안내는 이 이메일로 보냅니다. 예매 정보는 공연을 여는 단체와 협회 사무국이 함께 확인하고, 공연일로부터 30일이 지나면 삭제합니다.','We take your name and email to confirm the booking and tell you about the show; a phone number and payer name only if you give them. Booking, payment and cancellation notices go to this email. The presenting group and the association office both see your booking, and it is deleted 30 days after the show.')}</p>
+      <p class="small">${t('예매 확인과 공연 안내를 위해 이름과 이메일을 받고, 휴대전화 번호와 입금자명은 적은 경우에만 받습니다. 예매·입금·취소 안내는 이 이메일로 보냅니다. 예매 비밀번호는 되돌릴 수 없는 확인값으로만 저장합니다. 예매 정보는 공연을 여는 단체와 협회 사무국이 함께 확인하고, 공연일로부터 30일이 지나면 삭제합니다.','We take your name and email to confirm the booking and tell you about the show; a phone number and payer name only if you give them. Booking, payment and cancellation notices go to this email. Your booking password is kept only as a one-way check value. The presenting group and the association office both see your booking, and it is deleted 30 days after the show.')}</p>
       <label class="consent"><input name="consent" type="checkbox" required>${t('예매를 위한 개인정보 수집·이용과 공연 단체 제공에 동의합니다 (필수).','I agree to the use of my details for this booking and to their sharing with the presenting group (required).')}</label>
       <a class="text-link" href="privacy.html#stage">${t('개인정보 안내 보기','Read the privacy notice')}</a>
       <div class="actions"><button type="submit" class="button vermilion" data-book-send>${t('무료 예매하기','Book free seats')}</button></div>
@@ -249,12 +258,25 @@ export function theaterContent(c, stage = stageData) {
 
   <section class="wrap section-pad stage-lookup" id="lookup" aria-labelledby="lookup-title">
     <div><h2 id="lookup-title">${t('예매 확인·취소','Check or cancel a booking')}</h2>
-      <p>${t('예매번호와 예매할 때 적은 이메일을 넣으세요. 입금 안내를 다시 보거나, 공연 시작 전까지 예매를 취소할 수 있습니다.','Enter your reference and the email you booked with to see your payment details again or cancel before the show starts.')}</p></div>
+      <p>${t('예매할 때 적은 이메일과 예매 비밀번호를 넣으세요. 이 이메일로 한 예매가 모두 나오고, 입금 안내를 다시 보거나 공연 시작 전까지 예매를 취소할 수 있습니다.','Enter the email and booking password you booked with. Every booking with that email appears; you can see the payment details again or cancel before the show starts.')}</p></div>
+    <div class="stage-lookup-box">
     <form id="stage-lookup-form" hidden><div class="form-grid">
-      ${field(t('예매번호','Reference'),'<input name="receipt" autocomplete="off" maxlength="12" placeholder="SY" required>')}
       ${field(t('이메일','Email'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
-    </div><div class="actions"><button type="submit" class="button ink">${t('예매 확인','Check booking')}</button></div>
+      ${field(t('예매 비밀번호','Booking password'),'<input name="password" type="password" autocomplete="current-password" minlength="4" maxlength="30" required>')}
+    </div><label class="stage-showpw"><input type="checkbox" data-showpw> ${t('비밀번호 보이기','Show password')}</label>
+    <div class="actions"><button type="submit" class="button ink">${t('예매 확인','Check booking')}</button><button type="button" class="text-link stage-forgot-link" data-forgot>${t('비밀번호를 잊으셨나요?','Forgot your password?')}</button></div>
     <div class="form-status" data-lookup-result role="status" tabindex="-1"></div></form>
+    <form id="stage-forgot-form" hidden><h3>${t('예매 비밀번호 다시 정하기','Choose a new booking password')}</h3>
+      <p class="small">${t('예매할 때 적은 이메일로 확인 번호 6자리를 보내 드립니다. 새 비밀번호는 이 이메일로 한 모든 예매에 적용됩니다.','We email a six-digit number to the address you booked with. The new password applies to every booking with that email.')}</p>
+      <div class="form-grid">
+      ${field(t('이메일','Email'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
+      <label class="field" data-reset-step hidden><span>${t('확인 번호 6자리','Six-digit number')}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+      <label class="field" data-reset-step hidden><span>${t('새 비밀번호 (4자 이상)','New password (4+ characters)')}</span><input name="password" type="password" autocomplete="new-password" minlength="4" maxlength="30"></label>
+      <label class="field" data-reset-step hidden><span>${t('새 비밀번호 확인','New password again')}</span><input name="password2" type="password" autocomplete="new-password" minlength="4" maxlength="30"></label>
+      </div><label class="stage-showpw" data-reset-step hidden><input type="checkbox" data-showpw> ${t('비밀번호 보이기','Show password')}</label>
+      <div class="actions"><button type="submit" class="button ink" data-forgot-send>${t('확인 번호 받기','Send me a number')}</button><button type="button" class="text-link" data-forgot-back>${t('예매 확인으로 돌아가기','Back to checking')}</button></div>
+      <div class="form-status" data-forgot-result role="status" tabindex="-1"></div></form>
+    </div>
   </section>
 
   <section class="wrap section-pad stage-hire-link" aria-labelledby="hire-link-title">
