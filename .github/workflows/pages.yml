@@ -12,7 +12,7 @@ on:
       - .github/workflows/pages.yml
   workflow_dispatch:
   schedule:
-    # Every three hours: office sheet fees, the venue calendar, new posts on the association's own website and the
+    # Every three hours: published office content, the venue calendar, new posts on the association's own website and the
     # Songyudang shows groups put up, so each show gets its own page for search engines within three hours.
     - cron: '23 */3 * * *'
 permissions:
@@ -23,11 +23,10 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      indexnow: ${{ steps.plan.outputs.indexnow }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -45,14 +44,32 @@ jobs:
           SYNC_STAGE: '1'
         run: node build.mjs
       - name: List pages to announce to IndexNow search engines
+        id: plan
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: node scripts/indexnow.mjs plan dist "$RUNNER_TEMP/indexnow.json"
-      - uses: actions/upload-pages-artifact@v3
+        run: |
+          node scripts/indexnow.mjs plan dist "$RUNNER_TEMP/indexnow.json"
+          echo "indexnow=$(cat "$RUNNER_TEMP/indexnow.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/deploy-pages@v4
         id: deploy
       - name: Announce new and changed pages to IndexNow search engines
         continue-on-error: true
-        run: node scripts/indexnow.mjs send "$RUNNER_TEMP/indexnow.json"
+        env:
+          INDEXNOW_PLAN: ${{ needs.build.outputs.indexnow }}
+        run: |
+          printf '%s\n' "$INDEXNOW_PLAN" > "$RUNNER_TEMP/indexnow.json"
+          node scripts/indexnow.mjs send "$RUNNER_TEMP/indexnow.json"
