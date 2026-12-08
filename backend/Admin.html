@@ -288,7 +288,7 @@ async function enterOffice(auth,resumed){
   sheetCounts=auth.counts||{};state.calendar=auth.calendar||null;
   loginForm.hidden=true;$('officeDashboard').hidden=false;tab(webMode && !initialDay?'prices':'schedule');drawCalendar();loadVenue();
   expiryTimer=setTimeout(()=>lockOffice(),auth.expires?Math.max(1,auth.expires-Date.now()):(sheetConnection?15:30)*60000);
-  $('forgetDevice').hidden=!webMode||!readBrowserValue('localStorage','folkOfficeDevice');
+  $('forgetDevice').hidden=!webMode||!(readBrowserValue('localStorage','folkOfficeDevice')||readBrowserValue('localStorage','folkOfficeEntry'));
   if(sheetConnection){$('status').textContent='운영 시트 소유자로 일정 달력을 연결했습니다.';return}
   $('status').textContent='관리자 정보를 불러오고 있습니다.';
   try{
