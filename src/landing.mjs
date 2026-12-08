@@ -4,7 +4,7 @@ import { address, arts, cases, connection, email, hall, history, inquiry, level,
 import { escape, photo } from './layout.mjs';
 import { formatNote, selection } from './pricing.mjs';
 import { learning } from './learning.mjs';
-import { boardList } from './news.mjs';
+import { boardList, officialLead } from './news.mjs';
 
 // Five colours taken from the association's own five-bar emblem.
 // The same five colours as the tradition pages, the fee board and the traditions index.
@@ -61,7 +61,7 @@ function hero(c) {
   }).join('');
   return `<section class="lp-hero" aria-labelledby="lp-title" data-hero>
     <div class="lp-slides">${slides}</div><div class="lp-hero-shade" aria-hidden="true"></div>
-    <div class="lp-wrap lp-hero-news" data-hero-news hidden></div>
+    <div class="lp-wrap lp-hero-news" data-hero-news data-official="${escape(JSON.stringify(officialLead()))}" hidden></div>
     <div class="lp-wrap lp-hero-grid">
       <div class="lp-hero-copy">
         <p class="lp-kicker" data-enter="1"><span class="lp-bars" aria-hidden="true">${bars(toneDark)}</span>${escape(v(org))} · ${t('부산 동래','Dongnae, Busan')}</p>

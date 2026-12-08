@@ -12,7 +12,8 @@ on:
       - .github/workflows/pages.yml
   workflow_dispatch:
   schedule:
-    - cron: '23 18 * * *'
+    # Every three hours: office sheet fees, the venue calendar and new posts on the association's own website.
+    - cron: '23 */3 * * *'
 permissions:
   contents: read
   pages: write
@@ -34,11 +35,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Build with the office sheet and the official venue schedule
+      - name: Build with the office sheet, the official venue schedule and the association's board
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           SYNC_FEES: '1'
           SYNC_VENUE: '1'
+          SYNC_BOARD: '1'
         run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

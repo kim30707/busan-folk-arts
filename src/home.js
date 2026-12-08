@@ -76,10 +76,20 @@
 
     // A post leads the banner while it is public and marked for the home page in the office.
     // Performances and classes step down the day after their date; notices stay until the office unmarks them.
+    // After them comes the newest post of the last 60 days on the association's own website, set at each deployment.
     let config = {};
     try { config = JSON.parse(document.getElementById('office-page')?.textContent || '{}'); } catch {}
     const fallback = { '공연': 'festival-2026-yard', '교육': 'mask-play', '공지': 'village-2026' };
     const kindName = { '공연': t('공연 안내', 'Performance'), '교육': t('교육 안내', 'Education'), '공지': t('공지', 'Notice') };
+    const boardKind = { notice: '공지', performance: '공연', education: '교육' };
+    const boardName = { notice: t('협회 공지', 'Notice'), performance: t('공연 안내', 'Performance'), education: t('교육·체험', 'Classes') };
+    let official = [];
+    try {
+      const recent = new Date(Date.now() + 9 * 3600000 - 60 * 86400000).toISOString().slice(0, 10);
+      official = JSON.parse(news?.dataset.official || '[]')
+        .filter(item => item && boardKind[item.board] && /^https:\/\/www\.busanminsok\.or\.kr\//.test(item.url) && item.title && item.date >= recent)
+        .map(item => ({ id: 'official-' + item.board + '-' + item.id, kind: boardKind[item.board], label: boardName[item.board], ko: item.title, date: item.date, link: item.url, external: true }));
+    } catch {}
     const element = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text != null) n.textContent = text; return n; };
     function picture(key) {
       const m = config.photos?.[key];
@@ -101,10 +111,10 @@
     }
     function cardFor(post, i, count) {
       const card = element('a', 'lp-news-card');
-      card.href = 'news.html#post-' + encodeURIComponent(post.id);
+      card.href = post.link || 'news.html#post-' + encodeURIComponent(post.id);
       card.hidden = true;
       const top = element('span', 'lp-news-top');
-      top.append(element('span', 'lp-news-kind', kindName[post.kind] || post.kind));
+      top.append(element('span', 'lp-news-kind', post.label || kindName[post.kind] || post.kind));
       if (count > 1) top.append(element('span', 'lp-news-count', `${i + 1} / ${count}`));
       const title = element('strong', 'lp-news-title', ko ? post.ko : post.en || post.ko);
       if (!ko && !post.en) title.lang = 'ko';
@@ -112,19 +122,16 @@
       const meta = [when, post.place].filter(Boolean).join(' · ');
       card.append(top, title);
       if (meta) card.append(element('span', 'lp-news-meta', meta));
-      const more = element('span', 'lp-news-more', t('자세히 보기', 'Read more'));
-      more.append(element('span', null, ' →'));
+      const more = element('span', 'lp-news-more', post.external ? t('협회 홈페이지 원문 보기', 'Read on the association website') : t('자세히 보기', 'Read more'));
+      more.append(element('span', null, post.external ? ' ↗' : ' →'));
       const bar = element('span', 'lp-news-bar'); bar.setAttribute('aria-hidden', 'true'); bar.append(element('i'));
       card.append(more, bar);
       return card;
     }
-    document.addEventListener('association-posts', ({ detail }) => {
+    let office = [];
+    function arrange() {
       if (!news) return;
-      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
-      const list = (Array.isArray(detail) ? detail : [])
-        .filter(post => post && post.banner === true && /^[\w-]{1,64}$/.test(String(post.id)) && (post.ko || post.en)
-          && (post.kind === '공지' || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) || post.date >= today))
-        .slice(0, 3);
+      const list = [...office, ...official];
       const key = JSON.stringify(list.map(post => [post.id, post.kind, post.ko, post.en, post.date, post.place, post.photo]));
       if (key === shown) return;
       shown = key;
@@ -134,7 +141,16 @@
       slides = [...lead, ...art];
       current = -1;
       show(0);
+    }
+    document.addEventListener('association-posts', ({ detail }) => {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      office = (Array.isArray(detail) ? detail : [])
+        .filter(post => post && post.banner === true && /^[\w-]{1,64}$/.test(String(post.id)) && (post.ko || post.en)
+          && (post.kind === '공지' || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) || post.date >= today))
+        .slice(0, 3);
+      arrange();
     });
+    arrange();
   }
 
   /* One observer adds .in-view once, for bars, lines and headings. */

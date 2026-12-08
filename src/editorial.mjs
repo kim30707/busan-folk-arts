@@ -26,6 +26,7 @@ function renderSlot(c, name, key, field) {
   }
   if (name === 'home-cover') return cover(c);
   if (name === 'home-notices') return boardList(c,true);
+  if (name === 'official-notices') return boardList(c);
   if (name === 'group-examples') return exampleLinks(c,c.slug);
   if (name === 'about-links') return '<div class="edition-references">' + link(history,'협회 연혁') + link('visit.html','예술관 교통·주차 안내') + link('mailto:' + email,'사무국 이메일') + '</div>';
   if (name.startsWith('destination-')) return link(destinations[Number(name.slice(12))][6],'운영처 이용 안내 ↗');

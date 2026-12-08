@@ -9,6 +9,8 @@ import { editorialPage } from './src/editorial.mjs';
 import { audiences, learning, artQuestions } from './src/learning.mjs';
 
 import { venueCalendar } from './scripts/venue-calendar.mjs';
+import { officialBoard } from './scripts/official-board.mjs';
+import { useOfficialBoard } from './src/news.mjs';
 import { enquiries } from './src/enquiry.mjs';
 import { portal } from './src/portal.mjs';
 import { fees } from './src/pricing.mjs';
@@ -203,6 +205,13 @@ if (process.env.SYNC_VENUE === '1') {
   try { venueDates = await venueCalendar(); }
   catch (error) { console.warn('Venue schedule could not be refreshed. Keeping the dated snapshot.',error.message); }
 }
+// New posts on the association's own website. Deployments refresh them; a failed read keeps the dated snapshot.
+let officialPosts = JSON.parse(await readFile(join(root,'src/content/official-board.json'),'utf8'));
+if (process.env.SYNC_BOARD === '1') {
+  try { officialPosts = await officialBoard(); }
+  catch (error) { console.warn('Official board could not be refreshed. Keeping the dated snapshot.',error.message); }
+}
+useOfficialBoard(officialPosts);
 // Render and validate shared content before touching the output.
 const [adminTemplate,monthCalendar,officePanel,officeStyle]=await Promise.all(['Admin','MonthCalendar','OfficePanel','OfficeStyle'].map(name=>readFile(join(root,'backend',name+'.html'),'utf8')));
 function officePage(lang){

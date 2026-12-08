@@ -7,8 +7,25 @@ export const entries=[
  ['축제 기록','Festival archive','2026.09.19–20','동래민속예술축제','Dongnae Folk Arts Festival','다섯 종목을 비롯한 공연·전시·체험을 축제 프로그램에서 살펴볼 수 있습니다.','Browse the festival programme for performances, exhibits and hands-on activities.',board('performance',68)],
  ['교육 자료','Learning resource','상시','동래와 함께하는 부산의 민속예술','Folk arts of Busan · illustrated e-book','동래의 무형유산을 만화로 소개하는 협회 교육 자료입니다.','An illustrated introduction to the living heritage of Dongnae.',board('education',6)]
 ];
+// New posts from the association's own website, refreshed by every deployment (scripts/official-board.mjs).
+let boardPosts={checked:'',items:[]};
+export function useOfficialBoard(data){boardPosts=data&&Array.isArray(data.items)?data:{checked:'',items:[]};}
+export const officialKind={notice:['협회 공지','Notice'],performance:['공연 안내','Performance'],education:['교육·체험','Classes']};
+const dotted=date=>date.replaceAll('-','.');
+// The newest official post of the last 60 days also leads the home banner.
+export function officialLead(){
+  const recent=new Date(Date.now()+9*3600000-60*86400000).toISOString().slice(0,10);
+  return boardPosts.items.filter(x=>x.date>=recent).slice(0,1).map(({board,id,title,date,url})=>({board,id,title,date,url}));
+}
+function officialList(c,compact){
+  const {t}=c,items=boardPosts.items.slice(0,compact?3:18);
+  const rows=items.map(x=>`<article><div class="news-meta"><span>${t(...officialKind[x.board])}</span><time datetime="${x.date}">${dotted(x.date)}</time></div><h3><a href="${escape(x.url)}" lang="ko">${escape(x.title)}<span class="news-ext" aria-hidden="true"> ↗</span></a></h3></article>`).join('');
+  const note=compact?'':`<p class="news-source">${t(`협회 홈페이지(busanminsok.or.kr)의 공지사항·공연안내·교육/체험안내에 올라온 새 글을 자동으로 가져옵니다. 제목을 누르면 원문이 열립니다. 마지막 확인 ${dotted(boardPosts.checked)}.`,`New posts on the association’s Korean website (busanminsok.or.kr) appear here automatically and open the original. Last checked ${dotted(boardPosts.checked)}.`)}</p>`;
+  return `<div class="news-list news-official">${rows}</div>${note}`;
+}
 export function boardList(c,compact=false) {
   const {t}=c;
+  if(boardPosts.items.length)return officialList(c,compact);
   return `<div class="news-list">${entries.slice(0,compact?3:entries.length).map(([kind,kindEn,date,ko,en,body,bodyEn,url])=>`<article><div class="news-meta"><span>${t(kind,kindEn)}</span><time>${date==='상시'?t(date,'Ongoing'):date}</time></div><h3><a href="${escape(url)}">${t(ko,en)}</a></h3>${compact?'':`<p>${t(body,bodyEn)}</p>`}</article>`).join('')}</div>`;
 }
 export function quickBoard(c) {

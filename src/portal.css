@@ -19,6 +19,7 @@
 .news-meta {display:flex;gap:.35rem .7rem;flex-wrap:wrap;align-items:baseline;color:var(--muted);font-size:.85rem}
 .news-meta span,.live-posts small {color:var(--action);font-weight:700}
 .news-list h3,.live-posts summary {font-size:1.12rem;margin:.25rem 0}
+.news-source {color:var(--muted);font-size:.86rem;margin:.8rem 0 0}.news-ext {font-size:.85em;color:var(--muted)}
 .home-desk .news-list h3 {font-size:1.02rem}.news-list h3 a {text-decoration:none}.news-list h3 a:hover {text-decoration:underline}
 .live-posts summary {cursor:pointer;font-weight:700}.live-posts p {white-space:pre-line}
 .paper-band {background:var(--linen);border-block:1px solid var(--line)}
