@@ -1,5 +1,6 @@
 // The performer groups' own page for Songyudang shows: sign in with the login the office issued, post a show and its
-// poster, follow bookings and download them. It is not linked from the menus, not in the sitemap and set to noindex.
+// poster, choose first-come or chosen seats with a seat plan, set a price and the account for transfers, confirm
+// payments, follow bookings and download them. It is not linked from the menus, not in the sitemap and set to noindex.
 import { escape } from './layout.mjs';
 import { connection, email, phone } from './catalog.mjs';
 
@@ -48,6 +49,16 @@ fieldset{border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;marg
 table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{background:var(--linen);font-weight:700;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums}
 tr.cancelled td{color:#8a94a3;text-decoration:line-through}tr.cancelled td:last-child{text-decoration:none}
+tr.waiting td{background:#fff8e8}.due{display:block;font-size:.8rem;color:var(--muted)}.due.late{color:var(--red);font-weight:700}
+td .acts{display:flex;flex-wrap:wrap;gap:.35rem}td .acts button{min-height:36px;padding:.3rem .7rem;font-size:.88rem}
+button.confirm{background:var(--ok);border-color:var(--ok);color:#fff}
+.plan{margin-top:.4rem}.plan-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:.3rem .2rem .7rem}
+.plan-stage{width:min(70%,20rem);margin:.5rem auto .8rem;padding:.25rem 0;border-radius:0 0 40% 40%/0 0 100% 100%;background:#dfe6ef;color:var(--muted);text-align:center;font-size:.8rem;font-weight:700;letter-spacing:.3em}
+.plan-grid{--seat:1.8rem;display:grid;grid-template-columns:1.2rem repeat(var(--cols),var(--seat)) 1.2rem;gap:.25rem;width:max-content;margin:0 auto;padding:0 .4rem}
+.plan-grid .row{display:grid;place-items:center;font-size:.72rem;font-weight:700;color:var(--muted)}.plan-grid .aisle{width:.45rem}
+.plan-grid button{width:var(--seat);height:var(--seat);min-height:0;padding:0;border-radius:6px 6px 3px 3px;font-size:.7rem;font-variant-numeric:tabular-nums}
+.plan-grid button.off{background:repeating-linear-gradient(135deg,#eceff3 0 4px,#fff 4px 8px);color:#9aa3b0;border-style:dashed}
+.plan-grid button.sold,.plan-grid button.sold:disabled{background:var(--action);border-color:var(--action);color:#fff;opacity:1;cursor:default}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 .note{font-size:.88rem;color:var(--muted);margin-top:2rem}
 [hidden]{display:none!important}
@@ -78,12 +89,26 @@ tr.cancelled td{color:#8a94a3;text-decoration:line-through}tr.cancelled td:last-
 <label>공연명<input name="title" maxlength="120" required></label><label>영문 공연명 <small>선택</small><input name="titleEn" maxlength="160"></label>
 <label>공연일<input name="date" type="date" required></label><label>시작 시각<input name="time" type="time" required></label>
 <label>장소<input name="place" maxlength="80" placeholder="부산민속예술관 송유당"></label>
-<label>예매 알림 메일 <small>선택 · 예매가 들어오면 매수만 알려 드립니다</small><input name="notify" type="email" maxlength="120"></label>
-<label>전체 좌석 수<input name="capacity" type="number" min="1" max="2000" inputmode="numeric" required></label>
-<label>막아 둘 좌석 <small>초대석·음향석 등</small><input name="held" type="number" min="0" max="2000" inputmode="numeric" value="0"></label>
-<label>1인 최대 매수<input name="perMax" type="number" min="1" max="20" inputmode="numeric" value="4" required></label>
+<label>예약 알림 받을 이메일 <small>공연 담당자 · 새 예매와 취소가 생길 때마다 이 주소로 알림이 갑니다. 관객이 안내 메일에 답장하면 이 주소로 옵니다.</small><input name="notify" type="email" maxlength="160" placeholder="담당자 이메일"></label>
 <label>공개 상태<select name="state"><option>비공개</option><option>공개</option></select></label>
 <label>예매<select name="booking"><option>받기</option><option>마감</option></select></label></div>
+<fieldset style="margin-top:.9rem"><legend>좌석 방식</legend><div class="grid">
+<label>예매 방식<select name="mode"><option value="선착순">선착순 (매수만 고름)</option><option value="지정석">지정석 (좌석표에서 고름)</option></select></label>
+<label>1인 최대 매수 <small>이메일 하나당</small><input name="perMax" type="number" min="1" max="20" inputmode="numeric" value="4" required></label>
+<label data-first>전체 좌석 수<input name="capacity" type="number" min="1" max="2000" inputmode="numeric"></label>
+<label data-first>막아 둘 좌석 <small>초대석·음향석 등</small><input name="held" type="number" min="0" max="2000" inputmode="numeric" value="0"></label>
+<label data-chosen>줄 수 <small>A열부터 · 최대 26줄</small><input name="rows" type="number" min="1" max="26" inputmode="numeric"></label>
+<label data-chosen>한 줄 좌석 수 <small>최대 40석</small><input name="cols" type="number" min="1" max="40" inputmode="numeric"></label>
+<label data-chosen>통로 위치 <small>몇 번 좌석 뒤에 통로가 있는지 · 예: 4, 10</small><input name="aisles" maxlength="40" inputmode="numeric"></label></div>
+<div class="plan" data-chosen><p class="muted">좌석을 누르면 팔지 않는 좌석(초대석·음향석·기둥 자리 등)으로 바뀌고, 다시 누르면 되돌아옵니다. 파란 좌석은 이미 예매된 자리라 바꿀 수 없습니다.</p>
+<div class="plan-scroll"><p class="plan-stage" aria-hidden="true">무대</p><div class="plan-grid" id="planGrid" role="group" aria-label="좌석표"></div></div><p class="muted" id="planSummary" style="margin-top:.4rem"></p></div></fieldset>
+<fieldset style="margin-top:.9rem"><legend>관람료와 입금 계좌</legend><div class="grid">
+<label>1석 금액 <small>원 · 무료 공연은 0</small><input name="price" type="number" min="0" max="1000000" step="100" inputmode="numeric" value="0" required></label>
+<label data-paid>입금 기한 <small>예매한 날부터, 공연 시작 전까지</small><select name="dueDays"><option value="1">1일 안</option><option value="2">2일 안</option><option value="3" selected>3일 안</option><option value="5">5일 안</option><option value="7">7일 안</option><option value="14">14일 안</option></select></label>
+<label data-paid>은행<input name="bank" maxlength="30" placeholder="예: 농협은행"></label>
+<label data-paid>계좌번호 <small>숫자와 - 만</small><input name="account" maxlength="40" inputmode="numeric"></label>
+<label data-paid>예금주<input name="holder" maxlength="40"></label></div>
+<p class="muted" data-paid>관객은 공연 단체의 계좌로 직접 입금합니다. 계좌는 예매를 마친 관객에게만 화면과 메일로 보입니다. 입금을 확인하면 예매 명단에서 ‘입금 확인’을 눌러 주세요. 관객에게 확정 메일이 갑니다.</p></fieldset>
 <label style="margin-top:.9rem">공연 소개<textarea name="about" maxlength="3000"></textarea></label>
 <label style="margin-top:.9rem">관람 안내 <small>관람 연령, 입장 시각, 주차 등</small><textarea name="guide" maxlength="600" style="min-height:4.5rem"></textarea></label>
 <fieldset style="margin-top:.9rem"><legend>포스터와 첫 화면 배너</legend>
@@ -94,8 +119,8 @@ tr.cancelled td{color:#8a94a3;text-decoration:line-through}tr.cancelled td:last-
 <div class="bar" style="margin-top:1rem"><button class="primary" type="submit">저장</button><button type="button" data-close>닫기</button></div></form></section>
 
 <section id="bookingsPanel" class="panel" hidden><div class="bar"><h2 class="grow" id="bookingsTitle">예매 명단</h2><button id="csv" type="button">CSV 내려받기</button><button type="button" data-close>닫기</button></div>
-<p class="muted" id="bookingsSummary"></p><div class="table-wrap"><table class="bookings"><thead><tr><th>예매번호</th><th>매수</th><th>이름</th><th>연락처</th><th>신청 시각</th><th>상태</th><th></th></tr></thead><tbody id="bookingRows"></tbody></table></div>
-<p class="muted" style="margin-top:.6rem">관객 이름과 연락처는 이 공연의 입장 확인에만 쓰세요. 공연일로부터 30일이 지나면 명단은 자동으로 지워집니다.</p></section>
+<p class="muted" id="bookingsSummary"></p><div class="table-wrap"><table class="bookings"><thead><tr><th>예매번호</th><th>좌석·매수</th><th>이름</th><th>이메일·연락처</th><th>금액·입금자</th><th>신청 시각</th><th>상태</th><th></th></tr></thead><tbody id="bookingRows"></tbody></table></div>
+<p class="muted" style="margin-top:.6rem">‘입금 확인’, ‘취소’, ‘되살리기’를 누르면 관객의 이메일로 안내 메일이 갑니다. 관객 이름과 연락처는 이 공연의 입장 확인과 입금 확인에만 쓰세요. 공연일로부터 30일이 지나면 명단은 자동으로 지워집니다.</p></section>
 
 <div class="bar"><h2 class="grow">우리 단체 공연</h2><button id="newShow" class="primary" type="button">새 공연 등록</button></div>
 <div class="shows" id="shows"></div>

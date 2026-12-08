@@ -32,6 +32,13 @@ input,select,textarea{color:var(--office-ink);border:1px solid #aebbd0;border-ra
 .stage-show{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start}.stage-show .edit-poster{width:5.5rem}.stage-seats{font-weight:700;font-variant-numeric:tabular-nums}
 .stage-password{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:#fff8e1;border:1px solid #e7c96b;border-radius:9px;padding:.9rem 1rem;margin:.8rem 0}
 .stage-password code{font-size:1.25rem;font-weight:700;letter-spacing:.06em;background:#fff;border:1px solid #e7c96b;border-radius:6px;padding:.2rem .6rem}.stage-password p{flex-basis:100%;margin:0}
-#stageBookingList article.cancelled h3,#stageBookingList article.cancelled p{color:#8b96a8;text-decoration:line-through}.stage-links{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1rem}
+#stageBookingList article.cancelled h3,#stageBookingList article.cancelled p{color:#8b96a8;text-decoration:line-through}#stageBookingList article.waiting{background:#fff8e8}#stageBookingList small.late{color:#b3261e;font-weight:700}.stage-acts{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.plan{margin-top:.6rem}.plan-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--office-rule);border-radius:8px;background:#f7f9fc;padding:.4rem .4rem .7rem}
+.plan-stage{width:min(60%,18rem);margin:.2rem auto .7rem;padding:.2rem 0;border-radius:0 0 40% 40%/0 0 100% 100%;background:#dfe6ef;color:#5a6a82;text-align:center;font-size:.78rem;font-weight:700;letter-spacing:.3em}
+.plan-grid{--seat:1.75rem;display:grid;grid-template-columns:1.2rem repeat(var(--cols),var(--seat)) 1.2rem;gap:.22rem;width:max-content;margin:0 auto}
+.plan-grid .row{display:block;margin:0;line-height:var(--seat);text-align:center;font-size:.72rem;font-weight:700;color:#5a6a82}.plan-grid .aisle{width:.45rem}
+.plan-grid button{width:var(--seat);height:var(--seat);min-height:0!important;padding:0!important;border:1px solid #9fb3c8;border-radius:6px 6px 3px 3px;background:#fff;font-size:.68rem;font-variant-numeric:tabular-nums;cursor:pointer}
+.plan-grid button.off{background:repeating-linear-gradient(135deg,#eceff3 0 4px,#fff 4px 8px);color:#9aa3b0;border-style:dashed}.plan-grid button.sold,.plan-grid button.sold:disabled{background:var(--office-blue);border-color:var(--office-blue);color:#fff;cursor:default;opacity:1}
+.stage-links{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1rem}
 @media(max-width:600px){.poster-row,.stage-show{grid-template-columns:1fr}.stage-show .edit-poster{width:6rem}}
 </style>

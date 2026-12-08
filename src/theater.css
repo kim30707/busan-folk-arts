@@ -38,9 +38,41 @@
 .stage-book h2 { font-size: clamp(1.4rem, 4vw, 1.9rem); margin: .2rem 0 .3rem; }
 .stage-book .overline { color: var(--stage-red); }
 .stage-book .form-grid { margin: 1.1rem 0; }
-.stage-book .form-grid .field:first-child { grid-column: 1 / -1; }
+.stage-book .form-grid .field[hidden] { display: none; }
 .form-status strong { display: block; font-size: 1.1rem; }
 .form-status p { margin-top: .3rem; font-weight: 500; color: var(--ink); }
+.form-status .stage-warn { color: var(--stage-red); font-weight: 650; }
+.stage-total { margin: -.2rem 0 .9rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.stage-total.is-warning { color: var(--stage-red); }
+
+/* Seat plan for chosen-seat shows: the stage at the top, row letters at both ends, a gap for each aisle. */
+.stage-seatmap { margin: 1.1rem 0 .4rem; }
+.stage-seatmap .small { color: var(--muted); margin-bottom: .5rem; }
+.stage-map-scroll { overflow-x: auto; padding: .2rem .1rem .6rem; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fc; }
+.stage-map-stage { width: min(70%, 22rem); margin: .6rem auto .9rem; padding: .3rem 0; border-radius: 0 0 40% 40% / 0 0 100% 100%; background: #dfe6ef; color: var(--muted); text-align: center; font-size: .82rem; font-weight: 700; letter-spacing: .3em; }
+.stage-map { --seat: 1.95rem; display: grid; grid-template-columns: 1.3rem repeat(var(--cols), var(--seat)) 1.3rem; gap: .28rem; justify-content: center; width: max-content; margin: 0 auto; padding: 0 .4rem; }
+.stage-row { display: grid; place-items: center; font-size: .75rem; font-weight: 750; color: var(--subtle); }
+.stage-aisle { width: .5rem; }
+.stage-seat { width: var(--seat); height: var(--seat); padding: 0; border: 1px solid #9fb3c8; border-radius: 6px 6px 3px 3px; background: var(--white); font: 650 .72rem/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; cursor: pointer; transition: background .15s, transform .15s; }
+.stage-seat:hover:not(:disabled) { border-color: var(--action); transform: translateY(-1px); }
+.stage-seat[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: #fff; }
+.stage-seat.is-taken { background: #d9dee6; border-color: #d9dee6; color: #9aa3b0; cursor: not-allowed; }
+.stage-seat.is-off { visibility: hidden; }
+.stage-map-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .55rem 0 0; font-size: .82rem; color: var(--muted); }
+.stage-map-key span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .35rem; vertical-align: -.1rem; border-radius: 3px; border: 1px solid #9fb3c8; background: var(--white); }
+.stage-map-key .is-mine::before { background: var(--action); border-color: var(--action); }
+.stage-map-key .is-taken::before { background: #d9dee6; border-color: #d9dee6; }
+
+/* Payment details after a paid booking and in the look-up. */
+.stage-pay { margin: .8rem 0 .4rem; padding: .9rem 1rem; border: 1px solid #c8d6e5; border-radius: 10px; background: var(--white); color: var(--ink); font-weight: 500; }
+.stage-pay strong { font-size: 1rem; }
+.stage-pay dl { display: grid; gap: .35rem; margin: .5rem 0; }
+.stage-pay dl div { display: grid; grid-template-columns: 5.5rem 1fr; gap: .6rem; }
+.stage-pay dt { color: var(--muted); font-weight: 650; }
+.stage-pay dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stage-pay > p { font-size: .9rem; color: var(--muted); }
+.stage-copy { margin-left: .3rem; padding: .15rem .55rem; border: 1px solid #b4c5d5; border-radius: 6px; background: #f3f6fa; font-size: .8rem; font-weight: 650; cursor: pointer; }
+.stage-copy:hover { border-color: var(--action); }
 
 .stage-lookup { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.4rem, 4vw, 3rem); align-items: start; border-top: 1px solid var(--line); }
 .stage-lookup p { color: var(--muted); }
@@ -105,7 +137,9 @@
   .stage-steps { grid-template-columns: 1fr; }
   .stage-day { min-height: 2.8rem; }
   .stage-day small { font-size: .56rem; }
+  .stage-map { --seat: 1.75rem; gap: .22rem; }
+  .stage-pay dl div { grid-template-columns: 4.6rem 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-card, .stage-card:hover, .stage-hire-photo img, .stage-bar i { transition: none; transform: none; }
+  .stage-card, .stage-card:hover, .stage-hire-photo img, .stage-bar i, .stage-seat { transition: none; transform: none; }
 }

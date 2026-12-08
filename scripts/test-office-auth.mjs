@@ -12,12 +12,14 @@ function fixture(seed={}) {
   const mac = (value, secret) => createHmac('sha256',secret).update(value).digest();
   const config = {key, verifier:mac('office-password-v1|' + password,key).toString('hex')};
   const stored = new Map(), cached = new Map(), mail=[];
-  let owner='owner@example.test', now=Date.now(), active=owner, sheetReads=0;
+  let owner='owner@example.test', now=Date.now(), active=owner, sheetReads=0, quota=100;
+  const widths=new Map();
   class Clock extends Date { static now() { return now; } }
   const tables=new Map(Object.entries(seed));
   function sheet(name){
     if(!tables.has(name))tables.set(name,[[]]);const data=tables.get(name);
-    return {getLastRow:()=>data.length,getMaxColumns:()=>26,insertColumnsAfter(){},setFrozenRows(){},getRange(row,col,height,width){
+    return {getLastRow:()=>data.length,getMaxColumns:()=>widths.get(name)??26,insertColumnsAfter(after,n){widths.set(name,(widths.get(name)??26)+n);},setFrozenRows(){},getRange(row,col,height,width){
+      if(col+width-1>(widths.get(name)??26))throw new Error('range outside the sheet');
       return {setNumberFormat(){return this;},getDisplayValues:()=>Array.from({length:height},(_,i)=>Array.from({length:width},(_,j)=>String(data[row+i-1]?.[col+j-1]??''))),
         setValues(values){for(const [i,cells] of values.entries()){const line=data[row+i-1]??=[];cells.forEach((v,j)=>line[col+j-1]=v);}return this;}};
     }};
@@ -38,7 +40,7 @@ function fixture(seed={}) {
       base64Decode:v=>Array.from(Buffer.from(v,'base64')).map(b=>b>127?b-256:b)},
     Session:{getActiveUser:()=>({getEmail:()=>active}),getEffectiveUser:()=>({getEmail:()=>owner})},
     SpreadsheetApp:{openById:()=>workbook,getActiveSpreadsheet:()=>workbook,flush(){}},
-    MailApp:{sendEmail:msg=>mail.push(msg)},
+    MailApp:{sendEmail:msg=>{quota--;mail.push(msg);},getRemainingDailyQuota:()=>quota},
     ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>{const chain={timeBased:()=>chain,everyDays:()=>chain,atHour:()=>chain,inTimezone:()=>chain,create:()=>chain};return chain;}},
     CacheService:{getScriptCache:()=>cache},PropertiesService:{getScriptProperties:()=>props},
     LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
@@ -50,7 +52,7 @@ function fixture(seed={}) {
     entry:()=>new URLSearchParams(new URL(ctx.officePairUrl_()).hash.slice(1)).get('access'),
     transfer:email=>{owner=email;},rotateLink:()=>props.setProperty('office-entry-generation',randomUUID()),
     post:data=>ctx.doPost({postData:{contents:JSON.stringify(data)}}),
-    advance:ms=>{now+=ms;},switchUser:email=>{active=email;}};
+    advance:ms=>{now+=ms;},switchUser:email=>{active=email;},setQuota:n=>{quota=n;}};
 }
 
 test('the initial owner page reads no private sheet rows and carries no calendar ticket',()=>{
@@ -187,7 +189,7 @@ function theatre() {
 }
 const show = (extra={}) => ({title:'송년 탈춤 한마당',titleEn:'Year-end mask dance',date:inDays(12),time:'19:30',capacity:'10',held:'2',perMax:'4',
   about:'다 함께 보는 송년 공연입니다.',guide:'7세 이상 · 70분',poster:'',banner:'예',state:'공개',booking:'받기',notify:'group@example.test',...extra});
-const seat = (extra={}) => ({action:'stage-book',show:'',name:'관객',phone:'010-1234-5678',count:'1',consent:'2026-12-09',requestId:randomUUID(),website:'',...extra});
+const seat = (extra={}) => ({action:'stage-book',show:'',name:'김관람',email:'fan@example.test',phone:'',count:'1',consent:'2026-12-09.2',requestId:randomUUID(),website:'',...extra});
 
 test('a hiring group signs in with the login the office issued and runs only its own show',()=>{
   const f=theatre();
@@ -219,46 +221,132 @@ test('a hiring group signs in with the login the office issued and runs only its
   assert.equal(f.post({action:'stage-login',login:'madang',password:made.result.password}).code,'STAGE_LOGIN');
 });
 
-test('audience seats are first come, limited per phone, never oversold and can be cancelled',()=>{
+test('audience seats are first come, limited per email, never oversold and can be cancelled',()=>{
   const f=theatre();
   const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test'}).result.password;
   const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
   const id=f.post({action:'stage-save',session,show:show()}).id;
-  assert.equal(f.post(seat({show:id,consent:''})).code,'INVALID');
-  assert.equal(f.post(seat({show:id,phone:'12345'})).code,'INVALID');
+  assert.equal(f.post(seat({show:id,consent:'2026-12-09'})).code,'INVALID','the old consent text is not enough');
+  assert.equal(f.post(seat({show:id,email:'not-an-address'})).code,'INVALID');
+  assert.equal(f.post(seat({show:id,email:''})).code,'INVALID','an email address is required');
+  assert.equal(f.post(seat({show:id,phone:'12345'})).code,'INVALID','an optional phone number must still be a number');
   assert.equal(f.post(seat({show:id,count:'5'})).code,'INVALID','over the per-booking limit');
-  const first=seat({show:id,count:'3'}),a=f.post(first);
-  assert.equal(a.ok,true);assert.match(a.receipt,/^SY[A-HJ-NP-Z2-9]{8}$/);assert.equal(a.left,5);
-  assert.equal(f.post(first).receipt,a.receipt,'a retried request keeps its receipt');
-  assert.equal(f.post(seat({show:id,count:'2'})).code,'STAGE_LIMIT','one phone books at most four seats');
-  assert.equal(f.post(seat({show:id,phone:'01022223333',count:'4'})).left,1);
-  const short=f.post(seat({show:id,phone:'01033334444',count:'2'}));assert.equal(short.code,'STAGE_SHORT');assert.equal(short.left,1);
-  assert.equal(f.post(seat({show:id,phone:'01033334444',count:'1'})).left,0);
-  assert.equal(f.post(seat({show:id,phone:'01044445555'})).code,'STAGE_FULL');
+  assert.equal(f.post(seat({show:id,seats:['A1']})).code,'INVALID','a first-come show takes no seat names');
+  const first=seat({show:id,count:'3',phone:'010-1234-5678'}),a=f.post(first);
+  assert.equal(a.ok,true);assert.match(a.booking.receipt,/^SY[A-HJ-NP-Z2-9]{8}$/);assert.equal(a.left,5);
+  assert.equal(a.booking.status,'예매');assert.equal(a.booking.amount,0);assert.equal(a.booking.pay,undefined);assert.equal(a.mailed,true);
+  assert.equal(f.post(first).booking.receipt,a.booking.receipt,'a retried request keeps its receipt');
+  assert.equal(f.post(seat({show:id,count:'2',email:'FAN@example.test'})).code,'STAGE_LIMIT','one address books at most four seats');
+  assert.equal(f.post(seat({show:id,email:'b@example.test',count:'4'})).left,1);
+  const short=f.post(seat({show:id,email:'c@example.test',count:'2'}));assert.equal(short.code,'STAGE_SHORT');assert.equal(short.left,1);
+  assert.equal(f.post(seat({show:id,email:'c@example.test',count:'1'})).left,0);
+  assert.equal(f.post(seat({show:id,email:'d@example.test'})).code,'STAGE_FULL');
   assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].open,false);
-  assert.equal(f.post({action:'stage-lookup',receipt:a.receipt,phone:'01099999999'}).code,'STAGE_NOT_FOUND');
-  const found=f.post({action:'stage-lookup',receipt:a.receipt.toLowerCase(),phone:'010 1234 5678'});
+  const receipt=a.booking.receipt;
+  assert.equal(f.post({action:'stage-lookup',receipt,email:'b@example.test'}).code,'STAGE_NOT_FOUND');
+  const found=f.post({action:'stage-lookup',receipt:receipt.toLowerCase(),email:' Fan@Example.test '});
   assert.equal(found.booking.count,3);assert.equal(found.booking.cancellable,true);
-  assert.equal(f.post({action:'stage-cancel',receipt:a.receipt,phone:'01012345678'}).ok,true);
-  assert.equal(f.post({action:'stage-cancel',receipt:a.receipt,phone:'01012345678'}).code,'STAGE_CLOSED');
+  assert.equal(f.post({action:'stage-cancel',receipt,email:'fan@example.test'}).ok,true);
+  assert.equal(f.post({action:'stage-cancel',receipt,email:'fan@example.test'}).code,'STAGE_CLOSED');
   assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].left,3);
   const data=f.post({action:'stage-data',session});
-  assert.deepEqual(data.bookings.map(b=>[b.name,b.count,b.status]).sort(),[['관객',1,'예매'],['관객',3,'취소'],['관객',4,'예매']]);
-  // Mail to the group names the show and seat count but no audience details.
-  assert.ok(f.mail.length>=3);assert.ok(f.mail.every(m=>m.to==='group@example.test'&&!/010|관객/.test(m.body+m.subject)));
-  assert.ok(f.mail.some(m=>m.subject.includes('매진')));
+  assert.deepEqual(data.bookings.map(b=>[b.email,b.count,b.status]).sort(),[['b@example.test',4,'예매'],['c@example.test',1,'예매'],['fan@example.test',3,'취소']]);
+  // The person who booked gets mail at the address they gave; the group's alert names the show and seats only.
+  const toFan=f.mail.filter(m=>m.to==='fan@example.test');
+  assert.deepEqual(toFan.map(m=>m.subject.split(' · ')[0]),['[송유당 예매] 예매 확정','[송유당 예매] 예매 취소']);
+  assert.ok(toFan.every(m=>m.body.includes(receipt)&&m.replyTo==='group@example.test'&&!m.body.includes('김관람')));
+  const toGroup=f.mail.filter(m=>m.to==='group@example.test');
+  assert.ok(toGroup.length>=4);assert.ok(toGroup.every(m=>!/010|김관람|example\.test/.test(m.body+m.subject)));
+  assert.ok(toGroup.some(m=>m.subject.includes('매진')));assert.ok(toGroup.some(m=>m.subject.includes('예매 취소')));
+  // A free booking is never waiting for a transfer.
+  const live=data.bookings.find(b=>b.email==='c@example.test');
+  assert.equal(f.post({action:'stage-booking',session,id:live.id,version:live.version,status:'입금 대기',memo:''}).code,'INVALID');
   // A cancelled booking comes back only while its seats are still free.
-  const cancelled=f.post({action:'stage-data',session}).bookings.find(b=>b.status==='취소');
-  assert.equal(f.post(seat({show:id,phone:'01077778888',count:'1'})).left,2);
+  const cancelled=data.bookings.find(b=>b.status==='취소');
+  assert.equal(f.post(seat({show:id,email:'e@example.test',count:'1'})).left,2);
   const back={action:'stage-booking',session,id:cancelled.id,version:cancelled.version,status:'예매',memo:''};
   assert.equal(f.post(back).code,'STAGE_FULL');
-  const later=f.post({action:'stage-data',session}).bookings.find(b=>b.phone==='01077778888');
+  const later=f.post({action:'stage-data',session}).bookings.find(b=>b.email==='e@example.test');
   assert.equal(f.post({action:'stage-booking',session,id:later.id,version:later.version,status:'취소',memo:''}).ok,true);
-  assert.equal(f.post(back).ok,true);
+  assert.equal(f.post(back).mailed,true);
   assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].left,0);
   // Booking closes when the show starts.
   f.advance(13*86400000);
-  assert.equal(f.post(seat({show:id,phone:'01055556666'})).code,'STAGE_CLOSED');
+  assert.equal(f.post(seat({show:id,email:'f@example.test'})).code,'STAGE_CLOSED');
+});
+
+test('a paid show with chosen seats holds them until the group confirms the transfer',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const plan={rows:3,cols:4,aisles:[2],blocked:['A1']};
+  const paid=show({mode:'지정석',layout:JSON.stringify(plan),capacity:'',held:'',price:'15000',bank:'농협',account:'301-1234-5678-91',holder:'극단 마당',dueDays:'2'});
+  assert.equal(f.post({action:'stage-save',session,show:{...paid,account:''}}).code,'INVALID','a paid show needs an account');
+  assert.equal(f.post({action:'stage-save',session,show:{...paid,layout:JSON.stringify({...plan,blocked:['Z9']})}}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:{...paid,price:'-1'}}).code,'INVALID');
+  const id=f.post({action:'stage-save',session,show:paid}).id;
+  const listed=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];
+  assert.equal(listed.mode,'지정석');assert.equal(listed.price,15000);assert.equal(listed.seats,11);assert.equal(listed.left,11);
+  assert.deepEqual(listed.layout,{rows:3,cols:4,aisles:[2],blocked:['A1']});assert.deepEqual(listed.taken,[]);
+  assert.ok(!JSON.stringify(listed).includes('301-1234'),'the account is not listed publicly');
+  assert.equal(f.post(seat({show:id,count:'2'})).code,'INVALID','a chosen-seat show needs seat names');
+  assert.equal(f.post(seat({show:id,seats:['A1']})).code,'INVALID','a seat kept off sale');
+  assert.equal(f.post(seat({show:id,seats:['D1']})).code,'INVALID','a seat outside the plan');
+  assert.equal(f.post(seat({show:id,seats:['B2','B2']})).code,'INVALID');
+  const booked=f.post(seat({show:id,seats:['B3','B2'],name:'홍길동',payer:'홍아빠'}));
+  assert.equal(booked.ok,true);assert.equal(booked.mailed,true);
+  const ticket=booked.booking;
+  assert.equal(ticket.status,'입금 대기');assert.deepEqual(ticket.seats,['B2','B3']);assert.equal(ticket.amount,30000);
+  assert.equal(ticket.pay.account,'301-1234-5678-91');assert.equal(ticket.pay.holder,'극단 마당');assert.equal(ticket.pay.payer,'홍아빠');
+  assert.match(ticket.pay.due,/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+  const notice=f.mail.find(m=>m.to==='fan@example.test');
+  assert.match(notice.subject,/입금 안내/);assert.ok(notice.body.includes('301-1234-5678-91')&&notice.body.includes('30,000원')&&notice.body.includes('B2, B3'));
+  assert.ok(!/홍길동|홍아빠/.test(notice.body),'no text typed into the form is mailed');
+  const alert=f.mail.find(m=>m.to==='group@example.test');
+  assert.match(alert.subject,/입금 대기/);assert.ok(!/홍|fan@/.test(alert.body+alert.subject));
+  // The same seat cannot be sold twice; the screen learns which seats went.
+  const clash=f.post(seat({show:id,email:'b@example.test',seats:['B3','C1']}));
+  assert.equal(clash.code,'SEAT_TAKEN');assert.deepEqual(clash.seats,['B3']);assert.deepEqual(clash.taken.sort(),['B2','B3']);
+  const after=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];assert.equal(after.left,9);assert.deepEqual(after.taken.sort(),['B2','B3']);
+  // The way of booking stays once seats are sold, and a new plan must keep every sold seat.
+  const mine=()=>f.post({action:'stage-data',session}).shows[0];
+  let s=mine();assert.equal(s.pending,2);assert.equal(s.account,'301-1234-5678-91');
+  assert.equal(f.post({action:'stage-save',session,show:{...paid,id,version:s.version,mode:'선착순',capacity:'12',held:'1'}}).code,'STAGE_IN_USE');
+  assert.equal(f.post({action:'stage-save',session,show:{...paid,id,version:s.version,layout:JSON.stringify({...plan,blocked:['B2']})}}).code,'STAGE_IN_USE');
+  assert.equal(f.post({action:'stage-save',session,show:{...paid,id,version:s.version,layout:JSON.stringify({...plan,blocked:['A1','C4']})}}).ok,true);
+  assert.equal(mine().left,8);
+  // Look-up needs the receipt and the same address; the account is shown to the person who booked.
+  assert.equal(f.post({action:'stage-lookup',receipt:ticket.receipt,email:'b@example.test'}).code,'STAGE_NOT_FOUND');
+  assert.equal(f.post({action:'stage-lookup',receipt:ticket.receipt,email:'fan@example.test'}).booking.pay.bank,'농협');
+  // The group confirms the transfer and the audience hears of it.
+  let b=f.post({action:'stage-data',session}).bookings[0];
+  const confirmed=f.post({action:'stage-booking',session,id:b.id,version:b.version,status:'예매',memo:'입금 확인'});
+  assert.equal(confirmed.ok,true);assert.equal(confirmed.mailed,true);
+  assert.match(f.mail.at(-1).subject,/입금 확인/);assert.equal(f.mail.at(-1).to,'fan@example.test');
+  assert.equal(f.post({action:'stage-lookup',receipt:ticket.receipt,email:'fan@example.test'}).booking.pay,undefined);
+  // The audience cancels; someone else takes a freed seat, so the old booking cannot come back.
+  assert.equal(f.post({action:'stage-cancel',receipt:ticket.receipt,email:'fan@example.test'}).ok,true);
+  assert.match(f.mail.filter(m=>m.to==='fan@example.test').at(-1).body,/환불은 공연을 여는 단체에/);
+  assert.equal(f.post(seat({show:id,email:'b@example.test',seats:['B2']})).ok,true);
+  b=f.post({action:'stage-data',session}).bookings.find(x=>x.email==='fan@example.test');
+  assert.equal(f.post({action:'stage-booking',session,id:b.id,version:b.version,status:'입금 대기',memo:''}).code,'SEAT_TAKEN');
+  // When the day's mail runs low the booking still goes through and the screen says no mail went.
+  f.setQuota(10);
+  const quiet=f.post(seat({show:id,email:'c@example.test',seats:['C1']}));
+  assert.equal(quiet.ok,true);assert.equal(quiet.mailed,false);
+});
+
+test('show rows written before the seat and price columns still read as free first-come shows',()=>{
+  const old=['공연 ID','단체 ID','공연명','영문 공연명','여는 단체','공연일','시작 시각','장소','좌석 수','막아 둔 좌석','1회 최대 매수','소개','관람 안내','포스터','첫 화면 배너','공개 상태','예매','알림 메일','수정 시각','등록 시각'];
+  const f=theatre();
+  const sheet=f.tables;
+  sheet.set('송유당 공연',[old,['SABCDEF012345','','옛 공연','','협회',inDays(3),'19:00','송유당','50','0','4','','','','','공개','받기','','v1','v1']]);
+  const listed=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];
+  assert.equal(listed.mode,'선착순');assert.equal(listed.price,0);assert.equal(listed.left,50);
+  assert.equal(f.post(seat({show:'SABCDEF012345',count:'2'})).ok,true);
+  // The office's next save rewrites the header row with the new columns.
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
+  assert.ok(pw);assert.equal(sheet.get('송유당 공연')[0].length,27);assert.equal(sheet.get('송유당 공연')[0][26],'입금 기한(일)');
 });
 
 test('posters are checked, stored in pieces and served back; a group cannot use another group\'s poster',()=>{

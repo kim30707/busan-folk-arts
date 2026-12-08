@@ -1,5 +1,7 @@
 // Songyudang, the theatre of the Busan Folk Arts Center (association call, 7 December 2026).
-// Groups that hire the theatre put up their own free shows; audiences book seats first come, first served.
+// Groups that hire the theatre put up their own shows. Each show takes bookings first come or by chosen seat, free
+// or paid by bank transfer straight to the group's account; the audience books with an email address and gets its
+// confirmation, deposit and cancellation mails there, and the show's manager gets a short alert for each booking.
 // Each hiring group signs in with its own login and sees only its own shows and bookings. The office manages
 // every group, show and booking from the administrator page. Posters are kept in the operating sheet as text,
 // so the web app needs no Drive permission.
@@ -7,11 +9,17 @@ const STAGE_SHOWS_ = '송유당 공연';
 const STAGE_BOOKINGS_ = '송유당 예매';
 const STAGE_GROUPS_ = '송유당 단체';
 const STAGE_POSTERS_ = '포스터 파일';
-const STAGE_SHOW_HEADERS_ = ['공연 ID','단체 ID','공연명','영문 공연명','여는 단체','공연일','시작 시각','장소','좌석 수','막아 둔 좌석','1회 최대 매수','소개','관람 안내','포스터','첫 화면 배너','공개 상태','예매','알림 메일','수정 시각','등록 시각'];
-const STAGE_BOOKING_HEADERS_ = ['예매번호','공연 ID','신청 시각','이름','연락처','매수','상태','동의 버전','중복 확인','메모','수정 시각'];
+// Columns are only ever added at the end, so rows written before keep their meaning.
+const STAGE_SHOW_HEADERS_ = ['공연 ID','단체 ID','공연명','영문 공연명','여는 단체','공연일','시작 시각','장소','좌석 수','막아 둔 좌석','1회 최대 매수','소개','관람 안내','포스터','첫 화면 배너','공개 상태','예매','알림 메일','수정 시각','등록 시각',
+  '좌석 방식','좌석 배치','1석 금액','입금 은행','계좌번호','예금주','입금 기한(일)'];
+const STAGE_BOOKING_HEADERS_ = ['예매번호','공연 ID','신청 시각','이름','연락처','매수','상태','동의 버전','중복 확인','메모','수정 시각','이메일','좌석','금액','입금 기한','입금자명'];
 const STAGE_GROUP_HEADERS_ = ['단체 ID','단체명','아이디','비밀번호 확인값','소금값','상태','담당자 메일','메모','등록 시각','수정 시각'];
 const STAGE_POSTER_HEADERS_ = ['포스터 ID','올린 곳','올린 시각','형식','너비','높이','조각 수','파일 1','파일 2','파일 3','파일 4','파일 5','파일 6','파일 7','파일 8','파일 9','파일 10','파일 11','파일 12'];
-const STAGE_CONSENT_ = '2026-12-09';
+const STAGE_CONSENT_ = '2026-12-09.2';
+// A paid booking holds its seats as '입금 대기' until the group confirms the transfer.
+const STAGE_STATUSES_ = ['예매','입금 대기','취소'];
+const STAGE_SEAT_ = /^[A-Z]([1-9]|[1-3]\d|40)$/;
+const STAGE_SITE_ = 'https://kim30707.github.io/busan-folk-arts/';
 const STAGE_PLACE_ = '부산민속예술관 송유당';
 const STAGE_SHOW_ID_ = /^S[A-F0-9]{12}$/;
 const STAGE_GROUP_ID_ = /^G[A-F0-9]{12}$/;
@@ -28,9 +36,12 @@ const STAGE_LETTERS_ = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // --- Tables, time and secrets -----------------------------------------------------------------
 
 function stageBook_() { return SpreadsheetApp.openById(spreadsheetId_()); }
+// A sheet made before a column was added is read as wide as it is; the missing cells read as blank.
 function stageTable_(name, headers) {
   const sh = stageBook_().getSheetByName(name);
-  return {sh:sh, rows:sh ? rows_(sh, headers.length) : []};
+  if (!sh) return {sh:null, rows:[]};
+  const width = Math.min(headers.length, sh.getMaxColumns());
+  return {sh:sh, rows:rows_(sh, width).map(r => r.length < headers.length ? r.concat(new Array(headers.length - r.length).fill('')) : r)};
 }
 function ensureStageSheets_() {
   const book = stageBook_();
@@ -38,7 +49,8 @@ function ensureStageSheets_() {
     let sh = book.getSheetByName(name);
     if (!sh) sh = book.insertSheet(name);
     if (sh.getMaxColumns() < headers.length) sh.insertColumnsAfter(sh.getMaxColumns(), headers.length - sh.getMaxColumns());
-    if (!sh.getRange(1,1,1,1).getDisplayValues()[0][0]) { store_(sh.getRange(1,1,1,headers.length), headers); sh.setFrozenRows(1); }
+    // The header row is rewritten when columns have been added since the sheet was made.
+    if (sh.getRange(1,1,1,headers.length).getDisplayValues()[0].join('\u0001') !== headers.join('\u0001')) { store_(sh.getRange(1,1,1,headers.length), headers); sh.setFrozenRows(1); }
   }
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('STAGE_SECRET')) {
@@ -90,8 +102,43 @@ function stageEmail_(value) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('INVALID');
   return email;
 }
+function stageActive_(r) { return r[6] === '예매' || r[6] === '입금 대기'; }
 function stageBooked_(showId, bookings) {
-  return bookings.reduce((n, r) => r[1] === showId && r[6] === '예매' ? n + (Number(r[5]) || 0) : n, 0);
+  return bookings.reduce((n, r) => r[1] === showId && stageActive_(r) ? n + (Number(r[5]) || 0) : n, 0);
+}
+// Seats held by live bookings of one show, leaving out one booking when it is being brought back.
+function stageTaken_(showId, bookings, except) {
+  const taken = new Set();
+  for (const r of bookings) if (r[1] === showId && r[0] !== except && stageActive_(r)) for (const seat of String(r[12] || '').split(/\s+/)) if (seat) taken.add(seat);
+  return taken;
+}
+function stageSeatName_(row, col) { return String.fromCharCode(65 + row) + (col + 1); }
+// The seat plan of a chosen-seat show: rows A to Z, up to 40 seats a row, aisles after given seat numbers and seats
+// kept off sale (invitations, sound desk, a pillar).
+function stageLayout_(text) {
+  let raw = null;
+  try { raw = typeof text === 'string' ? JSON.parse(text || 'null') : text; } catch (err) {}
+  if (!raw || typeof raw !== 'object') throw new Error('INVALID');
+  const rows = stageInt_(raw.rows, 1, 26), cols = stageInt_(raw.cols, 1, 40);
+  const aisles = Array.isArray(raw.aisles) ? raw.aisles : [], blocked = Array.isArray(raw.blocked) ? raw.blocked : [];
+  if (aisles.length > 8 || blocked.length > rows * cols) throw new Error('INVALID');
+  const gaps = [...new Set(aisles.map(n => stageInt_(n, 1, 39)))].filter(n => n < cols).sort((a, b) => a - b);
+  const off = new Set();
+  for (const seat of blocked) {
+    if (typeof seat !== 'string' || !STAGE_SEAT_.test(seat) || seat.charCodeAt(0) - 65 >= rows || Number(seat.slice(1)) > cols) throw new Error('INVALID');
+    off.add(seat);
+  }
+  return {rows:rows, cols:cols, aisles:gaps, blocked:[...off].sort((a, b) => a.charCodeAt(0) - b.charCodeAt(0) || Number(a.slice(1)) - Number(b.slice(1)))};
+}
+function stageSeatOk_(layout, seat) {
+  return STAGE_SEAT_.test(seat) && seat.charCodeAt(0) - 65 < layout.rows && Number(seat.slice(1)) <= layout.cols && !layout.blocked.includes(seat);
+}
+function stageWon_(n) { return String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+// The deposit deadline: the end of the day a few days after booking, never later than the show's start.
+function stageDue_(show) {
+  const now = stageNow_(), days = Number(show[26]) || 3, start = show[5] + ' ' + show[6];
+  const due = stageDayOffset_(now.day, days) + ' 23:59';
+  return due < start ? due : start;
 }
 function stageLeft_(show, bookings) {
   return Math.max(0, (Number(show[8]) || 0) - (Number(show[9]) || 0) - stageBooked_(show[0], bookings));
@@ -101,12 +148,18 @@ function dropStageCache_() { CacheService.getScriptCache().remove('stage-public'
 
 // --- Public listing and posters ---------------------------------------------------------------
 
+// The public view. The account number is not listed: it is shown once a seat is booked and in the booking mail.
 function stageView_(show, bookings) {
-  const left = stageLeft_(show, bookings);
-  return {id:show[0], title:show[2], titleEn:show[3], group:show[4], date:show[5], time:show[6], place:show[7] || STAGE_PLACE_,
+  const left = stageLeft_(show, bookings), view = {id:show[0], title:show[2], titleEn:show[3], group:show[4], date:show[5], time:show[6], place:show[7] || STAGE_PLACE_,
     about:show[11], guide:show[12], poster:STAGE_POSTER_ID_.test(show[13]) ? show[13] : '', banner:show[14] === '예',
     seats:Math.max(0, (Number(show[8]) || 0) - (Number(show[9]) || 0)), left:left, perMax:Number(show[10]) || 1,
-    open:show[16] === '받기' && left > 0 && !stageStarted_(show), closed:show[16] !== '받기' || stageStarted_(show)};
+    open:show[16] === '받기' && left > 0 && !stageStarted_(show), closed:show[16] !== '받기' || stageStarted_(show),
+    mode:show[20] === '지정석' ? '지정석' : '선착순', price:Number(show[22]) || 0};
+  if (view.mode === '지정석') {
+    try { view.layout = stageLayout_(show[21]); view.taken = [...stageTaken_(show[0], bookings)]; }
+    catch (err) { view.open = false; view.closed = true; }
+  }
+  return view;
 }
 function publicShows_() {
   const cache = CacheService.getScriptCache(), saved = cache.get('stage-public');
@@ -173,77 +226,147 @@ function stageReceipt_(rows) {
   for (let i = 0; i < 5; i++) { const r = 'SY' + stageLetters_(8); if (!rows.some(x => x[0] === r)) return r; }
   throw new Error('BUSY');
 }
+// A booking names an email address for its mails; the phone number is optional. A chosen-seat show takes a list of
+// seats, a first-come show a count. A paid show holds the seats as '입금 대기' until the group confirms the transfer.
 function stageBookSeats_(d) {
   if (d.website || d.consent !== STAGE_CONSENT_ || !/^[a-f0-9-]{36}$/i.test(d.requestId || '') || !STAGE_SHOW_ID_.test(d.show || '')) throw new Error('INVALID');
-  const name = clean_(d.name, 30), phone = stagePhone_(d.phone), count = stageInt_(d.count, 1, 20);
-  if (!name) throw new Error('INVALID');
-  const key = digest_('stage-book|' + d.requestId + '|' + d.show + '|' + phone);
+  const name = clean_(d.name, 30), email = stageEmail_(d.email), phone = d.phone ? stagePhone_(d.phone) : '', payer = clean_(d.payer, 30);
+  if (!name || !email) throw new Error('INVALID');
+  const wanted = Array.isArray(d.seats) ? d.seats : null;
+  if (wanted && (wanted.length < 1 || wanted.length > 20 || wanted.some(x => typeof x !== 'string' || !STAGE_SEAT_.test(x)) || new Set(wanted).size !== wanted.length)) throw new Error('INVALID');
+  const count = wanted ? wanted.length : stageInt_(d.count, 1, 20);
+  const key = digest_('stage-book|' + d.requestId + '|' + d.show + '|' + email);
   const result = lock_(() => {
     const shows = stageTable_(STAGE_SHOWS_, STAGE_SHOW_HEADERS_), table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_);
     const show = shows.rows.find(r => r[0] === d.show);
     if (!show || !table.sh || show[15] !== '공개') throw new Error('INVALID');
     const prior = table.rows.find(r => r[8] === key);
-    if (prior) return {receipt:prior[0], count:Number(prior[5]), left:stageLeft_(show, table.rows), show:show};
+    if (prior) return {row:prior, left:stageLeft_(show, table.rows), show:show};
     if (show[16] !== '받기' || stageStarted_(show)) throw new Error('STAGE_CLOSED');
-    if (count > (Number(show[10]) || 1)) throw new Error('INVALID');
-    const mine = table.rows.filter(r => r[1] === show[0] && r[6] === '예매' && r[4] === phone).reduce((n, r) => n + Number(r[5]), 0);
-    if (mine + count > (Number(show[10]) || 1)) throw new Error('STAGE_LIMIT');
+    const perMax = Number(show[10]) || 1;
+    if (count > perMax) throw new Error('INVALID');
+    const mine = table.rows.filter(r => r[1] === show[0] && stageActive_(r) && r[11] === email).reduce((n, r) => n + Number(r[5]), 0);
+    if (mine + count > perMax) throw new Error('STAGE_LIMIT');
     const hour = Date.now() - 3600000;
     if (table.rows.filter(r => Date.parse(r[2]) >= hour).length >= 600) throw new Error('RATE_LIMIT');
     const left = stageLeft_(show, table.rows);
     if (left < 1) throw new Error('STAGE_FULL');
     if (count > left) return {short:true, left:left};
-    const time = now_(), receipt = stageReceipt_(table.rows);
-    store_(table.sh.getRange(table.sh.getLastRow() + 1, 1, 1, STAGE_BOOKING_HEADERS_.length),
-      [receipt, show[0], time, name, phone, count, '예매', STAGE_CONSENT_, key, '', time]);
+    let seats = '';
+    if (show[20] === '지정석') {
+      const layout = stageLayout_(show[21]);
+      if (!wanted || wanted.some(x => !stageSeatOk_(layout, x))) throw new Error('INVALID');
+      const taken = stageTaken_(show[0], table.rows), clash = wanted.filter(x => taken.has(x));
+      if (clash.length) return {clash:clash, taken:[...taken]};
+      seats = wanted.slice().sort((a, b) => a.charCodeAt(0) - b.charCodeAt(0) || Number(a.slice(1)) - Number(b.slice(1))).join(' ');
+    } else if (wanted) throw new Error('INVALID');
+    const amount = (Number(show[22]) || 0) * count, time = now_(), receipt = stageReceipt_(table.rows);
+    const row = [receipt, show[0], time, name, phone, count, amount > 0 ? '입금 대기' : '예매', STAGE_CONSENT_, key, '', time,
+      email, seats, String(amount), amount > 0 ? stageDue_(show) : '', amount > 0 ? payer || name : ''];
+    store_(table.sh.getRange(table.sh.getLastRow() + 1, 1, 1, STAGE_BOOKING_HEADERS_.length), row);
     dropStageCache_();
-    return {receipt:receipt, count:count, left:left - count, show:show, fresh:true};
+    return {row:row, left:left - count, show:show, fresh:true};
   });
   if (result.short) return {ok:false, code:'STAGE_SHORT', left:result.left};
-  if (result.fresh) stageNotify_(result.show, result.count, result.left);
-  return {ok:true, receipt:result.receipt, count:result.count, left:result.left,
-    show:{title:result.show[2], date:result.show[5], time:result.show[6], place:result.show[7] || STAGE_PLACE_}};
+  if (result.clash) return {ok:false, code:'SEAT_TAKEN', seats:result.clash, taken:result.taken};
+  let mailed = null;
+  if (result.fresh) {
+    mailed = stageMailBooker_(result.row, result.show, 'new');
+    stageNotify_(result.show, result.row, result.left, 'new');
+  }
+  return {ok:true, mailed:mailed, left:result.left, booking:stageTicket_(result.row, result.show)};
 }
-// The hiring group hears of each booking without the audience's name or number; it reads those after signing in.
-function stageNotify_(show, count, left) {
+// What the audience may see of its own booking: on the booking screen, in the look-up and in the mails.
+function stageTicket_(r, s) {
+  const ticket = {receipt:r[0], count:Number(r[5]) || 0, status:r[6], seats:r[12] ? r[12].split(' ') : [], amount:Number(r[13]) || 0,
+    title:s[2], titleEn:s[3], group:s[4], date:s[5], time:s[6], place:s[7] || STAGE_PLACE_, email:r[11],
+    cancellable:stageActive_(r) && !stageStarted_(s)};
+  if (r[6] === '입금 대기') ticket.pay = {bank:s[23], account:s[24], holder:s[25], due:r[14], payer:r[15]};
+  return ticket;
+}
+function stageMailLines_(r, s) {
+  const t = stageTicket_(r, s), lines = ['공연: ' + s[2], '일시: ' + s[5] + ' ' + s[6], '장소: ' + (s[7] || STAGE_PLACE_), '여는 단체: ' + s[4], '예매번호: ' + r[0]];
+  lines.push(t.seats.length ? '좌석: ' + t.seats.join(', ') + ' (' + t.count + '석)' : '매수: ' + t.count + '매');
+  if (t.amount) lines.push('금액: ' + stageWon_(t.amount));
+  return lines;
+}
+// One mail to the person who booked. It carries no text typed into the form other than the address itself, so the form
+// cannot be used to send someone else a message; a few mails a day reach any one address, and ordinary mail keeps a reserve.
+function stageMailBooker_(r, s, kind) {
+  const to = r[11];
+  if (!to) return false;
+  try {
+    const cache = CacheService.getScriptCache(), slot = 'stage-mail:' + digest_(to);
+    if (partnerHits_(cache, slot) >= 6 || MailApp.getRemainingDailyQuota() <= 15) return false;
+    const link = STAGE_SITE_ + 'theater.html?receipt=' + r[0] + '#lookup', head = {
+      new:r[6] === '입금 대기' ? '예매가 접수되었습니다. 아래 계좌로 입금하면 공연 단체가 확인한 뒤 예매가 확정됩니다.' : '예매가 확정되었습니다.',
+      paid:'공연 단체가 입금을 확인해 예매가 확정되었습니다.',
+      restore:r[6] === '입금 대기' ? '취소되었던 예매가 다시 살아났습니다. 아래 계좌로 입금해 주세요.' : '취소되었던 예매가 다시 확정되었습니다.',
+      cancel:'예매가 취소되었습니다.'}[kind];
+    const subject = '[송유당 예매] ' + {new:r[6] === '입금 대기' ? '입금 안내' : '예매 확정', paid:'입금 확인·예매 확정', restore:'예매 복구', cancel:'예매 취소'}[kind] + ' · ' + s[2];
+    const lines = [head, '', ...stageMailLines_(r, s)];
+    if (r[6] === '입금 대기' && kind !== 'cancel') lines.push('입금 계좌: ' + s[23] + ' ' + s[24] + ' (예금주 ' + s[25] + ')', '입금 기한: ' + r[14] + '까지',
+      '입금자명: 예매할 때 적은 입금자명으로 보내 주세요.', '기한 안에 입금하지 않으면 공연 단체가 예매를 취소할 수 있습니다.');
+    if (kind === 'cancel' && Number(r[13]) > 0) lines.push('', '이미 입금하셨다면 환불은 공연을 여는 단체에 문의해 주세요.');
+    lines.push('', '예매 확인·취소 (예매번호와 이 메일 주소로 조회): ' + link);
+    if (s[17]) lines.push('공연 문의: 이 메일에 답장하면 공연 담당자에게 갑니다.');
+    lines.push('', '직접 예매하지 않았다면 이 메일은 무시해 주세요.', '부산민속예술보존협회 · ' + STAGE_SITE_ + 'theater.html');
+    const mail = {to:to, name:'부산민속예술보존협회', subject:subject, body:lines.join('\n')};
+    if (s[17]) mail.replyTo = s[17];
+    MailApp.sendEmail(mail);
+    partnerBump_(cache, slot, 86400);
+    return true;
+  } catch (err) { return false; }
+}
+// The show's manager hears of each new booking and each cancellation by the audience, without the audience's name or
+// contact; the list is on the group page. These alerts stop first when the day's mail is running low.
+function stageNotify_(show, r, left, kind) {
   const to = show[17];
   if (!to) return;
   try {
-    if (typeof MailApp.getRemainingDailyQuota === 'function' && MailApp.getRemainingDailyQuota() <= 25) return;
-    MailApp.sendEmail({to:to, name:'부산민속예술보존협회', subject:'[송유당 예매] ' + show[2] + ' · ' + count + '매' + (left < 1 ? ' · 매진' : ''),
-      body:[show[2], show[5] + ' ' + show[6] + ' · ' + (show[7] || STAGE_PLACE_), '', '새 예매 ' + count + '매가 들어왔습니다. 남은 좌석은 ' + left + '석입니다.' + (left < 1 ? ' 좌석이 모두 찼습니다.' : ''),
-        '예매자 명단은 공연 단체 화면에서 확인하세요.', 'https://kim30707.github.io/busan-folk-arts/stage.html'].join('\n')});
+    if (MailApp.getRemainingDailyQuota() <= 35) return;
+    const what = r[12] ? r[12].split(' ').join(', ') + ' (' + r[5] + '석)' : r[5] + '매';
+    const subject = '[송유당 예매 알림] ' + show[2] + ' · ' + (kind === 'cancel' ? '예매 취소 ' : '새 예매 ') + r[5] + '매' + (r[6] === '입금 대기' && kind !== 'cancel' ? ' · 입금 대기' : '') + (left < 1 ? ' · 매진' : '');
+    const lines = [show[2], show[5] + ' ' + show[6] + ' · ' + (show[7] || STAGE_PLACE_), '',
+      (kind === 'cancel' ? '관객이 예매를 취소했습니다: ' : '새 예매가 들어왔습니다: ') + what + (Number(r[13]) ? ' · ' + stageWon_(r[13]) : ''),
+      '예매번호 ' + r[0] + ' · 상태 ' + (kind === 'cancel' ? '취소' : r[6]), '남은 좌석은 ' + left + '석입니다.' + (left < 1 ? ' 좌석이 모두 찼습니다.' : '')];
+    if (r[6] === '입금 대기' && kind !== 'cancel') lines.push('입금을 확인하면 공연 단체 화면의 예매 명단에서 ‘입금 확인’을 눌러 주세요. 관객에게 확정 메일이 갑니다.');
+    lines.push('', '예매자 이름과 연락처는 공연 단체 화면에서 확인하세요.', STAGE_SITE_ + 'stage.html');
+    MailApp.sendEmail({to:to, name:'부산민속예술보존협회 송유당 예매', subject:subject, body:lines.join('\n')});
   } catch (err) {}
 }
 function stageFindBooking_(d) {
-  const receipt = clean_(d.receipt, 12).toUpperCase(), phone = stagePhone_(d.phone);
-  if (!STAGE_RECEIPT_.test(receipt)) throw new Error('INVALID');
+  const receipt = clean_(d.receipt, 12).toUpperCase(), email = stageEmail_(d.email);
+  if (!STAGE_RECEIPT_.test(receipt) || !email) throw new Error('INVALID');
   const cache = CacheService.getScriptCache(), slot = 'stage-look:' + digest_(receipt);
   if (partnerHits_(cache, slot) >= 8 || partnerHits_(cache, 'stage-look-all') >= 400) throw new Error('RATE_LIMIT');
   partnerBump_(cache, slot, 600); partnerBump_(cache, 'stage-look-all', 600);
-  const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === receipt && r[4] === phone);
+  const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === receipt && r[11] === email);
   if (at < 0) throw new Error('STAGE_NOT_FOUND');
   const show = stageTable_(STAGE_SHOWS_, STAGE_SHOW_HEADERS_).rows.find(r => r[0] === table.rows[at][1]);
   if (!show) throw new Error('STAGE_NOT_FOUND');
   return {table:table, at:at, row:table.rows[at], show:show};
 }
 function stageLookup_(d) {
-  const found = stageFindBooking_(d), r = found.row, s = found.show;
-  return {ok:true, booking:{receipt:r[0], count:Number(r[5]), status:r[6], title:s[2], titleEn:s[3], date:s[5], time:s[6], place:s[7] || STAGE_PLACE_,
-    cancellable:r[6] === '예매' && !stageStarted_(s)}};
+  const found = stageFindBooking_(d);
+  return {ok:true, booking:stageTicket_(found.row, found.show)};
 }
 function stageCancel_(d) {
   const found = stageFindBooking_(d);
-  return lock_(() => {
-    const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === found.row[0] && r[4] === found.row[4]);
+  const done = lock_(() => {
+    const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === found.row[0] && r[11] === found.row[11]);
     if (at < 0) throw new Error('STAGE_NOT_FOUND');
     const row = table.rows[at];
-    if (row[6] !== '예매' || stageStarted_(found.show)) throw new Error('STAGE_CLOSED');
+    if (!stageActive_(row) || stageStarted_(found.show)) throw new Error('STAGE_CLOSED');
+    const was = row.slice();
     row[6] = '취소'; row[9] = (row[9] ? row[9] + ' / ' : '') + '예매자 취소'; row[10] = now_();
     store_(table.sh.getRange(at + 2, 1, 1, STAGE_BOOKING_HEADERS_.length), row);
     dropStageCache_();
-    return {ok:true};
+    return {row:row, was:was, left:stageLeft_(found.show, table.rows)};
   });
+  stageMailBooker_(done.row, found.show, 'cancel');
+  stageNotify_(found.show, done.was, done.left, 'cancel');
+  return {ok:true};
 }
 
 // --- Hiring groups: sign-in and their own shows ------------------------------------------------
@@ -277,12 +400,15 @@ function stageSession_(d) {
   return {key:key, group:group};
 }
 function stageBookingView_(r) {
-  return {id:r[0], show:r[1], time:r[2], name:r[3], phone:r[4], count:Number(r[5]) || 0, status:r[6], memo:r[9], version:r[10]};
+  return {id:r[0], show:r[1], time:r[2], name:r[3], phone:r[4], count:Number(r[5]) || 0, status:r[6], memo:r[9], version:r[10],
+    email:r[11], seats:r[12], amount:Number(r[13]) || 0, due:r[14], payer:r[15]};
 }
 function stageShowAdmin_(r, bookings) {
   const view = stageView_(r, bookings);
   view.groupId = r[1]; view.capacity = Number(r[8]) || 0; view.held = Number(r[9]) || 0; view.booked = stageBooked_(r[0], bookings);
   view.state = r[15]; view.booking = r[16]; view.notify = r[17]; view.version = r[18]; view.created = r[19];
+  view.bank = r[23]; view.account = r[24]; view.holder = r[25]; view.dueDays = Number(r[26]) || 3;
+  view.pending = bookings.reduce((n, b) => b[1] === r[0] && b[6] === '입금 대기' ? n + (Number(b[5]) || 0) : n, 0);
   return view;
 }
 function stageData_(d) {
@@ -300,14 +426,26 @@ function stageShowRow_(d, groupId, groupName, prior) {
   const title = clean_(d.title, 120), date = date_(clean_(d.date, 10)), time = clean_(d.time, 5);
   if (!title || !date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('INVALID');
   if ((!prior || prior[5] !== date) && date < today) throw new Error('DATE_PAST');
-  const capacity = stageInt_(d.capacity, 1, 2000), held = stageInt_(d.held || '0', 0, capacity), perMax = stageInt_(d.perMax, 1, 20);
+  // A chosen-seat show counts its seats from the plan: every seat in it, less the ones kept off sale.
+  const mode = d.mode === '지정석' ? '지정석' : '선착순', layout = mode === '지정석' ? stageLayout_(d.layout) : null;
+  if (d.mode && !['선착순','지정석'].includes(d.mode)) throw new Error('INVALID');
+  const capacity = layout ? layout.rows * layout.cols : stageInt_(d.capacity, 1, 2000);
+  const held = layout ? layout.blocked.length : stageInt_(d.held || '0', 0, capacity), perMax = stageInt_(d.perMax, 1, 20);
+  if (capacity > 2000 || held >= capacity && layout) throw new Error('INVALID');
+  // Paid shows are paid by bank transfer straight to the group; the account goes to people who have booked.
+  const price = /^\d{1,7}$/.test(String(d.price == null || d.price === '' ? '0' : d.price).trim()) ? Number(String(d.price || '0').trim()) : -1;
+  if (price < 0 || price > 1000000) throw new Error('INVALID');
+  const bank = clean_(d.bank, 30), account = clean_(d.account, 40).replace(/\s+/g, ''), holder = clean_(d.holder, 40);
+  if (price > 0 && (!bank || !/^\d[\d-]{4,38}\d$/.test(account) || !holder)) throw new Error('INVALID');
+  const dueDays = stageInt_(d.dueDays || '3', 1, 14);
   const poster = clean_(d.poster, 13);
   if (poster && !STAGE_POSTER_ID_.test(poster)) throw new Error('INVALID');
   if (!['공개','비공개'].includes(d.state) || !['받기','마감'].includes(d.booking)) throw new Error('INVALID');
   const time0 = now_();
   return [prior ? prior[0] : stageId_('S'), groupId, title, clean_(d.titleEn, 160), clean_(d.group, 60) || groupName, date, time,
     clean_(d.place, 80) || STAGE_PLACE_, capacity, held, perMax, clean_(d.about, 3000), clean_(d.guide, 600), poster,
-    d.banner === '예' ? '예' : '', d.state, d.booking, stageEmail_(d.notify), time0, prior ? prior[19] : time0];
+    d.banner === '예' ? '예' : '', d.state, d.booking, stageEmail_(d.notify), time0, prior ? prior[19] : time0,
+    mode, layout ? JSON.stringify(layout) : '', String(price), price > 0 ? bank : '', price > 0 ? account : '', price > 0 ? holder : '', String(dueDays)];
 }
 function stageWriteShow_(d, groupId, groupName, posterOwners) {
   return lock_(() => {
@@ -327,6 +465,15 @@ function stageWriteShow_(d, groupId, groupName, posterOwners) {
     // A group's shows always carry its own name; the office may write the presenting group as it likes.
     const row = stageShowRow_(groupId === null ? d : {...d, group:''}, owner, name, prior);
     if (row[13] && (!prior || prior[13] !== row[13]) && !posterOwners.includes(posterOwner_(row[13]))) throw new Error('INVALID');
+    // Once seats are booked the way of booking stays, and a new seat plan must still hold every booked seat.
+    if (prior) {
+      const live = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_).rows.filter(r => r[1] === prior[0] && stageActive_(r));
+      if (live.length && (prior[20] === '지정석') !== (row[20] === '지정석')) throw new Error('STAGE_IN_USE');
+      if (live.length && row[20] === '지정석') {
+        const layout = stageLayout_(row[21]);
+        if (live.some(r => String(r[12] || '').split(/\s+/).some(x => x && !stageSeatOk_(layout, x)))) throw new Error('STAGE_IN_USE');
+      }
+    }
     if (!prior && groupId !== null && table.rows.filter(r => r[1] === groupId && r[5] >= stageNow_().day).length >= 40) throw new Error('RATE_LIMIT');
     store_(table.sh.getRange(at < 0 ? table.sh.getLastRow() + 1 : at + 2, 1, 1, STAGE_SHOW_HEADERS_.length), row);
     dropStageCache_();
@@ -337,20 +484,34 @@ function stageSave_(d) {
   const me = stageSession_(d).group, show = d.show && typeof d.show === 'object' ? d.show : {};
   return {ok:true, id:stageWriteShow_(show, me[0], me[1], [me[0]])};
 }
+// The group or the office confirms a transfer ('입금 대기' to '예매'), cancels, or brings a cancelled booking back.
+// The person who booked gets a mail for each of these; putting a confirmed booking back to '입금 대기' sends none.
 function stageSetBooking_(d, groupId) {
-  if (!['예매','취소'].includes(d.status)) throw new Error('INVALID');
-  return lock_(() => {
+  if (!STAGE_STATUSES_.includes(d.status)) throw new Error('INVALID');
+  const done = lock_(() => {
     const table = stageTable_(STAGE_BOOKINGS_, STAGE_BOOKING_HEADERS_), at = table.rows.findIndex(r => r[0] === d.id);
     if (at < 0 || table.rows[at][10] !== d.version) throw new Error('CONFLICT');
     const row = table.rows[at], show = stageTable_(STAGE_SHOWS_, STAGE_SHOW_HEADERS_).rows.find(r => r[0] === row[1]);
-    if (groupId !== null && (!show || show[1] !== groupId)) throw new Error('INVALID');
-    // Bringing a cancelled booking back takes seats again, so it may not oversell the show.
-    if (d.status === '예매' && row[6] !== '예매' && (!show || stageLeft_(show, table.rows) < (Number(row[5]) || 0))) throw new Error('STAGE_FULL');
+    if (!show || groupId !== null && show[1] !== groupId) throw new Error('INVALID');
+    const was = row[6], back = !stageActive_(row) && d.status !== '취소';
+    // A booking with nothing to pay is never waiting for a transfer.
+    if (d.status === '입금 대기' && !(Number(row[13]) > 0)) throw new Error('INVALID');
+    // Bringing a cancelled booking back takes its seats again, so it may not oversell the show or a chosen seat.
+    if (back && stageLeft_(show, table.rows) < (Number(row[5]) || 0)) throw new Error('STAGE_FULL');
+    if (back && row[12]) {
+      const taken = stageTaken_(show[0], table.rows, row[0]);
+      if (row[12].split(/\s+/).some(x => taken.has(x))) throw new Error('SEAT_TAKEN');
+    }
     row[6] = d.status; row[9] = clean_(d.memo, 300); row[10] = now_();
+    if (back && d.status === '입금 대기') row[14] = stageDue_(show);
     store_(table.sh.getRange(at + 2, 1, 1, STAGE_BOOKING_HEADERS_.length), row);
     dropStageCache_();
-    return true;
+    return {row:row, show:show, was:was};
   });
+  const now = done.row[6];
+  let kind = '';
+  if (done.was !== now) kind = now === '취소' ? 'cancel' : done.was === '취소' ? 'restore' : now === '예매' ? 'paid' : '';
+  return {saved:true, mailed:kind ? stageMailBooker_(done.row, done.show, kind) : null};
 }
 function stagePasswordChange_(d) {
   const me = stageSession_(d).group;
@@ -377,7 +538,7 @@ function stageAction_(d) {
     case 'stage-data': return stageData_(d);
     case 'stage-save': return stageSave_(d);
     case 'stage-poster': return {ok:true, ...savePoster_(stageSession_(d).group[0], d)};
-    case 'stage-booking': return {ok:stageSetBooking_(d, stageSession_(d).group[0])};
+    case 'stage-booking': return {ok:true, ...stageSetBooking_(d, stageSession_(d).group[0])};
     case 'stage-password': return stagePasswordChange_(d);
     default: throw new Error('INVALID');
   }

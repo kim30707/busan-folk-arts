@@ -195,7 +195,7 @@
       stage = (Array.isArray(detail) ? detail : [])
         .filter(show => show && show.banner === true && /^S[A-F0-9]{12}$/.test(String(show.id)) && show.title && /^\d{4}-\d{2}-\d{2}$/.test(show.date) && show.date >= today)
         .slice(0, 3)
-        .map(show => ({ id: 'stage-' + show.id, kind: '공연', label: show.open ? t('송유당 무료 예매', 'Free tickets') : show.closed ? t('송유당 공연', 'Songyudang') : t('송유당 · 매진', 'Sold out'),
+        .map(show => ({ id: 'stage-' + show.id, kind: '공연', label: show.open ? (Number(show.price) > 0 ? t('송유당 공연 예매', 'Tickets') : t('송유당 무료 예매', 'Free tickets')) : show.closed ? t('송유당 공연', 'Songyudang') : t('송유당 · 매진', 'Sold out'),
           ko: show.title, en: show.titleEn, date: show.date, place: [show.time, show.group].filter(Boolean).join(' · '), photo: 'hall', poster: show.poster,
           link: 'theater.html#show-' + show.id, more: show.open ? t('좌석 예매하기', 'Book seats') : t('공연 정보 보기', 'See the show') }));
       arrange();
