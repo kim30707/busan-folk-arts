@@ -17,7 +17,7 @@ function fixture(seed={}) {
   const tables=new Map(Object.entries(seed));
   function sheet(name){
     if(!tables.has(name))tables.set(name,[[]]);const data=tables.get(name);
-    return {getLastRow:()=>data.length,setFrozenRows(){},getRange(row,col,height,width){
+    return {getLastRow:()=>data.length,getMaxColumns:()=>26,insertColumnsAfter(){},setFrozenRows(){},getRange(row,col,height,width){
       return {setNumberFormat(){return this;},getDisplayValues:()=>Array.from({length:height},(_,i)=>Array.from({length:width},(_,j)=>String(data[row+i-1]?.[col+j-1]??''))),
         setValues(values){for(const [i,cells] of values.entries()){const line=data[row+i-1]??=[];cells.forEach((v,j)=>line[col+j-1]=v);}return this;}};
     }};
@@ -72,60 +72,71 @@ test('every private command requires both the sheet owner and a live office sess
   f.switchUser('owner@example.test');f.advance(1800001);assert.throws(()=>f.ctx.adminLoad(session),/OFFICE_EXPIRED/);
 });
 
-test('a fresh browser opens the private link with just the password; the public page cannot open a session',()=>{
-  const f=fixture(),entry=f.entry(),login={action:'office-web-login',password:f.password,remember:true};
-  assert.match(entry,/^[a-f0-9]{64}$/);assert.equal(f.entry(),entry);
-  for(const candidate of ['',randomBytes(32).toString('hex')]){
-    assert.equal(f.post({...login,entry:candidate}).code,'OFFICE_LINK_REQUIRED');
-  }
-  assert.equal(f.post({...login,entry,password:'incorrect'}).code,'OFFICE_PASSWORD');
+test('the administrator address opens with the password alone; the public page cannot open a session',()=>{
+  const f=fixture(),login={action:'office-web-login',password:f.password,remember:true};
+  assert.equal(f.post({...login,password:'incorrect'}).code,'OFFICE_PASSWORD');
+  assert.equal(f.post({...login,password:''}).code,'OFFICE_PASSWORD');
   const send=(session,operation)=>f.post({action:'office-web-command',session,operation});
   for(const op of ['adminLoad','adminPrice','adminPost','adminSchedule','adminPartner','adminInquiry','adminContent','adminPartnerRate','adminPartnerFile']){
-    assert.equal(send(entry,op).code,'OFFICE_EXPIRED');
+    assert.equal(send(randomBytes(32).toString('hex'),op).code,'OFFICE_EXPIRED');
   }
   assert.equal(f.reads(),0);
-  const auth=f.post({...login,entry});assert.ok(auth.session);assert.ok(auth.device);assert.equal(auth.challenge,undefined);
+  const auth=f.post(login);assert.ok(auth.session);assert.ok(auth.device);assert.equal(auth.challenge,undefined);
   assert.equal(send(auth.session,'adminLoad').ok,true);
   assert.equal(f.post({action:'office-web-logout',session:auth.session}).ok,true);
   assert.equal(send(auth.session,'adminLoad').code,'OFFICE_EXPIRED');
   const next=f.post({...login,device:auth.device});assert.ok(next.session);assert.equal(next.device,undefined);
   assert.equal(f.post({action:'office-web-logout',session:next.session,forget:auth.device}).ok,true);
-  assert.equal(f.post({...login,device:auth.device}).code,'OFFICE_LINK_REQUIRED');
-  assert.ok(f.post({...login,entry,remember:false}).session);
-  assert.equal(f.post({action:'office-web-verify',challenge:entry,code:'00000000'}).code,'OFFICE_EXPIRED');
+  assert.ok(f.post({...login,device:auth.device,remember:false}).session);
+  assert.ok(f.post({...login,entry:f.entry(),remember:false}).session);
+  assert.equal(f.post({action:'office-web-verify',challenge:auth.session,code:'00000000'}).code,'OFFICE_EXPIRED');
   assert.equal(f.mail.length,0);
   assert.doesNotMatch(read('Admin.html')+read('OfficePanel.html'),/officeCode|codeStep|one-time-code|office-web-verify/);
 });
 
-test('only the sheet owner can obtain the office link, and rotated links and former-owner sessions expire',()=>{
-  const f=fixture(),entry=f.entry(),login={action:'office-web-login',password:f.password,entry};
+test('only the sheet owner can obtain the office link, and former-owner sessions expire',()=>{
+  const f=fixture(),login={action:'office-web-login',password:f.password};
   f.switchUser('other@example.test');assert.throws(()=>f.entry(),/Google 계정/);
-  const auth=f.post(login);assert.ok(auth.session);assert.equal(auth.device,undefined);
-  f.rotateLink();assert.equal(f.post(login).code,'OFFICE_LINK_REQUIRED');
-  f.switchUser('owner@example.test');const current=f.entry();assert.notEqual(current,entry);
-  const next=f.post({...login,entry:current,remember:true});assert.ok(next.session);
+  const auth=f.post({...login,remember:true});assert.ok(auth.session);
   f.transfer('new-owner@example.test');
-  assert.equal(f.post({...login,entry:current,device:next.device}).code,'OFFICE_LINK_REQUIRED');
-  assert.equal(f.post({action:'office-web-command',session:next.session,operation:'adminLoad'}).code,'OFFICE_EXPIRED');
-  f.switchUser('new-owner@example.test');
-  const replacement=f.post({...login,entry:f.entry()});
-  assert.ok(replacement.session);f.advance(1800001);
+  assert.equal(f.post({action:'office-web-command',session:auth.session,operation:'adminLoad'}).code,'OFFICE_EXPIRED');
+  const replacement=f.post({...login,device:auth.device,remember:true});
+  assert.ok(replacement.session);assert.ok(replacement.device,'a former owner\'s device is not remembered for the new owner');
+  f.advance(1800001);
   assert.equal(f.post({action:'office-web-command',session:replacement.session,operation:'adminLoad'}).code,'OFFICE_EXPIRED');
   assert.equal(f.mail.length,0);
 });
 
-test('a previously issued single-use handoff still requires the password and cannot be reused',()=>{
-  const f=fixture(),pair=f.ctx.officeToken_();
-  f.ctx.CacheService.getScriptCache().put(f.ctx.officeKey_('pair',pair),'owner@example.test',600);
+test('a previously issued single-use handoff still requires the password and is used up',()=>{
+  const f=fixture(),pair=f.ctx.officeToken_(),cache=f.ctx.CacheService.getScriptCache(),key=f.ctx.officeKey_('pair',pair);
+  cache.put(key,'owner@example.test',600);
   const login={action:'office-web-login',pair,password:f.password};
   assert.equal(f.post({...login,password:'wrong'}).code,'OFFICE_PASSWORD');
-  assert.ok(f.post(login).session);assert.equal(f.post(login).code,'OFFICE_LINK_REQUIRED');
+  assert.ok(f.post(login).session);assert.equal(cache.get(key),null);
   assert.equal(f.mail.length,0);
+});
+
+test('a post marked for the home banner reaches the public feed with its photo; private posts stay off',()=>{
+  const f=fixture({'소식과 일정':[['ID','분류','제목','영문 제목','일자','장소','본문','영문 본문','상태','수정']]});
+  const auth=f.post({action:'office-web-login',password:f.password});
+  const command=(operation,data)=>f.post({action:'office-web-command',session:auth.session,operation,data});
+  const post={kind:'공연',state:'공개',ko:'송년 기획공연',en:'Year-end show',date:'2026-12-20',place:'부산민속예술관',bodyKo:'다섯 종목이 함께합니다.',bodyEn:'',banner:'예',photo:'village-2026'};
+  assert.equal(command('adminPost',{...post,photo:'../secret'}).code,'INVALID');
+  const saved=command('adminPost',post);assert.equal(saved.ok,true);
+  assert.equal(command('adminPost',{...post,ko:'비공개 연습',state:'비공개'}).ok,true);
+  assert.equal(command('adminPost',{...post,ko:'일반 공지',kind:'공지',banner:''}).ok,true);
+  const feed=f.ctx.doGet({parameter:{}}).posts;
+  assert.deepEqual(feed.map(x=>[x.ko,x.banner,x.photo]),[['일반 공지',false,'village-2026'],['송년 기획공연',true,'village-2026']]);
+  const office=command('adminLoad').result.posts;
+  assert.equal(office.find(x=>x.ko==='송년 기획공연').banner,'예');
+  const item=office.find(x=>x.ko==='송년 기획공연');
+  assert.equal(command('adminPost',{...post,id:item.id,version:item.version,banner:''}).ok,true);
+  assert.equal(f.ctx.doGet({parameter:{}}).posts.find(x=>x.ko==='송년 기획공연').banner,false);
 });
 
 test('a website editor can change a fee and page copy, and the public feed reads the saved values',()=>{
   const f=fixture({'공연요금':[[],['yaryu','동래야류','20000','2400000','조건','Terms','first']]});
-  const auth=f.post({action:'office-web-login',entry:f.entry(),password:f.password});
+  const auth=f.post({action:'office-web-login',password:f.password});
   const command=(operation,data)=>f.post({action:'office-web-command',session:auth.session,operation,data});
   const price={key:'yaryu',version:'first',admission:'12000',invitation:'1800000',note:'변경한 조건',noteEn:'Updated'};
   assert.equal(command('adminPrice',price).ok,true);assert.equal(command('adminPrice',price).code,'CONFLICT');

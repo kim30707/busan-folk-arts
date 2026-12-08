@@ -101,6 +101,23 @@ html[lang="en"] .lp-hero h1 { letter-spacing: -.03em; font-weight: 700; }
 .lp-now:hover { border-bottom-color: #fff; }
 .lp-now:hover span[aria-hidden] { transform: translateX(3px); }
 .motion .lp-now.is-on { animation: lp-fade-up .6s var(--ease) both; }
+.lp-hero-news { position: absolute; inset: clamp(1.25rem, 4.5vh, 2.75rem) 0 auto; z-index: 2; display: flex; justify-content: flex-end; pointer-events: none; }
+.lp-hero-news[hidden], .lp-news-card[hidden] { display: none; }
+.lp-news-card { pointer-events: auto; position: relative; display: grid; gap: .5rem; width: min(100%, 26rem); padding: 1.1rem 1.3rem 1.35rem; border-radius: 14px; overflow: hidden;
+  color: #fff; text-decoration: none; background: rgba(12, 14, 20, .64); border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 20px 44px -18px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); transition: transform .3s var(--ease), background-color .3s; }
+.lp-news-card:hover { transform: translateY(-2px); background: rgba(12, 14, 20, .76); text-decoration: none; }
+.motion .lp-news-card:not([hidden]) { animation: lp-fade-up .6s var(--ease) both; }
+.lp-news-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.lp-news-kind { display: inline-flex; align-items: center; min-height: 26px; padding: 0 .7rem; border-radius: 999px; background: var(--red); font-size: .8rem; font-weight: 800; letter-spacing: .01em; }
+.lp-news-count { font-size: .8rem; font-weight: 600; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.lp-news-title { font-family: var(--display); font-size: clamp(1.2rem, 1.7vw, 1.55rem); font-weight: 800; line-height: 1.3; letter-spacing: -.03em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-news-meta { font-size: .9rem; font-weight: 500; color: rgba(255, 255, 255, .78); }
+.lp-news-more { justify-self: start; margin-top: .15rem; font-size: .9rem; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, .55); }
+.lp-news-more span { display: inline-block; transition: transform .3s var(--ease); }
+.lp-news-card:hover .lp-news-more span { transform: translateX(3px); }
+.lp-news-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .14); }
+.lp-news-bar i { position: absolute; inset: 0; background: var(--red); transform: scaleX(var(--p, 0)); transform-origin: left; }
 .lp-hero-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: .5rem; }
 .lp-pause { flex: none; display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .2rem; border: 0; background: none; color: rgba(255,255,255,.75); font-size: .82rem; }
 .lp-pause:hover { color: #fff; }
@@ -448,6 +465,13 @@ html[lang="en"] .lp-art-vert { font-size: 1.15rem; letter-spacing: .04em; }
   .lp-mark-name { display: block; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lp-mark-name::before { display: block; margin-bottom: .45rem; }
   .lp-now { display: none; }
+  /* On a phone the post card sits above the heading instead of over it. */
+  .lp-hero-news { position: static; padding-top: .9rem; justify-content: stretch; }
+  .lp-hero:has(> .lp-hero-news:not([hidden])) { grid-template-rows: auto 1fr auto auto; }
+  .lp-hero:has(> .lp-hero-news:not([hidden])) .lp-hero-grid { padding-top: 1.6rem; }
+  .lp-news-card { width: 100%; gap: .35rem; padding: .85rem 1rem 1rem; border-radius: 12px; }
+  .lp-news-title { font-size: 1.08rem; -webkit-line-clamp: 2; }
+  .lp-news-meta, .lp-news-more { font-size: .84rem; }
   .lp-hero-foot { align-items: flex-start; }
   .lp-film-grid { grid-template-columns: 1fr; }
   .lp-film-tall, .lp-film-col { grid-column: auto; grid-row: auto; }

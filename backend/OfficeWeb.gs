@@ -35,19 +35,18 @@ function webSession_(owner,remember) {
   }
   return result;
 }
+// The association chose (December 2026) to open the administrator address with the office password alone.
+// The office link from the sheet menu still works but is no longer required; five wrong passwords pause every sign-in for ten minutes.
 function webLogin_(d) {
-  const entry=typeof d.entry==='string' && OFFICE_TOKEN_.test(d.entry) ? d.entry : '';
-  const pairKey=officeCredentialKey_('pair',d.pair),deviceKey=officeCredentialKey_('device',d.device);
-  if(!entry && !pairKey && !deviceKey)throw new Error('OFFICE_LINK_REQUIRED');
   return lock_(()=>{
     const props=PropertiesService.getScriptProperties(), cache=CacheService.getScriptCache();
     const owner=officeOwnerEmail_();
+    const pairKey=officeCredentialKey_('pair',d.pair),deviceKey=officeCredentialKey_('device',d.device);
     const pairOwner=pairKey && cache.get(pairKey);
     const saved=deviceKey && JSON.parse(props.getProperty(deviceKey) || 'null');
     const remembered=saved && saved.owner===owner && saved.expires>Date.now();
-    if(!remembered && pairOwner!==owner && !(entry && sameOfficeDigest_(entry,officeEntryToken_(owner))))throw new Error('OFFICE_LINK_REQUIRED');
     checkOfficePassword_(d.password);
-    if(pairOwner===owner)cache.remove(pairKey);
+    if(pairOwner)cache.remove(pairKey);
     return webSession_(owner,!remembered && d.remember===true);
   });
 }

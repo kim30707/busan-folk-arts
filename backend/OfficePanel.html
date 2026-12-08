@@ -26,38 +26,26 @@ function officeError(error){
   UNAVAILABLE:'운영 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'};
  return messages[m] || (/fetch|network|timeout|timed out/i.test(m)?'운영 서버에 연결하지 못했습니다. 새로고침해 주세요.':m);
 }
-let entry='',handoff='';
-// A device that has opened the office link keeps it, so the footer's admin address asks for the password next time.
-// The server still checks the link and the password on every sign-in; "이 기기 연결 해제" removes it.
-function storedOfficeEntry(){return readBrowserValue('localStorage','folkOfficeEntry')||readBrowserValue('sessionStorage','folkOfficeEntry')}
-function keepOfficeEntry(value){
- writeBrowserValue('localStorage','folkOfficeEntry',value);writeBrowserValue('sessionStorage','folkOfficeEntry','');
-}
+// The administrator address opens with the office password alone. An office link from the sheet menu still works:
+// its fragment is taken off the address bar and a one-time handoff is kept for this tab.
+let handoff='';
 function takeOfficeLink(){
  const params=new URLSearchParams(location.hash.slice(1));
  if(!params.has('access') && !params.has('connect'))return false;
  history.replaceState(null,'',location.pathname+location.search);
  const token=name=>/^[a-f0-9]{64}$/.test(params.get(name)||'')?params.get(name):'';
- entry=token('access') || storedOfficeEntry();handoff=token('connect');
- if(token('access'))keepOfficeEntry(entry);
+ handoff=token('connect');
  writeBrowserValue('sessionStorage','folkOfficeHandoff',handoff);
  return true;
 }
 function showLoginControls(){
- const ready=!webMode || !!(entry || handoff || readBrowserValue('localStorage','folkOfficeDevice'));
- $('passStep').hidden=!ready;loginButton.hidden=!ready;loginButton.disabled=!ready;
- $('rememberLabel').hidden=!webMode || !ready;
- $('loginIntro').textContent=ready?'관리자 비밀번호를 입력하세요.':'이 기기에서 처음 접속할 때는 사무국 전용 링크를 한 번 열어 주세요. 운영 시트의 ‘홈페이지 관리 → 관리자 열기’에서 열 수 있으며, 그다음부터는 이 주소에서 바로 비밀번호를 입력합니다.';
+ $('passStep').hidden=false;loginButton.hidden=false;loginButton.disabled=false;
+ $('rememberLabel').hidden=!webMode;
+ $('loginIntro').textContent='관리자 비밀번호를 입력하세요.';
 }
 async function signInWeb(password){
- try{
-  return await officeRequest({action:'office-web-login',password,device:readBrowserValue('localStorage','folkOfficeDevice'),
-   entry,pair:handoff,remember:$('rememberOffice').checked});
- }catch(error){
-  // A renewed office link makes the kept one useless: drop it and ask for the new link.
-  if(String(error?.message).includes('OFFICE_LINK_REQUIRED') && entry){entry='';keepOfficeEntry('');showLoginControls()}
-  throw error;
- }
+ return officeRequest({action:'office-web-login',password,device:readBrowserValue('localStorage','folkOfficeDevice'),
+  pair:handoff,remember:$('rememberOffice').checked});
 }
 function rememberWebSession(auth){
  if(auth.device)writeBrowserValue('localStorage','folkOfficeDevice',auth.device);
@@ -69,7 +57,6 @@ async function leaveOffice(forget){
  catch(error){if(!String(error.message).includes('OFFICE_EXPIRED')){showError(error);return}}
  if(forget)writeBrowserValue('localStorage','folkOfficeDevice','');
  if(webMode){
-  if(forget){entry='';keepOfficeEntry('')}
   handoff='';writeBrowserValue('sessionStorage','folkOfficeHandoff','');
   $('rememberOffice').checked=false;
  }
@@ -112,15 +99,16 @@ function tradeFilesEditor(){
  const active=element('select');active.name='active';setChoices(active,[['사용','사용'],['중지','중지']],item.active||'사용');grid.append(field('배포 상태',active));
  saveForm(form,'자료 저장',d=>call('adminPartnerFile',{...d,row:item.row||0,version:item.version||''}));holder.replaceChildren(form);
 }
-async function loadContentCatalog(){
- if(siteCatalog){contentFields();return}
+async function loadSiteCatalog(){
+ if(siteCatalog)return siteCatalog;
  if(!catalogLoading)catalogLoading=(async()=>{
   const base=webMode?new URL(document.documentElement.dataset.siteRoot||'./',location.href).href:officeBase;
   const r=await fetch(new URL('office-catalog.json',base),{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('UNAVAILABLE');
   siteCatalog=await r.json();setChoices($('contentPage'),siteCatalog.pages.map(p=>[p.key,p.title]),'ko.index');
  })().finally(()=>{catalogLoading=null});
- await catalogLoading;contentFields();
+ await catalogLoading;return siteCatalog;
 }
+async function loadContentCatalog(){await loadSiteCatalog();contentFields()}
 function contentFields(){
  if(!siteCatalog)return;
  const page=siteCatalog.pages.find(p=>p.key===$('contentPage').value),q=$('contentSearch').value.toLowerCase();
@@ -153,8 +141,9 @@ function initOffice(){
   showLoginControls();
   document.querySelectorAll('.pair-open').forEach(x=>{x.hidden=false});return;
  }
- entry=storedOfficeEntry();handoff=readBrowserValue('sessionStorage','folkOfficeHandoff');
- if(entry)keepOfficeEntry(entry);
+ handoff=readBrowserValue('sessionStorage','folkOfficeHandoff');
+ // Office links kept by the earlier sign-in are no longer needed.
+ writeBrowserValue('localStorage','folkOfficeEntry','');writeBrowserValue('sessionStorage','folkOfficeEntry','');
  const provided=takeOfficeLink();if(provided)clearWebSession();showLoginControls();
  window.addEventListener('hashchange',()=>{if(takeOfficeLink() && !loginForm.hidden){showLoginControls();$('loginStatus').textContent='';}});
  const raw=readBrowserValue('sessionStorage','folkOfficeSession');

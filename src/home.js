@@ -23,14 +23,18 @@
   setPaused(paused);
   pauseButton?.addEventListener('click', () => setPaused(!paused));
 
-  /* Hero slideshow */
+  /* Hero slideshow. Posts the office marks for the home banner come first, then the five traditions. */
   const hero = document.querySelector('[data-hero]');
   if (hero) {
-    const slides = [...hero.querySelectorAll('[data-slide]')];
+    const holder = hero.querySelector('.lp-slides');
+    const news = hero.querySelector('[data-hero-news]');
+    const art = [...hero.querySelectorAll('[data-slide]')];
     const marks = [...hero.querySelectorAll('[data-go]')];
     const labels = [...hero.querySelectorAll('[data-label]')];
     const duration = 6500;
+    let lead = [], cards = [], slides = art.slice(), shown = '[]';
     let current = 0, elapsed = 0, last = 0, visible = true;
+    const progress = (i) => (i < lead.length ? cards[i] : marks[i - lead.length]);
     const materialise = (i) => {
       const template = slides[i]?.querySelector('template');
       if (!template) return;
@@ -39,24 +43,26 @@
       template.replaceWith(content);
     };
     async function show(i) {
-      if (i === current) return;
+      if (i === current || !slides[i]) return;
       materialise(i);
       const img = slides[i].querySelector('img');
       if (img && !img.complete && img.decode) await img.decode().catch(() => {});
-      slides[current].classList.remove('is-on');
-      slides[i].classList.add('is-on');
-      labels.forEach((label, n) => { label.hidden = n !== i; label.classList.toggle('is-on', n === i); });
-      marks.forEach((mark, n) => { mark.setAttribute('aria-pressed', String(n === i)); mark.style.setProperty('--p', n === i ? 0 : 1); });
+      slides.forEach((slide, n) => slide.classList.toggle('is-on', n === i));
+      const k = i - lead.length;
+      labels.forEach((label, n) => { label.hidden = n !== k; label.classList.toggle('is-on', n === k); });
+      marks.forEach((mark, n) => { mark.setAttribute('aria-pressed', String(n === k)); mark.style.setProperty('--p', n === k ? 0 : 1); });
+      cards.forEach((card, n) => { card.hidden = n !== i; card.style.setProperty('--p', 0); });
+      if (news) news.hidden = k >= 0;
       current = i; elapsed = 0;
       materialise((i + 1) % slides.length);
     }
-    marks.forEach((mark, i) => mark.addEventListener('click', () => { show(i); if (paused) marks[i].style.setProperty('--p', 1); }));
+    marks.forEach((mark, n) => mark.addEventListener('click', () => { show(lead.length + n); if (paused) mark.style.setProperty('--p', 1); }));
     if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(hero);
     function tick(now) {
       const step = last ? now - last : 0; last = now;
       if (!paused && visible && !document.hidden) {
         elapsed += step;
-        marks[current].style.setProperty('--p', Math.min(elapsed / duration, 1));
+        progress(current)?.style.setProperty('--p', Math.min(elapsed / duration, 1));
         if (elapsed >= duration) show((current + 1) % slides.length);
       }
       requestAnimationFrame(tick);
@@ -67,6 +73,68 @@
       addEventListener('load', () => materialise(1), { once: true });
       requestAnimationFrame(tick);
     }
+
+    // A post leads the banner while it is public and marked for the home page in the office.
+    // Performances and classes step down the day after their date; notices stay until the office unmarks them.
+    let config = {};
+    try { config = JSON.parse(document.getElementById('office-page')?.textContent || '{}'); } catch {}
+    const fallback = { '공연': 'festival-2026-yard', '교육': 'mask-play', '공지': 'village-2026' };
+    const kindName = { '공연': t('공연 안내', 'Performance'), '교육': t('교육 안내', 'Education'), '공지': t('공지', 'Notice') };
+    const element = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text != null) n.textContent = text; return n; };
+    function picture(key) {
+      const m = config.photos?.[key];
+      if (!m) return null;
+      const path = (config.prefix || '') + 'media/' + key;
+      const frame = document.createElement('picture'), source = document.createElement('source'), img = document.createElement('img');
+      source.type = 'image/webp'; source.sizes = '100vw';
+      source.srcset = m.widths.map(w => `${path}-${w}.webp ${w}w`).join(', ');
+      img.src = path + '.jpg'; img.width = m.width; img.height = m.height; img.alt = ''; img.decoding = 'async';
+      frame.append(source, img);
+      return frame;
+    }
+    function slideFor(post) {
+      const slide = element('div', 'lp-slide lp-slide-news');
+      slide.dataset.news = post.id;
+      const art = picture(config.photos?.[post.photo] ? post.photo : fallback[post.kind] || fallback['공지']);
+      if (art) slide.append(art);
+      return slide;
+    }
+    function cardFor(post, i, count) {
+      const card = element('a', 'lp-news-card');
+      card.href = 'news.html#post-' + encodeURIComponent(post.id);
+      card.hidden = true;
+      const top = element('span', 'lp-news-top');
+      top.append(element('span', 'lp-news-kind', kindName[post.kind] || post.kind));
+      if (count > 1) top.append(element('span', 'lp-news-count', `${i + 1} / ${count}`));
+      const title = element('strong', 'lp-news-title', ko ? post.ko : post.en || post.ko);
+      if (!ko && !post.en) title.lang = 'ko';
+      const when = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date.replaceAll('-', '.') : '';
+      const meta = [when, post.place].filter(Boolean).join(' · ');
+      card.append(top, title);
+      if (meta) card.append(element('span', 'lp-news-meta', meta));
+      const more = element('span', 'lp-news-more', t('자세히 보기', 'Read more'));
+      more.append(element('span', null, ' →'));
+      const bar = element('span', 'lp-news-bar'); bar.setAttribute('aria-hidden', 'true'); bar.append(element('i'));
+      card.append(more, bar);
+      return card;
+    }
+    document.addEventListener('association-posts', ({ detail }) => {
+      if (!news) return;
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      const list = (Array.isArray(detail) ? detail : [])
+        .filter(post => post && post.banner === true && /^[\w-]{1,64}$/.test(String(post.id)) && (post.ko || post.en)
+          && (post.kind === '공지' || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) || post.date >= today))
+        .slice(0, 3);
+      const key = JSON.stringify(list.map(post => [post.id, post.kind, post.ko, post.en, post.date, post.place, post.photo]));
+      if (key === shown) return;
+      shown = key;
+      lead.forEach(slide => slide.remove()); cards.forEach(card => card.remove());
+      lead = list.map(slideFor); cards = list.map((post, i) => cardFor(post, i, list.length));
+      holder.prepend(...lead); news.append(...cards);
+      slides = [...lead, ...art];
+      current = -1;
+      show(0);
+    });
   }
 
   /* One observer adds .in-view once, for bars, lines and headings. */

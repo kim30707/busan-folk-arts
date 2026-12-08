@@ -43,7 +43,7 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <section id="siteEdit" hidden><h2>홈페이지 편집</h2><p>페이지를 고르면 현재 문구·사진·링크를 수정할 수 있습니다.</p><div class="grid"><label>페이지<select id="contentPage"></select></label><label>항목 찾기<input id="contentSearch" type="search" placeholder="제목, 문구 또는 사진"></label></div><label>편집할 항목<select id="contentField"></select></label><div id="contentEditor"></div></section>
 <section id="partners" hidden><h2>여행사 파트너</h2><p>여행사 신청을 승인하면 안내 메일이 발송됩니다. 전용 요금과 자료도 여기서 수정할 수 있습니다.</p>
 <p class="muted" id="partnerReady"></p><details open><summary>여행사 신청·승인</summary><label>처리 상태<select id="partnerFilter"><option>전체</option><option>대기</option><option>승인</option><option>거절</option><option>해지</option></select></label><div id="partnerList"></div></details><details><summary>여행사 전용 요금</summary><label>프로그램<select id="tradePick"></select></label><div id="tradeEditor"></div></details><details><summary>여행사 배포 자료</summary><label>자료 선택<select id="tradeFilePick"></select></label><div id="tradeFileEditor"></div></details></section>
-<section id="posts" hidden><h2>소식·공연·교육 관리</h2><p>공개한 글은 홈페이지 게시판에 표시됩니다. 공연 일자는 해당 공연일을 입력하세요.</p>
+<section id="posts" hidden><h2>소식·공연·교육 관리</h2><p>공개한 글은 홈페이지 게시판에 표시됩니다. <b>첫 화면 배너에 올리기</b>를 함께 고르면 저장하는 즉시 홈페이지 첫 화면 배너 맨 앞에 나옵니다(최근 글 3개까지). 공연·교육 글은 그 일자가 지나면 배너에서 저절로 내려가고, 공지는 선택을 끌 때까지 남습니다. 공연 일자는 해당 공연일을 입력하세요.</p>
 <button id="new" class="primary">새 글 작성</button>
 <form id="postForm" class="editor" hidden><h3 id="editTitle">글 작성</h3><div class="grid">
 <label>분류<select name="kind"><option>공지</option><option>공연</option><option>교육</option></select></label>
@@ -51,6 +51,8 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <label>한글 제목<input name="ko" required maxlength="160"></label><label>영문 제목<input name="en" maxlength="160"></label>
 <label>일자<input name="date" required type="date"></label><label>장소<input name="place" maxlength="160"></label></div>
 <label>한글 본문<textarea name="bodyKo" required maxlength="4500"></textarea></label><label>영문 본문<textarea name="bodyEn" maxlength="4500"></textarea></label>
+<fieldset class="banner-pick"><legend>첫 화면 배너</legend><label class="checkline"><input name="banner" type="checkbox" value="예">첫 화면 배너에 올리기 (공개 상태일 때만 보입니다)</label>
+<label>배너 사진<select name="photo"><option value="">분류에 맞는 기본 사진</option></select></label><img id="postPhotoPreview" class="edit-photo" alt="" hidden></fieldset>
 <button class="primary" type="submit">저장</button> <button id="cancel" type="button">닫기</button></form><div id="postList"></div></section></div></main>
 <?!= monthCalendar ?>
 <?!= officePanel ?>
@@ -123,7 +125,7 @@ function draw(){
  drawOfficeEditors();
  drawCalendar();
  const posts=$('postList');posts.replaceChildren();if(!state.posts.length)posts.append(element('p','새로 등록한 게시물이 없습니다.','muted'));
- for(const x of state.posts){const card=element('article'),edit=element('button','수정');edit.onclick=()=>editPost(x);card.append(element('small',x.kind+' · '+x.state+' · '+x.date),element('h3',x.ko),edit);posts.append(card)}
+ for(const x of state.posts){const card=element('article'),edit=element('button','수정');edit.onclick=()=>editPost(x);card.append(element('small',[x.kind,x.state,x.date,x.banner==='예'?'첫 화면 배너':''].filter(Boolean).join(' · ')),element('h3',x.ko),edit);posts.append(card)}
  drawPartners();
 }
 function drawPartners(){
@@ -234,7 +236,15 @@ calForm.onsubmit=async e=>{
  }
  catch(error){showError(error)}finally{savingDay=false;renderMonth()}
 };
-function editPost(item){editing=item;const form=$('postForm');form.reset();for(const field of form.elements)if(field.name&&item)field.value=item[field.name]||'';form.hidden=false;$('editTitle').textContent=item?'게시물 수정':'새 글 작성';form.elements.ko.focus()}
+function editPost(item){editing=item;const form=$('postForm');form.reset();for(const field of form.elements)if(field.name&&item&&field.type!=='checkbox')field.value=item[field.name]||'';form.elements.banner.checked=item?.banner==='예';postPhotoChoices(item?.photo||'');form.hidden=false;$('editTitle').textContent=item?'게시물 수정':'새 글 작성';form.elements.ko.focus()}
+// The banner photo is one of the association photographs the site already publishes.
+async function postPhotoChoices(value){
+ const pick=$('postForm').elements.photo,preview=$('postPhotoPreview');
+ const draw=()=>{const m=siteCatalog?.photos?.[pick.value];preview.hidden=!m;if(m){preview.src=officeBase+'media/'+pick.value+'.jpg';preview.alt=m.alt[0]}};
+ pick.onchange=draw;
+ try{await loadSiteCatalog()}catch{pick.value='';draw();return}
+ setChoices(pick,[['','분류에 맞는 기본 사진'],...Object.entries(siteCatalog.photos).map(([id,m])=>[id,m.alt[0]])],value);draw();
+}
 $('postForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,d=Object.fromEntries(new FormData(form));d.id=editing?.id||'';d.version=editing?.version||'';await change(form.querySelector('button[type=submit]'),async()=>{await call('adminPost',d);form.hidden=true;editing=null})};
 $('new').onclick=()=>editPost(null);$('cancel').onclick=()=>{$('postForm').hidden=true;editing=null};$('filter').onchange=draw;
 function tab(active){for(const [key,id] of [['inquiries','inqTab'],['schedule','calTab'],['prices','priceTab'],['posts','postTab'],['partners','partnerTab'],['siteEdit','contentTab']]){$(key).hidden=active!==key;$(id).setAttribute('aria-pressed',String(active===key))}if(active==='siteEdit')loadContentCatalog().catch(showError)}
@@ -288,7 +298,7 @@ async function enterOffice(auth,resumed){
   sheetCounts=auth.counts||{};state.calendar=auth.calendar||null;
   loginForm.hidden=true;$('officeDashboard').hidden=false;tab(webMode && !initialDay?'prices':'schedule');drawCalendar();loadVenue();
   expiryTimer=setTimeout(()=>lockOffice(),auth.expires?Math.max(1,auth.expires-Date.now()):(sheetConnection?15:30)*60000);
-  $('forgetDevice').hidden=!webMode||!(readBrowserValue('localStorage','folkOfficeDevice')||readBrowserValue('localStorage','folkOfficeEntry'));
+  $('forgetDevice').hidden=!webMode||!readBrowserValue('localStorage','folkOfficeDevice');
   if(sheetConnection){$('status').textContent='운영 시트 소유자로 일정 달력을 연결했습니다.';return}
   $('status').textContent='관리자 정보를 불러오고 있습니다.';
   try{

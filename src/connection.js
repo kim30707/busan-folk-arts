@@ -72,8 +72,11 @@
     if (text!==totalEl.textContent) {totalEl.textContent=text;box.classList.remove('is-updated');void box.offsetWidth;box.classList.add('is-updated');}
     lastQuote=total ? won(total)+(extra?t(' + 추가 금액 별도',' + extras'):'') : '';
   }
+  // The home banner links to news.html#post-<id>; that post opens once it has loaded.
+  let jumped=false;
   function renderPost(container,x) {
     const el=document.createElement('article'), title=document.createElement('summary'), detail=document.createElement('details');
+    if(container.dataset.livePosts==='all'&&/^[\w-]{1,64}$/.test(String(x.id)))el.id='post-'+x.id;
     const meta=document.createElement('small'), body=document.createElement('p');
     title.textContent=(ko?x.ko:x.en||x.ko);
     if(!ko&&!x.en) title.lang='ko';
@@ -114,6 +117,9 @@
         const list=Array.isArray(data.posts)?data.posts:[];
         for(const row of holder.dataset.livePosts==='compact'?list.slice(0,2):list)renderPost(holder,row);
       }
+      document.dispatchEvent(new CustomEvent('association-posts',{detail:Array.isArray(data.posts)?data.posts:[]}));
+      const wanted=!jumped&&location.hash.startsWith('#post-')&&document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if(wanted){jumped=true;wanted.querySelector('details').open=true;wanted.scrollIntoView({block:'start'});}
       showSelectedFee();
     } catch {
       for(const el of statuses) el.textContent=t('게시된 기준 요금을 표시합니다. 최신 변경 여부는 사무국에 확인해 주세요.','Published reference fees are shown. Contact the office to confirm recent changes.');

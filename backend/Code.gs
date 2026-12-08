@@ -44,9 +44,18 @@ function digest_(value) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value,Utilities.Charset.UTF_8)
     .map(n => ('0' + ((n + 256) % 256).toString(16)).slice(-2)).join('');
 }
+// '소식과 일정' columns: id, kind, ko, en, date, place, bodyKo, bodyEn, state, version, then
+// '첫 화면' (예 when the post leads the home banner) and '배너 사진' (a site photo key).
+const POST_COLUMNS_ = 12;
+const POST_PHOTO_ = /^[a-z0-9-]{1,48}$/;
+function postRows_(sheet) {
+  const width = Math.min(POST_COLUMNS_, sheet.getMaxColumns());
+  return rows_(sheet,width).map(r => r.concat(new Array(POST_COLUMNS_-width).fill('')));
+}
 function publicFeed_() {
-  return rows_(sheet_('소식과 일정'),10).filter(r => r[8] === '공개').reverse().map(r => ({
+  return postRows_(sheet_('소식과 일정')).filter(r => r[8] === '공개').reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7],
+    banner:r[10] === '예', photo:POST_PHOTO_.test(r[11]) ? r[11] : '',
   }));
 }
 function prices_() {
@@ -156,8 +165,9 @@ function officeLoad_() {
   try { calendar = adminCalendar_(); } catch (err) { calendar = {error:true}; }
   return { inquiries:rows_(sheet_('공연문의'),13).reverse().map(r => ({
     id:r[0], time:r[1], status:r[2], program:r[3], org:r[4], date:r[5], place:r[6], attendees:r[7], reply:r[8], details:r[9], memo:r[10], version:r[12],
-  })), posts:rows_(sheet_('소식과 일정'),10).reverse().map(r => ({
+  })), posts:postRows_(sheet_('소식과 일정')).reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
+    banner:r[10], photo:r[11],
   })), prices:prices_(), calendar:calendar, partners:partnerList_(), trade:officeTrade_(), content:siteContent_() };
 }
 function adminPrice(session,d) {
@@ -200,11 +210,16 @@ function officePost_(d) {
   if (!KINDS_.includes(d.kind) || !['공개','비공개'].includes(d.state)) throw new Error('분류와 공개 상태를 확인해 주세요.');
   const title = clean_(d.ko,160), body = clean_(d.bodyKo,4500), date = date_(clean_(d.date,10));
   if (!title || !body || !date) throw new Error('제목, 일자와 본문을 입력해 주세요.');
+  const banner = d.banner === '예' ? '예' : '', photo = clean_(d.photo,48);
+  if (photo && !POST_PHOTO_.test(photo)) throw new Error('INVALID');
   return lock_(() => {
-    const sh = sheet_('소식과 일정'), rows = rows_(sh,10), idx = rows.findIndex(r => r[0] === d.id);
+    const sh = sheet_('소식과 일정');
+    if (sh.getMaxColumns() < POST_COLUMNS_) sh.insertColumnsAfter(sh.getMaxColumns(), POST_COLUMNS_ - sh.getMaxColumns());
+    if (!sh.getRange(1,11,1,2).getDisplayValues()[0].join('')) store_(sh.getRange(1,11,1,2),['첫 화면','배너 사진']);
+    const rows = postRows_(sh), idx = rows.findIndex(r => r[0] === d.id);
     if (d.id && (idx < 0 || rows[idx][9] !== d.version)) throw new Error('다른 변경이 있습니다. 새로고침해 주세요.');
-    const id = d.id || Utilities.getUuid(), row = [id,d.kind,title,clean_(d.en,160),date,clean_(d.place,160),body,clean_(d.bodyEn,4500),d.state,now_()];
-    store_(sh.getRange(idx < 0 ? sh.getLastRow()+1 : idx+2,1,1,10),row);
+    const id = d.id || Utilities.getUuid(), row = [id,d.kind,title,clean_(d.en,160),date,clean_(d.place,160),body,clean_(d.bodyEn,4500),d.state,now_(),banner,photo];
+    store_(sh.getRange(idx < 0 ? sh.getLastRow()+1 : idx+2,1,1,POST_COLUMNS_),row);
     return id;
   });
 }
