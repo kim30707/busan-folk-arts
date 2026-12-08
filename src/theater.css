@@ -87,7 +87,7 @@
 .stage-dialog { width: min(36rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(10, 20, 40, .5); }
 .stage-dialog.has-map { width: min(58rem, calc(100vw - 1.5rem)); }
 .stage-dialog::backdrop { background: rgba(14, 23, 40, .55); }
-.stage-close-form { position: sticky; top: 0; display: flex; justify-content: end; padding: .5rem .5rem 0; background: var(--white); }
+.stage-close-form { position: sticky; top: 0; z-index: 4; display: flex; justify-content: end; padding: .5rem .5rem 0; background: var(--white); }
 .stage-x { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: #eef2f6; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .stage-x:hover { background: #dfe6ef; }
 .stage-book { padding: 0 clamp(1.1rem, 4vw, 2rem) clamp(1.2rem, 4vw, 1.8rem); }
@@ -104,6 +104,12 @@
 /* Seat plan for chosen-seat shows: the stage at the top, row letters at both ends, a gap for each aisle. */
 .stage-seatmap { margin: 1.1rem 0 .4rem; }
 .stage-seatmap .small { color: var(--muted); margin-bottom: .5rem; }
+/* Where you are: a small map of the whole plan that sticks under the close bar while the plan is wider than the screen */
+.stage-mini { position: sticky; top: 3.1rem; z-index: 3; display: flex; align-items: center; gap: .75rem; margin: 0 0 .5rem; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .97); box-shadow: 0 8px 18px -12px rgba(10, 20, 40, .45); }
+.stage-mini[hidden] { display: none; }
+.stage-mini canvas { flex: none; display: block; border-radius: 5px; cursor: pointer; touch-action: manipulation; }
+.stage-mini p { margin: 0; font-size: .76rem; line-height: 1.4; color: var(--muted); }
+.stage-mini b { display: block; margin-bottom: .1rem; color: var(--stage-red); font-size: .86rem; white-space: nowrap; }
 .stage-map-scroll { overflow-x: auto; padding: .2rem .1rem .6rem; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fc; }
 /* The stage is drawn over the middle of the seats, so it stays in front of them however the plan is slid. */
 .stage-map-inner { width: max-content; min-width: min(100%, 16rem); margin: 0 auto; }

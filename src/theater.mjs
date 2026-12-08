@@ -98,6 +98,9 @@ function stageText(c) {
     soon:t('아직 티켓 오픈 전입니다. 오픈 시각 뒤에 다시 예매해 주세요.','Tickets are not on sale yet. Try again after they open.'),
     sessionPicked:t('{d} 회차를 골랐습니다.','{d} chosen.'),
     mapSlide:t('좌석표를 옆으로 밀면 양쪽 좌석이 보입니다.','Slide the plan sideways to see the side blocks.'),
+    miniTitle:t('지금 보는 곳','Where you are'),
+    miniNote:t('빨간 네모 · 누르면 그리로 이동','Red box · tap to move'),
+    miniLabel:t('좌석표 전체 지도. 빨간 네모가 지금 화면에 보이는 부분입니다.','Map of the whole seat plan. The red box marks the part on screen.'),
   };
 }
 const json = value => JSON.stringify(value).replace(/</g,'\\u003c');
@@ -203,6 +206,7 @@ function bookingDialog(c) {
       <p class="overline" data-book-when></p><h2 id="stage-dialog-title" data-book-title></h2><p class="small" data-book-left></p>
       <div class="stage-seatmap" data-book-map hidden>
         <p class="small" data-map-help></p>
+        <div class="stage-mini" data-map-mini hidden><canvas role="img" aria-label="${escape(text.miniLabel)}"></canvas><p><b>${escape(text.miniTitle)}</b>${escape(text.miniNote)}</p></div>
         <div class="stage-map-scroll"><div class="stage-map-inner"><p class="stage-map-stage" aria-hidden="true">${escape(text.stage)}</p><div class="stage-map" data-map role="group" aria-label="${t('좌석표','Seat plan')}"></div></div></div>
         <p class="stage-map-key" aria-hidden="true"><span class="is-free">${escape(text.keyFree)}</span><span class="is-mine">${escape(text.keyMine)}</span><span class="is-taken">${escape(text.keyTaken)}</span></p>
       </div>

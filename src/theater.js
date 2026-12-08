@@ -186,6 +186,60 @@
     const result = form.querySelector('[data-book-result]'), send = form.querySelector('[data-book-send]');
     const map = form.querySelector('[data-book-map]'), seatGrid = form.querySelector('[data-map]'), total = form.querySelector('[data-book-total]');
     const countField = form.querySelector('[data-book-count]'), payerField = form.querySelector('[data-book-payer]');
+    const scrollBox = map.querySelector('.stage-map-scroll'), inner = map.querySelector('.stage-map-inner');
+    const mini = form.querySelector('[data-map-mini]'), miniCanvas = mini.querySelector('canvas');
+    let miniFrame = 0, miniScale = 0;
+    // Where you are (as on the Dokkaebi booking page): while the plan is wider than the screen, a small map of the
+    // whole hall sticks above the seats and marks in red the part on screen. Tapping the map moves there.
+    function drawMini() {
+      cancelAnimationFrame(miniFrame);
+      miniFrame = requestAnimationFrame(() => {
+        const wide = dialog.open && !map.hidden && scrollBox.scrollWidth > scrollBox.clientWidth + 4;
+        mini.hidden = !wide;
+        if (!wide) { miniScale = 0; return; }
+        mini.style.top = (dialog.querySelector('.stage-close-form')?.offsetHeight || 0) + 'px';
+        const plan = inner.getBoundingClientRect(), W = inner.offsetWidth, H = inner.offsetHeight;
+        const k = Math.min(Math.min(220, mini.clientWidth * .56) / W, 72 / H), dpr = window.devicePixelRatio || 1;
+        const cw = Math.round(W * k), ch = Math.round(H * k);
+        miniCanvas.style.width = cw + 'px'; miniCanvas.style.height = ch + 'px';
+        miniCanvas.width = cw * dpr; miniCanvas.height = ch * dpr;
+        const c = miniCanvas.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.fillStyle = '#f7f9fc'; c.fillRect(0, 0, cw, ch);
+        const box = node => { const r = node.getBoundingClientRect(); return [(r.left - plan.left) * k, (r.top - plan.top) * k, Math.max(1.5, r.width * k), Math.max(1.5, r.height * k)]; };
+        c.fillStyle = '#9aa6b5'; c.fillRect(...box(inner.querySelector('.stage-map-stage')));
+        for (const seat of seatGrid.querySelectorAll('.stage-seat:not(.is-off)')) {
+          const free = !seat.disabled && seat.getAttribute('aria-pressed') !== 'true' && !seat.classList.contains('is-wheel'), r = box(seat);
+          c.fillStyle = seat.getAttribute('aria-pressed') === 'true' ? '#354da4' : seat.classList.contains('is-wheel') ? '#ead9a6' : seat.disabled ? '#c3cad4' : '#ffffff';
+          c.fillRect(...r);
+          if (free) { c.strokeStyle = '#9fb3c8'; c.lineWidth = .6; c.strokeRect(...r); }
+        }
+        // The part on screen: across, the scroll box; down, what the dialog shows below the close bar and this map.
+        const view = scrollBox.getBoundingClientRect(), left = view.left + scrollBox.clientLeft, right = left + scrollBox.clientWidth;
+        const top = Math.max(mini.getBoundingClientRect().bottom, view.top), bottom = Math.min(dialog.getBoundingClientRect().bottom, view.bottom);
+        const x0 = Math.max(left, plan.left) - plan.left, x1 = Math.min(right, plan.right) - plan.left;
+        const y0 = Math.max(top, plan.top) - plan.top, y1 = Math.min(bottom, plan.bottom) - plan.top;
+        if (x1 > x0 && y1 > y0) {
+          c.fillStyle = 'rgba(192, 38, 29, .12)'; c.fillRect(x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
+          c.strokeStyle = '#c0261d'; c.lineWidth = 2;
+          c.strokeRect(x0 * k + 1, y0 * k + 1, Math.max(3, (x1 - x0) * k - 2), Math.max(3, (y1 - y0) * k - 2));
+        }
+        miniScale = k;
+      });
+    }
+    miniCanvas.addEventListener('click', event => {
+      if (!miniScale) return;
+      const r = miniCanvas.getBoundingClientRect(), plan = inner.getBoundingClientRect(), view = scrollBox.getBoundingClientRect(), frame = dialog.getBoundingClientRect();
+      const x = plan.left + (event.clientX - r.left) / miniScale, y = plan.top + (event.clientY - r.top) / miniScale;
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      scrollBox.scrollBy({ left: x - (view.left + view.width / 2), behavior });
+      const under = frame.top + (dialog.querySelector('.stage-close-form')?.offsetHeight || 0) + mini.offsetHeight;
+      dialog.scrollBy({ top: y - (under + frame.bottom) / 2, behavior });
+    });
+    scrollBox.addEventListener('scroll', drawMini, { passive: true });
+    dialog.addEventListener('scroll', drawMini, { passive: true });
+    window.addEventListener('resize', drawMini);
+    if (window.ResizeObserver) new ResizeObserver(drawMini).observe(inner);
     const most = () => Math.max(1, Math.min(current.perMax, session.left));
     const chosen = () => current?.mode === '지정석';
     const terms = () => [current.price ? fill(text.price, { n: won(current.price) }) : text.free, chosen() ? text.chosen : text.first, fill(text.perMax, { n: current.perMax })].join(' · ');
@@ -224,7 +278,7 @@
         cells.push(el('span', 'stage-row', line.row));
       }
       seatGrid.replaceChildren(...cells);
-      sum();
+      sum(); drawMini();
     }
     function sum(message) {
       const n = chosen() ? chosenSeats.size : Number(form.elements.count.value || 1);
@@ -241,7 +295,7 @@
       else if (chosenSeats.size >= most()) { sum(fill(text.pickMax, { n: most() })); return; }
       else chosenSeats.add(name);
       seat.setAttribute('aria-pressed', String(chosenSeats.has(name)));
-      sum();
+      sum(); drawMini();
     });
     form.elements.count.addEventListener('change', () => sum());
     openBooking = (found, at) => {
@@ -262,8 +316,9 @@
       if (chosen() && found.layout) {
         drawMap();
         // A plan wider than the screen opens on its middle, in front of the stage, and says it slides sideways.
-        const box = map.querySelector('.stage-map-scroll'), wide = box.scrollWidth > box.clientWidth + 4;
+        const box = scrollBox, wide = box.scrollWidth > box.clientWidth + 4;
         box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+        drawMini();
         form.querySelector('[data-map-help]').textContent = fill(text.pick, { n: most() }) + (wide ? ' ' + text.mapSlide : '');
       } else sum();
       form.elements.name.focus();
