@@ -9,6 +9,19 @@
   const feeds = [...document.querySelectorAll('[data-live-posts]')];
   const statuses = [...document.querySelectorAll('[data-feed-status]')];
   const prices = new Map();
+  // Posters are kept by the office server as base64 JPEG; each is fetched once per page, when it is first shown.
+  const posterCache = new Map();
+  window.associationPoster = id => {
+    if(!/^P[A-F0-9]{12}$/.test(id||'')) return Promise.resolve('');
+    if(!posterCache.has(id)) posterCache.set(id,(async()=>{
+      const url=new URL(api);url.searchParams.set('view','poster');url.searchParams.set('id',id);
+      const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
+      const data=await response.json();
+      if(!data.ok||data.poster?.type!=='image/jpeg'||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.poster.data)) throw Error();
+      return 'data:image/jpeg;base64,'+data.poster.data;
+    })().catch(()=>{posterCache.delete(id);return '';}));
+    return posterCache.get(id);
+  };
   function money(value,applicable=true) {
     if (value == null || value === '') return applicable?t('사무국 확인','Contact office'):t('해당 없음','Not applicable');
     if (!/^\d+$/.test(String(value))) return t('사무국 확인','Contact office');
@@ -85,6 +98,14 @@
     body.textContent=(ko?x.bodyKo:x.bodyEn||x.bodyKo);
     if(!ko&&!x.bodyEn) body.lang='ko';
     detail.append(title,body);el.append(meta,detail);container.append(el);
+    if(/^P[A-F0-9]{12}$/.test(x.poster||'')){
+      const figure=document.createElement('figure');figure.className='live-poster';figure.hidden=true;detail.insertBefore(figure,body);
+      detail.addEventListener('toggle',async()=>{
+        if(!detail.open||figure.dataset.done)return;figure.dataset.done='1';
+        const src=await window.associationPoster?.(x.poster);if(!src)return;
+        const img=document.createElement('img');img.src=src;img.alt=(ko?x.ko:x.en||x.ko)+t(' 포스터',' poster');img.decoding='async';figure.append(img);figure.hidden=false;
+      });
+    }
   }
   async function refresh() {
     try {
@@ -118,6 +139,7 @@
         for(const row of holder.dataset.livePosts==='compact'?list.slice(0,2):list)renderPost(holder,row);
       }
       document.dispatchEvent(new CustomEvent('association-posts',{detail:Array.isArray(data.posts)?data.posts:[]}));
+      document.dispatchEvent(new CustomEvent('association-stage',{detail:Array.isArray(data.stage)?data.stage:[]}));
       const wanted=!jumped&&location.hash.startsWith('#post-')&&document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if(wanted){jumped=true;wanted.querySelector('details').open=true;wanted.scrollIntoView({block:'start'});}
       showSelectedFee();

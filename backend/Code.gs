@@ -1,7 +1,8 @@
 // Runtime.gs in the deployment supplies the private spreadsheet ID.
 const STATUS_ = ['접수','검토중','회신완료','종료'];
 const KINDS_ = ['공지','공연','교육'];
-const PROGRAMS_ = ['general','schools','experiences','outreach','festivals','venues','international','groups','visit','yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
+// 'rental' is an enquiry about hiring Songyudang, sent from the theatre page.
+const PROGRAMS_ = ['general','schools','experiences','outreach','festivals','venues','international','groups','visit','rental','yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
 const CONSENT_VERSION_ = '2026-12-06';
 
 function sheet_(name) { return SpreadsheetApp.openById(spreadsheetId_()).getSheetByName(name); }
@@ -45,8 +46,8 @@ function digest_(value) {
     .map(n => ('0' + ((n + 256) % 256).toString(16)).slice(-2)).join('');
 }
 // '소식과 일정' columns: id, kind, ko, en, date, place, bodyKo, bodyEn, state, version, then
-// '첫 화면' (예 when the post leads the home banner) and '배너 사진' (a site photo key).
-const POST_COLUMNS_ = 12;
+// '첫 화면' (예 when the post leads the home banner), '배너 사진' (a site photo key) and '포스터' (an uploaded poster).
+const POST_COLUMNS_ = 13;
 const POST_PHOTO_ = /^[a-z0-9-]{1,48}$/;
 function postRows_(sheet) {
   const width = Math.min(POST_COLUMNS_, sheet.getMaxColumns());
@@ -55,7 +56,7 @@ function postRows_(sheet) {
 function publicFeed_() {
   return postRows_(sheet_('소식과 일정')).filter(r => r[8] === '공개').reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7],
-    banner:r[10] === '예', photo:POST_PHOTO_.test(r[11]) ? r[11] : '',
+    banner:r[10] === '예', photo:POST_PHOTO_.test(r[11]) ? r[11] : '', poster:STAGE_POSTER_ID_.test(r[12]) ? r[12] : '',
   }));
 }
 function prices_() {
@@ -86,18 +87,25 @@ function doGet(e) {
   }
   try {
     if (view === 'availability') return json_({ok:true, service:'busan-folk-arts', calendar:publicCalendar_()});
-    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_(), content:siteContent_(e && e.parameter && e.parameter.page)});
+    if (view === 'stage') return json_({ok:true, service:'busan-folk-arts', today:stageNow_().day, shows:publicShows_()});
+    if (view === 'poster') {
+      try { return json_({ok:true, service:'busan-folk-arts', poster:stagePoster_(e.parameter.id)}); }
+      catch (err) { return json_({ok:false, code:err.message === 'NOT_FOUND' || err.message === 'INVALID' ? 'NOT_FOUND' : 'UNAVAILABLE'}); }
+    }
+    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_(), content:siteContent_(e && e.parameter && e.parameter.page), stage:publicShowsSafe_()});
   }
   catch (err) { return json_({ok:false,code:'UNAVAILABLE'}); }
 }
 function doPost(e) {
   try {
-    if (!e || !e.postData || e.postData.contents.length > 13500) throw new Error('INVALID');
+    if (!e || !e.postData || e.postData.contents.length > 600000) throw new Error('INVALID');
     const d = JSON.parse(e.postData.contents);
+    // Only a resized poster may be larger than an ordinary form.
+    if (e.postData.contents.length > 13500 && d.action !== 'stage-poster' && !(d.action === 'office-web-command' && d.operation === 'adminPoster')) throw new Error('INVALID');
     if (typeof d.action==='string' && d.action.indexOf('office-web-')===0) {
       try { return json_(webOffice_(d)); }
       catch(error) {
-        const codes=['INVALID','BUSY','OFFICE_LINK_REQUIRED','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK'];
+        const codes=['INVALID','BUSY','OFFICE_LINK_REQUIRED','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK','RATE_LIMIT','POSTER_INVALID','LOGIN_TAKEN','STAGE_FULL'];
         const msg=String(error.message || '');
         const code=codes.includes(msg) ? msg : /다른 변경|새로고침/.test(msg) ? 'CONFLICT' : /0 이상의/.test(msg) ? 'INVALID_AMOUNT' : /확인해 주세요|입력하세요|이미 있습니다/.test(msg) ? 'INVALID' : 'UNAVAILABLE';
         return json_({ok:false,code:code});
@@ -106,6 +114,13 @@ function doPost(e) {
     if (d.action === 'office-calendar-login') return json_(unlockSheetCalendar_(d));
     if (d.action === 'calendar-date' || d.action === 'calendar-state') return json_(useCalendarSession_(d));
     if (typeof d.action === 'string' && d.action.indexOf('partner-') === 0) return json_(partnerAction_(d));
+    if (typeof d.action === 'string' && d.action.indexOf('stage-') === 0) {
+      try { return json_(stageAction_(d)); }
+      catch (error) {
+        const codes = ['INVALID','BUSY','RATE_LIMIT','DATE_PAST','CONFLICT','STAGE_CLOSED','STAGE_FULL','STAGE_LIMIT','STAGE_LOGIN','STAGE_WAIT','STAGE_EXPIRED','STAGE_NOT_FOUND','POSTER_INVALID'];
+        return json_({ok:false, code:codes.includes(error.message) ? error.message : 'UNAVAILABLE'});
+      }
+    }
     if (d.action !== 'inquiry' || d.website || d.consent !== CONSENT_VERSION_ || !PROGRAMS_.includes(d.program) ||
         !/^[a-f0-9-]{36}$/i.test(d.requestId || '')) throw new Error('INVALID');
     const reply = clean_(d.reply,160).toLowerCase(), details = clean_(d.details,900);
@@ -116,7 +131,9 @@ function doPost(e) {
       const sh = sheet_('공연문의'), rows = rows_(sh,13);
       const prior = rows.find(r => r[11] === key);
       if (prior) return prior[0];
-      checkInquiryDay_(fields[2]);
+      // A theatre hire is checked against the theatre's own schedule by the office, not the performance calendar.
+      if (d.program === 'rental') { if (fields[2] && fields[2] < stageNow_().day) throw new Error('DATE_PAST'); }
+      else checkInquiryDay_(fields[2]);
       const recent = Date.now() - 3600000;
       const hourly = rows.filter(r => Date.parse(r[1]) >= recent);
       if (hourly.length >= 120 || hourly.filter(r => r[8] === reply).length >= 4) throw new Error('RATE_LIMIT');
@@ -146,6 +163,7 @@ function enableManagement(session) {
   requireOfficeSession_(session);
   lock_(ensureRetention_);
   lock_(ensurePartnerSheets_);
+  lock_(ensureStageSheets_);
   expireInquiries_();
   return true;
 }
@@ -154,6 +172,7 @@ function expireInquiries_() {
     const sh = sheet_('공연문의'), rows = rows_(sh,13), cutoff = Date.now() - 90*86400000;
     for (let i=rows.length-1;i>=0;i--) if (Date.parse(rows[i][1]) < cutoff) sh.deleteRow(i+2);
     expirePartners_();
+    expireStage_();
   });
 }
 function adminLoad(session) {
@@ -167,8 +186,8 @@ function officeLoad_() {
     id:r[0], time:r[1], status:r[2], program:r[3], org:r[4], date:r[5], place:r[6], attendees:r[7], reply:r[8], details:r[9], memo:r[10], version:r[12],
   })), posts:postRows_(sheet_('소식과 일정')).reverse().map(r => ({
     id:r[0], kind:r[1], ko:r[2], en:r[3], date:r[4], place:r[5], bodyKo:r[6], bodyEn:r[7], state:r[8], version:r[9],
-    banner:r[10], photo:r[11],
-  })), prices:prices_(), calendar:calendar, partners:partnerList_(), trade:officeTrade_(), content:siteContent_() };
+    banner:r[10], photo:r[11], poster:r[12],
+  })), prices:prices_(), calendar:calendar, partners:partnerList_(), trade:officeTrade_(), content:siteContent_(), stage:officeStage_() };
 }
 function adminPrice(session,d) {
   requireOfficeSession_(session);
@@ -210,15 +229,17 @@ function officePost_(d) {
   if (!KINDS_.includes(d.kind) || !['공개','비공개'].includes(d.state)) throw new Error('분류와 공개 상태를 확인해 주세요.');
   const title = clean_(d.ko,160), body = clean_(d.bodyKo,4500), date = date_(clean_(d.date,10));
   if (!title || !body || !date) throw new Error('제목, 일자와 본문을 입력해 주세요.');
-  const banner = d.banner === '예' ? '예' : '', photo = clean_(d.photo,48);
+  const banner = d.banner === '예' ? '예' : '', photo = clean_(d.photo,48), poster = clean_(d.poster,13);
   if (photo && !POST_PHOTO_.test(photo)) throw new Error('INVALID');
+  if (poster && !STAGE_POSTER_ID_.test(poster)) throw new Error('INVALID');
   return lock_(() => {
     const sh = sheet_('소식과 일정');
     if (sh.getMaxColumns() < POST_COLUMNS_) sh.insertColumnsAfter(sh.getMaxColumns(), POST_COLUMNS_ - sh.getMaxColumns());
-    if (!sh.getRange(1,11,1,2).getDisplayValues()[0].join('')) store_(sh.getRange(1,11,1,2),['첫 화면','배너 사진']);
+    if (!sh.getRange(1,11,1,3).getDisplayValues()[0].join('')) store_(sh.getRange(1,11,1,3),['첫 화면','배너 사진','포스터']);
+    else if (!sh.getRange(1,13,1,1).getDisplayValues()[0][0]) store_(sh.getRange(1,13,1,1),['포스터']);
     const rows = postRows_(sh), idx = rows.findIndex(r => r[0] === d.id);
     if (d.id && (idx < 0 || rows[idx][9] !== d.version)) throw new Error('다른 변경이 있습니다. 새로고침해 주세요.');
-    const id = d.id || Utilities.getUuid(), row = [id,d.kind,title,clean_(d.en,160),date,clean_(d.place,160),body,clean_(d.bodyEn,4500),d.state,now_(),banner,photo];
+    const id = d.id || Utilities.getUuid(), row = [id,d.kind,title,clean_(d.en,160),date,clean_(d.place,160),body,clean_(d.bodyEn,4500),d.state,now_(),banner,photo,poster];
     store_(sh.getRange(idx < 0 ? sh.getLastRow()+1 : idx+2,1,1,POST_COLUMNS_),row);
     return id;
   });

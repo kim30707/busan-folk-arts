@@ -57,7 +57,7 @@ function groupExamples(c) {
   const [title,activity,meaning]=v(entry.scenes[entry.first]);
   const best='<article class="board-best" id="example-'+entry.first+'" data-audience-example="'+entry.first+'">'+
     '<figure>'+photo(c,entry.feature,{sizes:'(max-width: 760px) 100vw, 50vw'})+'<figcaption>'+t('협회 공연 기록','Association performance archive')+'</figcaption></figure>'+
-    '<div class="board-best-body"><p class="board-tag"><b>BEST</b>'+icon(entry.first)+escape(v(audiences[entry.first]))+'</p><h3>'+escape(title)+'</h3>'+
+    '<div class="board-best-body"><p class="board-tag">'+icon(entry.first)+escape(v(audiences[entry.first]))+'</p><h3>'+escape(title)+'</h3>'+
     '<dl><div><dt>'+icon('action')+t('함께하는 활동','Activity')+'</dt><dd>'+escape(activity)+'</dd></div><div><dt>'+icon('meaning')+t('이 자리에 담는 뜻','Meaning for the group')+'</dt><dd>'+escape(meaning)+'</dd></div></dl>'+
     '<a class="learn-primary" href="'+artLink(slug,'&amp;audience='+entry.first)+'">'+t('이 구성으로 빈 일정 문의','Ask about this format and dates')+' →</a></div></article>';
   const cards=rest.map((key,i)=>{

@@ -3,7 +3,7 @@ import { learning } from './learning.mjs';
 import { readFileSync } from 'node:fs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
-export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','site-content.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js'];
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','site-content.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js','theater.css','theater.js'];
 const calendarTools=readFileSync(new URL('../backend/MonthCalendar.html',import.meta.url),'utf8');
 const assetVersions = new Map(browserAssetNames.map(file => {
   const bytes = readFileSync(new URL(file, import.meta.url));
@@ -72,6 +72,7 @@ function header(c) {
     ['films.html', t('영상', 'Films')],
     ['news.html', t('소식·일정', 'News')],
     ['about.html', t('협회 소개', 'About')],
+    ['theater.html', t('예매·대관', 'Tickets & hire')],
     ['visit.html', t('오시는 길', 'Visit')],
   ];
   const navLinks = navItems.map(([url, title]) => `<a href="${url}"${url === slug + '.html' ? ' aria-current="page"' : ''}>${title}</a>`).join('');
@@ -122,7 +123,7 @@ function footer(c) {
     <nav aria-label="${t('관련 사이트', 'Official resources')}">
       <a href="${official}">${t('협회 공식 홈페이지', 'Association website')}</a><a href="${escape(notices)}">${t('공식 공연 일정', 'Performance notices')}</a>
       <a href="${escape(history)}">${t('협회 연혁', 'Association history')}</a><a href="${escape(map)}">${t('오시는 길', 'Official directions')}</a></nav>
-    </div><div class="wrap footer-utility"><a href="films.html">${t('영상관','Films')}</a><a href="routes.html">${t('주변 연계 여행','Nearby trips')}</a><a href="partners.html">${t('여행사 파트너','Travel trade partners')}</a><a href="privacy.html">${t('문의 개인정보 안내','Enquiry privacy')}</a><a href="admin.html">${t('관리자','Administration')}</a></div><div class="wrap footer-line"><span>${t('부산 동래 전통예술 · 공연 및 관람 안내', 'Dongnae folk arts · Performance and visitor guide')}</span>
+    </div><div class="wrap footer-utility"><a href="films.html">${t('영상관','Films')}</a><a href="routes.html">${t('주변 연계 여행','Nearby trips')}</a><a href="theater.html">${t('송유당 예매·대관','Songyudang tickets & hire')}</a><a href="partners.html">${t('여행사 파트너','Travel trade partners')}</a><a href="privacy.html">${t('문의 개인정보 안내','Enquiry privacy')}</a><a href="admin.html">${t('관리자','Administration')}</a></div><div class="wrap footer-line"><span>${t('부산 동래 전통예술 · 공연 및 관람 안내', 'Dongnae folk arts · Performance and visitor guide')}</span>
     <a href="#top">${t('맨 위로', 'Back to top')}</a></div></footer>`;
 }
 
@@ -156,7 +157,7 @@ export function documentShell(c, body, metadata, editorial = false) {
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
 ${fontLinks}
-<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${c.slug === 'inquire' ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${c.slug === 'inquire' ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}${c.slug === 'theater' ? `<link rel="stylesheet" href="${c.asset('theater.css')}"><script defer src="${c.asset('theater.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
 ${editorial ? `<link rel="stylesheet" href="${c.asset('editorial.css')}"><script defer src="${c.asset('editorial.js')}"></script>` : ''}
 </head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}${actionBar(c)}</body></html>
 `;

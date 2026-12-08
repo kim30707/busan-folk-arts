@@ -18,7 +18,6 @@ const heroOrder = [
 ];
 const cast = { yaryu:8, hakchum:5, jisinbalgi:10, gomu:10, hallyangchum:2 };
 const castNote = { hallyangchum:['춤 1·반주 1','1 dancer, 1 musician'] };
-const fitFor = ['schools','festivals','venues','groups','international'];
 const purposePhoto = { schools:'mask-play', experiences:'crane-line', outreach:'village-yard', festivals:'village-drums', venues:'drum', international:'mask-yard', groups:'fan' };
 const purposeLine = {
   schools:['강당 공연부터 예술관 현장체험까지','From the school hall to a field trip'],
@@ -176,23 +175,20 @@ function traditions(c) {
 // Shown on the traditions page; the home page links there instead of repeating it.
 export function compare(c) {
   const {t,v} = c;
-  const fitLabel = { schools:t('학교','Schools'), festivals:t('축제','Festivals'), venues:t('극장','Theatres'), groups:t('기업','Companies'), international:t('해외','Abroad') };
   const maxMin = 30, maxCast = 10;
   const rows = Object.entries(arts).map(([slug,item]) => {
     const [lo,hi] = learning[slug].minutes;
-    const fits = new Set([...item.related, ...Object.entries(services).filter(([,s]) => s.related.includes(slug)).map(([k]) => k)]);
     return `<tr style="--tone:${tone[slug]}">
       <th scope="row"><a href="${slug}.html"><i class="lp-dot" aria-hidden="true"></i>${escape(v(item.name))}</a><small>${escape(v(item.kind))}</small></th>
       <td data-label="${t('공연 시간','Running time')}"><span class="lp-bar" style="--from:${lo/maxMin};--to:${hi/maxMin}" aria-hidden="true"><i></i></span><span>${lo}–${hi}${t('분',' min')}</span></td>
-      <td data-label="${t('출연','Artists')}"><span class="lp-people" aria-hidden="true">${Array.from({length:maxCast},(_,n)=>`<i${n<cast[slug]?' class="on"':''} style="--n:${n}"></i>`).join('')}</span><span>${cast[slug]}${t('명',' artists')}${castNote[slug] ? ` <small>(${escape(v(castNote[slug]))})</small>` : ''}</span></td>
-      <td data-label="${t('잘 맞는 행사','Best for')}"><span class="lp-fits">${fitFor.map(k => fits.has(k) ? `<span class="on">${fitLabel[k]}</span>` : `<span aria-hidden="true">${fitLabel[k]}</span>`).join('')}</span></td></tr>`;
+      <td data-label="${t('출연','Artists')}"><span class="lp-people" aria-hidden="true">${Array.from({length:maxCast},(_,n)=>`<i${n<cast[slug]?' class="on"':''} style="--n:${n}"></i>`).join('')}</span><span>${cast[slug]}${t('명',' artists')}${castNote[slug] ? ` <small>(${escape(v(castNote[slug]))})</small>` : ''}</span></td></tr>`;
   }).join('');
   return `<section class="lp-sec lp-compare" id="compare" aria-labelledby="compare-title"><div class="lp-wrap">
     ${head(c,'compare',t('종목별 초청 조건','Booking at a glance'),t('시간·인원 한눈에 비교','Time and cast side by side'))}
-    <div class="lp-table-wrap" data-reveal><table class="lp-table"><caption class="lp-sr">${t('동래 다섯 종목의 공연 시간, 출연 인원과 잘 맞는 행사','Running time, cast size and best-suited events for the five Dongnae traditions')}</caption>
-      <thead><tr><th scope="col">${t('종목','Tradition')}</th><th scope="col">${t('공연 시간','Running time')}</th><th scope="col">${t('출연 인원','Artists')}</th><th scope="col">${t('잘 맞는 행사','Best for')}</th></tr></thead>
+    <div class="lp-table-wrap" data-reveal><table class="lp-table"><caption class="lp-sr">${t('동래 다섯 종목의 공연 시간과 출연 인원','Running time and cast size for the five Dongnae traditions')}</caption>
+      <thead><tr><th scope="col">${t('종목','Tradition')}</th><th scope="col">${t('공연 시간','Running time')}</th><th scope="col">${t('출연 인원','Artists')}</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <div class="lp-terms"><p>${t('※공연 시간 및 편성은 행사 성격과 구성에 따라 달라질 수 있습니다.','※ Running times and line-ups vary with the nature and format of each event.')}</p><a href="programs.html">${t('대상별 초청 구성','Formats by audience')} →</a></div>
+    <div class="lp-terms"><p>${t('다섯 종목 모두 학교·축제·극장·기업·해외 행사에 편성할 수 있습니다. ※공연 시간 및 편성은 행사 성격과 구성에 따라 달라질 수 있습니다.','All five traditions can be booked for schools, festivals, theatres, companies and events abroad. ※ Running times and line-ups vary with the nature and format of each event.')}</p><a href="programs.html">${t('대상별 초청 구성','Formats by audience')} →</a></div>
   </div></section>`;
 }
 

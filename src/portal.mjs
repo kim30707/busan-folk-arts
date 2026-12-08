@@ -7,6 +7,7 @@ import { routeContent } from './routes.mjs';
 import { filmContent } from './films.mjs';
 import { exampleLinks } from './audience-guide.mjs';
 import { partnerContent } from './partners.mjs';
+import { theaterContent } from './theater.mjs';
 
 function banner(c) {
   return `<header class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(c.v(org))}</p><h1>${escape(heading(c))}</h1><p>${escape(c.v(sections[c.slug].desc))}</p></div></header>`;
@@ -23,6 +24,7 @@ function privacy(c) {
     [t('이용 목적·보관','Use and retention'),t('문의 답변, 일정·편성 조율, 중복 접수 방지를 위해 협회 전용 비공개 Google 시트에 보관합니다. 접수일부터 90일이 지난 자료는 매일 실행되는 삭제 작업에서 정리합니다.','Enquiries are stored in a private, dedicated Google Sheet for replies, planning and duplicate prevention. A daily job removes records older than 90 days.')],
     [t('동의와 삭제 요청','Consent and deletion'),t('동의는 선택할 수 있으며 온라인 문의 접수에는 동의가 필요합니다. 열람·정정·삭제를 원하시면 접수번호와 함께 협회 사무국으로 연락해 주세요.','Consent is required for an online submission. To request access, correction or deletion, contact the office with your reference number.')],
     [t('여행사 파트너','Travel trade partners'),t('여행사 파트너 신청에서는 회사명, 담당자 이름, 업무 이메일이 필수이고 관광사업자 등록번호, 연락처, 주요 고객, 안내 언어, 예상 단체 규모와 요청 사항은 선택 입력입니다. 승인 심사, 승인 안내와 로그인 코드 발송, 여행사 단가·홍보자료 제공에 사용합니다. 승인된 동안 보관하고, 거절·해지되거나 처리되지 않은 신청은 90일이 지나면 삭제합니다. 로그인 코드는 10분, 로그인 상태는 7일 동안 유효하며 코드와 로그인 정보는 원문이 아닌 변환값으로만 저장합니다.','A partner application requires your company, contact name and work email; registration number, phone, customers, languages, group size and notes are optional. We use them to review the application, send the approval and sign-in codes, and provide partner rates and material. Details are kept while you are a partner; declined, ended or unanswered applications are deleted after 90 days. Sign-in codes last 10 minutes and sessions 7 days, and both are stored only as hashes.'),'partners'],
+    [t('송유당 공연 예매','Songyudang bookings'),t('송유당 공연 예매에는 이름과 휴대전화 번호가 필수입니다. 예매 확인·취소와 공연 안내에 사용하며, 공연을 여는 단체와 협회 사무국이 함께 확인합니다. 공연 단체에는 새 예매 알림 메일이 가지만 메일에는 이름과 번호를 넣지 않습니다. 예매 정보는 공연일로부터 30일이 지나면 매일 실행되는 삭제 작업에서 정리합니다. 송유당 대관 문의는 위의 공연·체험 문의와 같은 방식으로 보관합니다.','Booking a Songyudang show requires your name and mobile number. We use them to confirm or cancel the booking and to contact you about the show; the presenting group and the association office both see them. The group receives an email for each new booking without your name or number. Bookings are deleted 30 days after the show by a daily clean-up. Hire enquiries are kept like the performance enquiries above.'),'stage'],
     [t('영상과 외부 서비스','Films and external services'),t('유튜브 영상은 재생 버튼을 눌렀을 때 외부 플레이어가 연결됩니다. 외부 시설과 예매처의 예약·결제에는 해당 운영처의 안내가 적용됩니다.','The external YouTube player loads when you select a video. Outside venues and ticketing providers handle their own bookings and payments.')],
   ];return `<div class="wrap section-pad prose">${pairs.map(([a,b,id])=>`<section${id?` id="${id}"`:''}><h2>${a}</h2><p>${b}</p></section>`).join('')}<p><a href="${tel}">${t(phone,'+82 51 555 0092')}</a> · <a href="mailto:${email}">${email}</a></p></div>`;
 }
@@ -38,6 +40,7 @@ export function portal(c,venueDates) {
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
     case 'partners': body=partnerContent(c);break;
+    case 'theater': body=theaterContent(c,venueDates);break;
     default: throw Error('Unknown section '+c.slug);
   }
   return banner(c)+body;

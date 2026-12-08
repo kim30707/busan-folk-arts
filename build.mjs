@@ -17,6 +17,10 @@ import { fees } from './src/pricing.mjs';
 import { recentFilms } from './src/films.mjs';
 import { pageModified } from './src/freshness.mjs';
 import { briefingPage } from './src/briefing.mjs';
+import { stagePage } from './src/stage-page.mjs';
+import { manualPage } from './src/manual.mjs';
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { commonPage, editablePage, photoChoices } from './src/office-catalog.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -45,7 +49,7 @@ function publicMeta(c) {
   const site = base.href;
   const page = canonical(c.lang, c.slug);
   const id = (key) => ({'@id': site + '#' + key});
-  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : 'fan-close');
+  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (['visit','theater'].includes(c.slug) ? 'hall' : 'fan-close');
   const graph = [
     { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[official, connection.youtube],
       foundingDate:'1965', logo:new URL('media/association.png',base).href, image:new URL('media/fan-close.jpg',base).href,
@@ -149,6 +153,7 @@ function answerSheet(site) {
     '## 자주 쓰는 페이지',
     `- 대상별 공연·체험 안내: ${url('programs')}`,
     `- 주변 연계 여행: ${url('routes')}`,
+    `- 송유당 공연 무료 예매·대관 문의: ${url('theater')}`,
     `- 오시는 길·주차: ${url('visit')}`,
     `- 공연 영상: ${url('films')}`,
     `- 소식·일정: ${url('news')}`,
@@ -251,6 +256,14 @@ await Promise.all(browserAssetNames.map(name => cp(join(source,name),join(output
 await Promise.all(entries.map(([file,html]) => writeFile(join(output,file),html)));
 // A one-page request for the association office. Unlinked, noindex and left out of the sitemap.
 await writeFile(join(output,'briefing.html'),briefingPage());
+// The performer groups' Songyudang page. Linked only from the theatre page, noindex and left out of the sitemap.
+const stageScript=await readFile(join(source,'stage-app.js'));
+await writeFile(join(output,'stage-app.js'),stageScript);
+await writeFile(join(output,'stage.html'),stagePage(createHash('sha256').update(stageScript).digest('hex').slice(0,10)));
+// The office's user manual: a page to read and the PDF printed from it by scripts/manual-pdf.mjs. Unlinked, noindex.
+await writeFile(join(output,'manual.html'),manualPage());
+if(existsSync(join(source,'docs','manual.pdf')))await cp(join(source,'docs','manual.pdf'),join(output,'manual.pdf'));
+else console.warn('src/docs/manual.pdf is missing; run node scripts/manual-pdf.mjs');
 if (base) {
   const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees').map(slug =>
     `  <url><loc>${escape(canonical(lang,slug))}</loc>${modifiedDate(slug,lang)?`<lastmod>${modifiedDate(slug,lang)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));

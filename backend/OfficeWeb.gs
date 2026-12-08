@@ -66,7 +66,8 @@ function webOffice_(d) {
   if(d.action!=='office-web-command')throw new Error('INVALID');
   const handlers={adminLoad:officeLoad_,adminPrice:officePrice_,adminPost:officePost_,adminInquiry:officeInquiry_,
     adminSchedule:officeSchedule_,adminPartner:officePartner_,adminPartnerRate:officePartnerRate_,
-    adminPartnerFile:officePartnerFile_,adminContent:officeContent_};
+    adminPartnerFile:officePartnerFile_,adminContent:officeContent_,adminStageGroup:officeStageGroup_,adminStageShow:officeStageShow_,
+    adminStageBookings:officeStageBookings_,adminStageBooking:officeStageBooking_,adminPoster:officePoster_};
   if(!Object.prototype.hasOwnProperty.call(handlers,d.operation))throw new Error('INVALID');
   return {ok:true,result:handlers[d.operation](d.data||{})};
 }

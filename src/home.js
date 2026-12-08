@@ -33,6 +33,11 @@
     const labels = [...hero.querySelectorAll('[data-label]')];
     const duration = 6500;
     let lead = [], cards = [], slides = art.slice(), shown = '[]';
+    // The news card stays on screen while the tradition slides run, until its close button is pressed.
+    // A closed card stays closed in this browser tab; a post the visitor has not closed brings it back.
+    let stack = null, pinned = 0, dismissed = false;
+    const closedKey = 'folkHeroNewsClosed';
+    const closedIds = () => { try { return new Set(JSON.parse(sessionStorage.getItem(closedKey) || '[]')); } catch { return new Set(); } };
     let current = 0, elapsed = 0, last = 0, visible = true;
     const progress = (i) => (i < lead.length ? cards[i] : marks[i - lead.length]);
     const materialise = (i) => {
@@ -51,8 +56,11 @@
       const k = i - lead.length;
       labels.forEach((label, n) => { label.hidden = n !== k; label.classList.toggle('is-on', n === k); });
       marks.forEach((mark, n) => { mark.setAttribute('aria-pressed', String(n === k)); mark.style.setProperty('--p', n === k ? 0 : 1); });
-      cards.forEach((card, n) => { card.hidden = n !== i; card.style.setProperty('--p', 0); });
-      if (news) news.hidden = k >= 0;
+      if (k < 0) pinned = i;
+      const on = cards.length ? (k < 0 ? i : Math.min(pinned, cards.length - 1)) : -1;
+      cards.forEach((card, n) => { card.hidden = n !== on; card.classList.toggle('is-pinned', k >= 0); card.style.setProperty('--p', 0); });
+      if (cards[on]) posterOn(cards[on]);
+      if (news) news.hidden = dismissed || !cards.length;
       current = i; elapsed = 0;
       materialise((i + 1) % slides.length);
     }
@@ -109,8 +117,19 @@
       if (art) slide.append(art);
       return slide;
     }
+    // A poster fills its frame on the card the first time that card is shown.
+    async function posterOn(card) {
+      const frame = card.querySelector('.lp-news-poster');
+      if (!frame || frame.dataset.done) return;
+      frame.dataset.done = '1';
+      const src = await window.associationPoster?.(frame.dataset.poster);
+      if (!src) { card.classList.remove('has-poster'); frame.remove(); return; }
+      const img = element('img'); img.src = src; img.alt = frame.dataset.alt; img.decoding = 'async';
+      frame.append(img);
+    }
     function cardFor(post, i, count) {
       const card = element('a', 'lp-news-card');
+      card.dataset.post = post.id;
       card.href = post.link || 'news.html#post-' + encodeURIComponent(post.id);
       card.hidden = true;
       const top = element('span', 'lp-news-top');
@@ -120,24 +139,44 @@
       if (!ko && !post.en) title.lang = 'ko';
       const when = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date.replaceAll('-', '.') : '';
       const meta = [when, post.place].filter(Boolean).join(' · ');
+      if (/^P[A-F0-9]{12}$/.test(post.poster || '')) {
+        const frame = element('span', 'lp-news-poster');
+        frame.dataset.poster = post.poster; frame.dataset.alt = (ko ? post.ko : post.en || post.ko) + t(' 포스터', ' poster');
+        card.classList.add('has-poster'); card.append(frame);
+      }
       card.append(top, title);
       if (meta) card.append(element('span', 'lp-news-meta', meta));
-      const more = element('span', 'lp-news-more', post.external ? t('협회 홈페이지 원문 보기', 'Read on the association website') : t('자세히 보기', 'Read more'));
+      const more = element('span', 'lp-news-more', post.more || (post.external ? t('협회 홈페이지 원문 보기', 'Read on the association website') : t('자세히 보기', 'Read more')));
       more.append(element('span', null, post.external ? ' ↗' : ' →'));
       const bar = element('span', 'lp-news-bar'); bar.setAttribute('aria-hidden', 'true'); bar.append(element('i'));
       card.append(more, bar);
       return card;
     }
-    let office = [];
+    let office = [], stage = [];
     function arrange() {
       if (!news) return;
-      const list = [...office, ...official];
-      const key = JSON.stringify(list.map(post => [post.id, post.kind, post.ko, post.en, post.date, post.place, post.photo]));
+      const list = [...office, ...stage, ...official];
+      const key = JSON.stringify(list.map(post => [post.id, post.kind, post.ko, post.en, post.date, post.place, post.photo, post.poster, post.more]));
       if (key === shown) return;
       shown = key;
       lead.forEach(slide => slide.remove()); cards.forEach(card => card.remove());
       lead = list.map(slideFor); cards = list.map((post, i) => cardFor(post, i, list.length));
-      holder.prepend(...lead); news.append(...cards);
+      if (!stack) {
+        stack = element('div', 'lp-news-stack');
+        const close = element('button', 'lp-news-close');
+        close.type = 'button'; close.setAttribute('aria-label', t('소식 카드 닫기', 'Close the news card'));
+        close.append(element('span', null, '×')); close.firstChild.setAttribute('aria-hidden', 'true');
+        close.addEventListener('click', () => {
+          dismissed = true; news.hidden = true;
+          const ids = closedIds(); for (const card of cards) ids.add(card.dataset.post);
+          try { sessionStorage.setItem(closedKey, JSON.stringify([...ids].slice(-60))); } catch {}
+        });
+        stack.append(close); news.append(stack);
+      }
+      const closed = closedIds();
+      dismissed = list.length > 0 && list.every(post => closed.has(post.id));
+      pinned = 0;
+      holder.prepend(...lead); stack.prepend(...cards);
       slides = [...lead, ...art];
       current = -1;
       show(0);
@@ -148,6 +187,17 @@
         .filter(post => post && post.banner === true && /^[\w-]{1,64}$/.test(String(post.id)) && (post.ko || post.en)
           && (post.kind === '공지' || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) || post.date >= today))
         .slice(0, 3);
+      arrange();
+    });
+    // Songyudang shows a group or the office marks for the home banner, nearest first, until their day has passed.
+    document.addEventListener('association-stage', ({ detail }) => {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      stage = (Array.isArray(detail) ? detail : [])
+        .filter(show => show && show.banner === true && /^S[A-F0-9]{12}$/.test(String(show.id)) && show.title && /^\d{4}-\d{2}-\d{2}$/.test(show.date) && show.date >= today)
+        .slice(0, 3)
+        .map(show => ({ id: 'stage-' + show.id, kind: '공연', label: show.open ? t('송유당 무료 예매', 'Free tickets') : show.closed ? t('송유당 공연', 'Songyudang') : t('송유당 · 매진', 'Sold out'),
+          ko: show.title, en: show.titleEn, date: show.date, place: [show.time, show.group].filter(Boolean).join(' · '), photo: 'hall', poster: show.poster,
+          link: 'theater.html#show-' + show.id, more: show.open ? t('좌석 예매하기', 'Book seats') : t('공연 정보 보기', 'See the show') }));
       arrange();
     });
     arrange();

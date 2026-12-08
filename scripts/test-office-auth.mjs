@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const read = name => readFileSync(new URL('../backend/' + name, import.meta.url), 'utf8');
-const sources = ['Code.gs','OfficeAuth.gs','OfficeWeb.gs','OfficeContent.gs','Calendar.gs','Partners.gs'].map(read).join('\n');
+const sources = ['Code.gs','OfficeAuth.gs','OfficeWeb.gs','OfficeContent.gs','Calendar.gs','Partners.gs','Theater.gs'].map(read).join('\n');
 
 function fixture(seed={}) {
   const key = randomBytes(32).toString('hex'), password = randomUUID();
@@ -25,6 +25,7 @@ function fixture(seed={}) {
   const workbook = {getOwner:()=>({getEmail:()=>owner}),getId:()=>'book',insertSheet:sheet,
     getSheetByName:name=>{sheetReads++;return sheet(name);}};
   const cache = {put:(k,v,ttl)=>cached.set(k,{v,until:now+ttl*1000}),remove:k=>cached.delete(k),
+    putAll:(values,ttl)=>{for(const [k,v] of Object.entries(values))cached.set(k,{v,until:now+ttl*1000});},
     get:k=>{const entry=cached.get(k);return entry && entry.until>now ? entry.v : null;}};
   const props = {getProperty:k=>stored.get(k),getProperties:()=>Object.fromEntries(stored),setProperty:(k,v)=>stored.set(k,v),deleteProperty:k=>stored.delete(k)};
   const html = {setTitle(){return this;},addMetaTag(){return this;}};
@@ -33,17 +34,19 @@ function fixture(seed={}) {
     Date:Clock, officePasswordConfig_:()=>config, spreadsheetId_:()=>'book',
     Utilities:{getUuid:randomUUID, DigestAlgorithm:{SHA_256:'sha256'}, Charset:{UTF_8:'utf8'},
       computeDigest:(alg,v)=>Array.from(createHash(alg).update(v).digest()),formatDate:()=>'2026-01-02',
-      computeHmacSha256Signature:(v,k)=>Array.from(mac(v,k))},
+      computeHmacSha256Signature:(v,k)=>Array.from(mac(v,k)),
+      base64Decode:v=>Array.from(Buffer.from(v,'base64')).map(b=>b>127?b-256:b)},
     Session:{getActiveUser:()=>({getEmail:()=>active}),getEffectiveUser:()=>({getEmail:()=>owner})},
     SpreadsheetApp:{openById:()=>workbook,getActiveSpreadsheet:()=>workbook,flush(){}},
     MailApp:{sendEmail:msg=>mail.push(msg)},
+    ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>{const chain={timeBased:()=>chain,everyDays:()=>chain,atHour:()=>chain,inTimezone:()=>chain,create:()=>chain};return chain;}},
     CacheService:{getScriptCache:()=>cache},PropertiesService:{getScriptProperties:()=>props},
     LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
     HtmlService:{createTemplateFromFile:()=>template,createHtmlOutputFromFile:()=>({getContent:()=>''})},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:contents=>({setMimeType:()=>JSON.parse(contents)})},
   });
   vm.runInContext(sources,ctx);
-  return {ctx,password,template,mail,reads:()=>sheetReads,signIn:()=>ctx.adminSignIn(password,''),
+  return {ctx,password,template,mail,tables,reads:()=>sheetReads,signIn:()=>ctx.adminSignIn(password,''),
     entry:()=>new URLSearchParams(new URL(ctx.officePairUrl_()).hash.slice(1)).get('access'),
     transfer:email=>{owner=email;},rotateLink:()=>props.setProperty('office-entry-generation',randomUUID()),
     post:data=>ctx.doPost({postData:{contents:JSON.stringify(data)}}),
@@ -61,7 +64,7 @@ test('the initial owner page reads no private sheet rows and carries no calendar
 
 test('every private command requires both the sheet owner and a live office session',()=>{
   const f=fixture();
-  for(const name of ['adminLoad','adminInquiry','adminPrice','adminPost','adminPartner','adminSchedule','adminContent','adminPartnerRate','adminPartnerFile','enableManagement']){
+  for(const name of ['adminLoad','adminInquiry','adminPrice','adminPost','adminPartner','adminSchedule','adminContent','adminPartnerRate','adminPartnerFile','enableManagement','adminStageGroup','adminStageShow','adminStageBookings','adminStageBooking','adminPoster']){
     assert.throws(()=>f.ctx[name]('',{}),/OFFICE_EXPIRED/);
   }
   assert.equal(f.reads(),0);assert.throws(()=>f.ctx.adminSignIn('incorrect',''),/OFFICE_PASSWORD/);
@@ -77,7 +80,7 @@ test('the administrator address opens with the password alone; the public page c
   assert.equal(f.post({...login,password:'incorrect'}).code,'OFFICE_PASSWORD');
   assert.equal(f.post({...login,password:''}).code,'OFFICE_PASSWORD');
   const send=(session,operation)=>f.post({action:'office-web-command',session,operation});
-  for(const op of ['adminLoad','adminPrice','adminPost','adminSchedule','adminPartner','adminInquiry','adminContent','adminPartnerRate','adminPartnerFile']){
+  for(const op of ['adminLoad','adminPrice','adminPost','adminSchedule','adminPartner','adminInquiry','adminContent','adminPartnerRate','adminPartnerFile','adminStageGroup','adminStageShow','adminStageBookings','adminStageBooking','adminPoster']){
     assert.equal(send(randomBytes(32).toString('hex'),op).code,'OFFICE_EXPIRED');
   }
   assert.equal(f.reads(),0);
@@ -170,4 +173,119 @@ test('a bound-sheet fallback requires a password and issues only a rotating cale
   f.advance(900001);assert.equal(f.post({action:'calendar-state',ticket:next.ticket}).code,'SESSION_EXPIRED');
   const late=f.ctx.sheetLoginChallenge_();f.advance(900001);
   assert.equal(f.post({...login,challenge:late}).code,'SESSION_EXPIRED');
+});
+
+// --- Songyudang theatre: hiring groups, free first-come bookings and posters --------------------
+
+const inDays = n => new Date(Date.now()+9*3600000+n*86400000).toISOString().slice(0,10);
+const jpeg = (size=3000) => Buffer.concat([Buffer.from([0xff,0xd8,0xff,0xe0]),randomBytes(size)]).toString('base64');
+function theatre() {
+  const f=fixture();
+  const auth=f.post({action:'office-web-login',password:f.password});
+  const office=(operation,data)=>f.post({action:'office-web-command',session:auth.session,operation,data});
+  return {...f,office};
+}
+const show = (extra={}) => ({title:'송년 탈춤 한마당',titleEn:'Year-end mask dance',date:inDays(12),time:'19:30',capacity:'10',held:'2',perMax:'4',
+  about:'다 함께 보는 송년 공연입니다.',guide:'7세 이상 · 70분',poster:'',banner:'예',state:'공개',booking:'받기',notify:'group@example.test',...extra});
+const seat = (extra={}) => ({action:'stage-book',show:'',name:'관객',phone:'010-1234-5678',count:'1',consent:'2026-12-09',requestId:randomUUID(),website:'',...extra});
+
+test('a hiring group signs in with the login the office issued and runs only its own show',()=>{
+  const f=theatre();
+  const made=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test',memo:''});
+  assert.equal(made.ok,true);assert.match(made.result.password,/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.equal(f.office('adminStageGroup',{name:'다른 단체',login:'madang',status:'사용'}).code,'LOGIN_TAKEN');
+  const sheet=f.tables.get('송유당 단체');assert.ok(!JSON.stringify(sheet).includes(made.result.password),'only a hash is stored');
+  assert.equal(f.post({action:'stage-login',login:'madang',password:'wrong-password'}).code,'STAGE_LOGIN');
+  const login=f.post({action:'stage-login',login:'MADANG',password:made.result.password});
+  assert.equal(login.ok,true);assert.equal(login.name,'극단 마당');
+  const session=login.session;
+  assert.equal(f.post({action:'stage-save',session,show:show({date:inDays(-1)})}).code,'DATE_PAST');
+  assert.equal(f.post({action:'stage-save',session,show:show({capacity:'0'})}).code,'INVALID');
+  const saved=f.post({action:'stage-save',session,show:show({group:'협회를 사칭한 이름'})});assert.equal(saved.ok,true);
+  const live=f.ctx.doGet({parameter:{view:'stage'}}).shows;
+  assert.equal(live.length,1);assert.equal(live[0].group,'극단 마당');assert.equal(live[0].left,8);assert.equal(live[0].open,true);
+  assert.equal(live[0].notify,undefined);assert.equal(live[0].groupId,undefined);
+  assert.equal(f.ctx.doGet({parameter:{}}).stage[0].id,saved.id,'the home feed carries the shows for the banner');
+  // Another group cannot touch it.
+  const other=f.office('adminStageGroup',{name:'놀이패',login:'nori',status:'사용'}).result;
+  const second=f.post({action:'stage-login',login:'nori',password:other.password}).session;
+  const mine=f.post({action:'stage-data',session}).shows[0];
+  assert.equal(f.post({action:'stage-save',session:second,show:{...show(),id:mine.id,version:mine.version}}).code,'INVALID');
+  assert.equal(f.post({action:'stage-data',session:second}).shows.length,0);
+  // A stopped group is turned away at once.
+  const groups=f.office('adminLoad').result.stage.groups,g=groups.find(x=>x.login==='madang');
+  assert.equal(f.office('adminStageGroup',{...g,status:'중지'}).ok,true);
+  assert.equal(f.post({action:'stage-data',session}).code,'STAGE_EXPIRED');
+  assert.equal(f.post({action:'stage-login',login:'madang',password:made.result.password}).code,'STAGE_LOGIN');
+});
+
+test('audience seats are first come, limited per phone, never oversold and can be cancelled',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const id=f.post({action:'stage-save',session,show:show()}).id;
+  assert.equal(f.post(seat({show:id,consent:''})).code,'INVALID');
+  assert.equal(f.post(seat({show:id,phone:'12345'})).code,'INVALID');
+  assert.equal(f.post(seat({show:id,count:'5'})).code,'INVALID','over the per-booking limit');
+  const first=seat({show:id,count:'3'}),a=f.post(first);
+  assert.equal(a.ok,true);assert.match(a.receipt,/^SY[A-HJ-NP-Z2-9]{8}$/);assert.equal(a.left,5);
+  assert.equal(f.post(first).receipt,a.receipt,'a retried request keeps its receipt');
+  assert.equal(f.post(seat({show:id,count:'2'})).code,'STAGE_LIMIT','one phone books at most four seats');
+  assert.equal(f.post(seat({show:id,phone:'01022223333',count:'4'})).left,1);
+  const short=f.post(seat({show:id,phone:'01033334444',count:'2'}));assert.equal(short.code,'STAGE_SHORT');assert.equal(short.left,1);
+  assert.equal(f.post(seat({show:id,phone:'01033334444',count:'1'})).left,0);
+  assert.equal(f.post(seat({show:id,phone:'01044445555'})).code,'STAGE_FULL');
+  assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].open,false);
+  assert.equal(f.post({action:'stage-lookup',receipt:a.receipt,phone:'01099999999'}).code,'STAGE_NOT_FOUND');
+  const found=f.post({action:'stage-lookup',receipt:a.receipt.toLowerCase(),phone:'010 1234 5678'});
+  assert.equal(found.booking.count,3);assert.equal(found.booking.cancellable,true);
+  assert.equal(f.post({action:'stage-cancel',receipt:a.receipt,phone:'01012345678'}).ok,true);
+  assert.equal(f.post({action:'stage-cancel',receipt:a.receipt,phone:'01012345678'}).code,'STAGE_CLOSED');
+  assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].left,3);
+  const data=f.post({action:'stage-data',session});
+  assert.deepEqual(data.bookings.map(b=>[b.name,b.count,b.status]).sort(),[['관객',1,'예매'],['관객',3,'취소'],['관객',4,'예매']]);
+  // Mail to the group names the show and seat count but no audience details.
+  assert.ok(f.mail.length>=3);assert.ok(f.mail.every(m=>m.to==='group@example.test'&&!/010|관객/.test(m.body+m.subject)));
+  assert.ok(f.mail.some(m=>m.subject.includes('매진')));
+  // A cancelled booking comes back only while its seats are still free.
+  const cancelled=f.post({action:'stage-data',session}).bookings.find(b=>b.status==='취소');
+  assert.equal(f.post(seat({show:id,phone:'01077778888',count:'1'})).left,2);
+  const back={action:'stage-booking',session,id:cancelled.id,version:cancelled.version,status:'예매',memo:''};
+  assert.equal(f.post(back).code,'STAGE_FULL');
+  const later=f.post({action:'stage-data',session}).bookings.find(b=>b.phone==='01077778888');
+  assert.equal(f.post({action:'stage-booking',session,id:later.id,version:later.version,status:'취소',memo:''}).ok,true);
+  assert.equal(f.post(back).ok,true);
+  assert.equal(f.ctx.doGet({parameter:{view:'stage'}}).shows[0].left,0);
+  // Booking closes when the show starts.
+  f.advance(13*86400000);
+  assert.equal(f.post(seat({show:id,phone:'01055556666'})).code,'STAGE_CLOSED');
+});
+
+test('posters are checked, stored in pieces and served back; a group cannot use another group\'s poster',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  assert.equal(f.post({action:'stage-poster',session,image:Buffer.from('not a picture at all').toString('base64'),width:'800',height:'1131'}).code,'POSTER_INVALID');
+  const image=jpeg(120000),up=f.post({action:'stage-poster',session,image,width:'800',height:'1131'});
+  assert.equal(up.ok,true);assert.match(up.poster,/^P[A-F0-9]{12}$/);
+  const served=f.ctx.doGet({parameter:{view:'poster',id:up.poster}});assert.equal(served.poster.data,image);assert.equal(served.poster.width,800);
+  assert.equal(f.ctx.doGet({parameter:{view:'poster',id:'P000000000000'}}).code,'NOT_FOUND');
+  const office=f.office('adminPoster',{image:jpeg(),width:'600',height:'848'}).result.poster;
+  assert.equal(f.post({action:'stage-save',session,show:show({poster:office})}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:show({poster:up.poster})}).ok,true);
+  // A large body is only accepted for a poster upload.
+  assert.equal(f.post({action:'stage-save',session,show:show({about:'가'.repeat(14000)})}).code,'INVALID');
+  // The office can put its own poster on a post for the home banner.
+  const post={kind:'공연',state:'공개',ko:'정기공연',en:'',date:inDays(5),place:'송유당',bodyKo:'본문',bodyEn:'',banner:'예',photo:'',poster:office};
+  assert.equal(f.office('adminPost',{...post,poster:'../x'}).code,'INVALID');
+  assert.equal(f.office('adminPost',post).ok,true);
+  assert.equal(f.ctx.doGet({parameter:{}}).posts[0].poster,office);
+});
+
+test('a theatre hire enquiry is received without the performance calendar',()=>{
+  const f=fixture();
+  const enquiry={action:'inquiry',program:'rental',organization:'극단 마당',date:inDays(40),place:'송유당',attendees:'120',reply:'group@example.test',
+    details:'송유당 대관 문의',consent:'2026-12-06',requestId:randomUUID(),website:''};
+  const sent=f.post(enquiry);assert.equal(sent.ok,true);assert.match(sent.receipt,/^DA-/);
+  assert.equal(f.post({...enquiry,requestId:randomUUID(),date:inDays(-3)}).code,'DATE_PAST');
 });

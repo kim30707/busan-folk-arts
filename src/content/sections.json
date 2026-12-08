@@ -98,5 +98,15 @@
       "여행사·랜드사를 위한 전용 단가와 홍보자료를 승인된 파트너에게 제공합니다. 신청 후 사무국 승인을 받으면 이메일 코드로 로그인합니다.",
       "Partner rates and promotional material for travel agencies and ground handlers. Apply, get approved by the office, then sign in with a code sent to your email."
     ]
+  },
+  "theater": {
+    "name": [
+      "송유당 공연 예매·대관",
+      "Songyudang tickets & hire"
+    ],
+    "desc": [
+      "부산민속예술관 송유당에서 열리는 공연을 무료로 선착순 예매하고, 송유당 대관 일정을 확인해 문의하세요.",
+      "Book free seats for shows at Songyudang, the Busan Folk Arts Center theatre, and check dates to hire it."
+    ]
   }
 }

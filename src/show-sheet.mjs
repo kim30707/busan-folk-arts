@@ -133,7 +133,7 @@ export function showSheet(c) {
     ['clock',t('공연 시간','Running time'),entry.minutes.join('~')+t('분',' min')],
     ['people',t('기본 편성','Company'),s.cast+t('명',' performers')+' <small>'+escape(v(s.crew))+'</small>'],
     ['space',t('공연 공간','Space'),escape(v(s.space))],
-    ['heart',t('추천 관객','Best for'),escape(v(audiences[entry.first]))],
+    ['heart',t('관객','Audiences'),t('학교·기업·축제·극장·가족·해외 모두','Schools, companies, festivals, theatres, families and visitors')],
   ];
   return '<dl class="show-sheet" id="sheet">'+cells.map(([k,label,value])=>'<div><dt>'+svg(k)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 }

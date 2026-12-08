@@ -58,14 +58,16 @@ export const artOrder = Object.keys(arts);
 const inOrder = (keys) => [...keys].sort((a, b) => artOrder.indexOf(a) - artOrder.indexOf(b));
 
 // Each programme lists its stage records newest first; a record may belong to more than one programme.
+// The office said in December 2026 that every tradition suits every kind of event, so each lists all five.
+const everyArt = ['yaryu', 'hakchum', 'jisinbalgi', 'gomu', 'hallyangchum'];
 export const services = {
-  schools: { name: ['학교·교육기관', 'Schools & educators'], title: ['학교 공연과 현장체험', 'School performances & visits'], photo: 'mask-play', related: ['yaryu', 'hakchum'], cases: ['schoolSuan', 'schoolGaya'] },
-  experiences: { name: ['여행·체험', 'Travel & workshops'], title: ['여행자를 위한 전통예술 체험', 'Folk arts for visitors'], photo: 'crane-line', related: ['yaryu', 'hakchum'], cases: ['gijang', 'travelmart', 'workshops', 'festivalWorkshop'] },
-  outreach: { name: ['찾아가는 공연', 'Community events'], title: ['행사장으로 찾아가는 공연', 'Performances at your event'], photo: 'village-yard', related: ['yaryu', 'jisinbalgi', 'gomu'], cases: ['urinadri', 'gijang', 'procession', 'outdoor'] },
-  festivals: { name: ['축제·길놀이', 'Festivals & processions'], title: ['축제 무대와 길놀이', 'Festival stages & processions'], photo: 'village-drums', related: ['yaryu', 'jisinbalgi'], cases: ['urinadri', 'festival2026', 'procession', 'andong'] },
-  venues: { name: ['극장·문화예술회관', 'Theatres & arts centres'], title: ['극장·문화예술회관 초청', 'Presenting Dongnae on stage'], photo: 'drum', related: ['hakchum', 'gomu', 'hallyangchum'], cases: ['stage', 'joint', 'theatre'] },
-  international: { name: ['해외 초청·국제교류', 'International exchanges'], title: ['해외 초청과 국제교류', 'International invitations'], photo: 'mask', related: ['yaryu', 'hakchum'], cases: ['bexco', 'quantum', 'indonesia'] },
-  groups: { name: ['기업·단체', 'Companies & groups'], title: ['기업행사와 단체 관람', 'Company events & group visits'], photo: 'fan', related: ['gomu', 'hallyangchum'], cases: ['travelmart', 'quantum', 'joint', 'convention'] },
+  schools: { name: ['학교·교육기관', 'Schools & educators'], title: ['학교 공연과 현장체험', 'School performances & visits'], photo: 'mask-play', related: everyArt, cases: ['schoolSuan', 'schoolGaya'] },
+  experiences: { name: ['여행·체험', 'Travel & workshops'], title: ['여행자를 위한 전통예술 체험', 'Folk arts for visitors'], photo: 'crane-line', related: everyArt, cases: ['gijang', 'travelmart', 'workshops', 'festivalWorkshop'] },
+  outreach: { name: ['찾아가는 공연', 'Community events'], title: ['행사장으로 찾아가는 공연', 'Performances at your event'], photo: 'village-yard', related: everyArt, cases: ['urinadri', 'gijang', 'procession', 'outdoor'] },
+  festivals: { name: ['축제·길놀이', 'Festivals & processions'], title: ['축제 무대와 길놀이', 'Festival stages & processions'], photo: 'village-drums', related: everyArt, cases: ['urinadri', 'festival2026', 'procession', 'andong'] },
+  venues: { name: ['극장·문화예술회관', 'Theatres & arts centres'], title: ['극장·문화예술회관 초청', 'Presenting Dongnae on stage'], photo: 'drum', related: everyArt, cases: ['stage', 'joint', 'theatre'] },
+  international: { name: ['해외 초청·국제교류', 'International exchanges'], title: ['해외 초청과 국제교류', 'International invitations'], photo: 'mask', related: everyArt, cases: ['bexco', 'quantum', 'indonesia'] },
+  groups: { name: ['기업·단체', 'Companies & groups'], title: ['기업행사와 단체 관람', 'Company events & group visits'], photo: 'fan', related: everyArt, cases: ['travelmart', 'quantum', 'joint', 'convention'] },
 };
 for (const item of Object.values(services)) item.related = inOrder(item.related);
 

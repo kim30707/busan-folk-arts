@@ -1,0 +1,111 @@
+/* Songyudang page: show cards with posters and seat counts, the booking dialog, look-up, hire calendar and enquiry. */
+.stage-page { --stage-red: #c0261d; --stage-gold: #a8661b; }
+.stage-page h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); margin-bottom: .8rem; }
+.stage-page .field > span { display: block; font-weight: 650; margin-bottom: .3rem; font-size: .95rem; }
+.stage-head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 1.6rem; }
+.stage-head p:not(.overline) { color: var(--muted); max-width: 46rem; }
+.stage-notice, .stage-empty { padding: 1.4rem 1.5rem; border: 1px dashed #b9c4d3; border-radius: 10px; background: var(--white); color: var(--muted); }
+
+.stage-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 31rem), 1fr)); gap: 1.2rem; }
+.stage-card { display: grid; grid-template-columns: minmax(8.5rem, 38%) 1fr; background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; scroll-margin-top: 1.2rem; transition: box-shadow .2s, transform .2s; }
+.stage-card:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -24px rgba(16, 30, 54, .45); }
+.stage-card.is-target { outline: 3px solid var(--action); outline-offset: 2px; }
+.stage-poster { position: relative; display: grid; place-items: end start; aspect-ratio: 1 / 1.414; min-height: 100%; padding: 1rem; background: linear-gradient(160deg, #20345a, #123e48 60%, #852b52); color: #fff; overflow: hidden; }
+.stage-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage-poster-name { position: relative; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; line-height: 1.35; letter-spacing: -.04em; }
+.stage-poster.has-poster .stage-poster-name { display: none; }
+.stage-card-body { display: flex; flex-direction: column; gap: .45rem; padding: 1.25rem 1.3rem 1.35rem; min-width: 0; }
+.stage-when { font-weight: 750; color: var(--stage-red); font-variant-numeric: tabular-nums; }
+.stage-card h3 { font-family: var(--serif); font-size: clamp(1.25rem, 1.8vw, 1.5rem); letter-spacing: -.045em; }
+.stage-group { color: var(--muted); font-size: .95rem; }
+.stage-seats { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .55rem; margin-top: .35rem; }
+.stage-bar { height: .5rem; border-radius: 99px; background: #e5eaf1; overflow: hidden; }
+.stage-bar i { display: block; height: 100%; width: calc(var(--fill, 0) * 100%); background: linear-gradient(90deg, var(--jade), var(--stage-red)); border-radius: inherit; transition: width .6s ease; }
+.stage-seats b { font-variant-numeric: tabular-nums; }
+.stage-seats small { color: var(--subtle); font-variant-numeric: tabular-nums; }
+.stage-free { font-size: .9rem; color: var(--subtle); }
+.stage-more summary { cursor: pointer; font-weight: 650; color: var(--action); }
+.stage-more p { margin-top: .5rem; white-space: pre-line; color: var(--muted); font-size: .95rem; }
+.stage-card-body > .button { margin-top: auto; align-self: start; }
+.stage-card-body > .button:disabled { opacity: .6; cursor: not-allowed; }
+
+.stage-dialog { width: min(36rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(10, 20, 40, .5); }
+.stage-dialog::backdrop { background: rgba(14, 23, 40, .55); }
+.stage-close-form { position: sticky; top: 0; display: flex; justify-content: end; padding: .5rem .5rem 0; background: var(--white); }
+.stage-x { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: #eef2f6; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.stage-x:hover { background: #dfe6ef; }
+.stage-book { padding: 0 clamp(1.1rem, 4vw, 2rem) clamp(1.2rem, 4vw, 1.8rem); }
+.stage-book h2 { font-size: clamp(1.4rem, 4vw, 1.9rem); margin: .2rem 0 .3rem; }
+.stage-book .overline { color: var(--stage-red); }
+.stage-book .form-grid { margin: 1.1rem 0; }
+.stage-book .form-grid .field:first-child { grid-column: 1 / -1; }
+.form-status strong { display: block; font-size: 1.1rem; }
+.form-status p { margin-top: .3rem; font-weight: 500; color: var(--ink); }
+
+.stage-lookup { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.4rem, 4vw, 3rem); align-items: start; border-top: 1px solid var(--line); }
+.stage-lookup p { color: var(--muted); }
+.stage-lookup form { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.1rem, 3vw, 1.8rem); }
+.stage-lookup .form-grid { margin-top: 0; }
+.stage-ticket { display: grid; gap: .3rem; }
+.stage-ticket .button { justify-self: start; margin-top: .6rem; }
+
+.stage-hire { background: #eef2f8; border-block: 1px solid #d6deea; }
+.stage-hire-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.6rem, 5vw, 4rem); align-items: center; }
+.stage-hire-intro > div > p:not(.overline) { color: var(--muted); max-width: 40rem; }
+.stage-hire-photo { border-radius: 12px; overflow: hidden; }
+.stage-hire-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .5s ease; }
+.stage-hire-photo:hover img { transform: scale(1.025); }
+.stage-hire-photo figcaption { padding: .55rem .2rem 0; font-size: .85rem; color: var(--subtle); }
+.stage-steps { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0; padding: 0; counter-reset: step; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.stage-steps li { counter-increment: step; padding-top: 1rem; border-top: 2px solid var(--jade); }
+.stage-steps li::before { content: "0" counter(step); display: block; font-weight: 800; color: var(--stage-red); font-variant-numeric: tabular-nums; margin-bottom: .2rem; }
+.stage-steps h3 { font-size: 1.08rem; margin-bottom: .3rem; }
+.stage-steps p { color: var(--muted); font-size: .95rem; }
+.stage-hire-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3rem); align-items: start; }
+.stage-calendar { background: var(--white); border: 1px solid #cfd8e6; border-radius: 12px; padding: clamp(.8rem, 2.5vw, 1.4rem); }
+.stage-cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.stage-cal-head h3 { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.stage-cal-step { width: 2.6rem; height: 2.6rem; border: 1px solid #b4c5d5; border-radius: 8px; background: var(--white); font-size: 1.3rem; cursor: pointer; }
+.stage-cal-step:disabled { opacity: .35; cursor: default; }
+.stage-cal-week, .stage-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(2px, .6vw, 5px); }
+.stage-cal-week { margin: .7rem 0 .3rem; text-align: center; font-size: .82rem; font-weight: 650; color: var(--subtle); }
+.stage-day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.3rem; min-width: 0; padding: .2rem 0; border: 1px solid transparent; border-radius: 7px; background: transparent; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.stage-day small { font-size: .64rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.stage-day.is-open { background: #e8f6ef; border-color: #c0dfce; color: #14513e; cursor: pointer; }
+.stage-day.is-open:hover, .stage-day[aria-pressed="true"] { border-color: #14513e; box-shadow: inset 0 0 0 1px #14513e; }
+.stage-day.is-busy { background: #f6e9ec; border-color: #ebcdd5; color: #7b2741; }
+.stage-day.is-check { background: #eceff4; color: #4d5868; }
+.stage-day.is-past { color: #9aa3b0; }
+.stage-day:disabled { cursor: default; }
+.stage-cal-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .8rem 0 .3rem; font-size: .83rem; }
+.stage-cal-key span::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .35rem; border-radius: 50%; }
+.stage-cal-key .is-open::before { background: #2b8a63; }
+.stage-cal-key .is-busy::before { background: #a2405d; }
+.stage-cal-key .is-check::before { background: #8691a1; }
+.stage-calendar .small { color: var(--subtle); }
+.stage-facts { display: grid; gap: 0; margin: 0; }
+.stage-facts div { padding: .85rem 0; border-bottom: 1px solid #d3dbe7; }
+.stage-facts div:first-child { padding-top: 0; }
+.stage-facts dt { font-weight: 750; margin-bottom: .2rem; }
+.stage-facts dd { margin: 0; color: var(--muted); font-size: .95rem; }
+.stage-hire-form { margin-top: clamp(2rem, 4vw, 3rem); background: var(--white); border: 1px solid #cfd8e6; border-radius: 12px; padding: clamp(1.2rem, 3vw, 2.2rem); scroll-margin-top: 1.2rem; }
+.stage-hire-form h3 { font-family: var(--serif); font-size: clamp(1.4rem, 2.2vw, 1.8rem); letter-spacing: -.045em; }
+.stage-hire-form > .small { color: var(--muted); margin-top: .4rem; }
+.stage-groups { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; }
+.stage-groups p { color: var(--muted); max-width: 46rem; }
+
+@media (max-width: 860px) {
+  .stage-head, .stage-groups { flex-direction: column; align-items: start; }
+  .stage-lookup, .stage-hire-intro, .stage-hire-grid { grid-template-columns: 1fr; }
+  .stage-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .stage-card { grid-template-columns: 1fr; }
+  .stage-poster { aspect-ratio: 16 / 10; min-height: 0; }
+  .stage-steps { grid-template-columns: 1fr; }
+  .stage-day { min-height: 2.8rem; }
+  .stage-day small { font-size: .56rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-card, .stage-card:hover, .stage-hire-photo img, .stage-bar i { transition: none; transform: none; }
+}

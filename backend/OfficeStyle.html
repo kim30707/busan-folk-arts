@@ -4,6 +4,7 @@ body{color:var(--office-ink);background:#f3f6fa;font-family:system-ui,-apple-sys
 .office-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:18px max(calc((100vw - 1030px)/2),5vw);background:#142b50;color:white;border-bottom:4px solid #4265c8}
 .office-head h1{font-size:clamp(22px,3.5vw,32px);line-height:1.35;letter-spacing:-.035em}.office-head p{font-size:.83rem;color:#cfddf1}
 .office-head a{color:#fff;white-space:nowrap;font-size:.9rem;text-underline-offset:4px}
+.office-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem 1.1rem}.office-manual{display:inline-flex;align-items:center;min-height:38px;padding:.35rem .9rem;border:1px solid #9fb6e8;border-radius:999px;background:#ffffff1f;font-weight:700;text-decoration:none}.office-manual:hover{background:#ffffff33}
 main{max-width:1050px;padding:clamp(1rem,3vw,2.2rem) clamp(.85rem,3vw,1.5rem) 4rem}
 #officeLogin{max-width:27rem;padding:clamp(1.3rem,3vw,2rem);margin:clamp(1.2rem,9vh,5rem) auto;box-shadow:0 14px 40px #18325112}
 #officeLogin h2,#officeDashboard section>h2{letter-spacing:-.045em;color:var(--office-ink)}
@@ -25,5 +26,12 @@ input,select,textarea{color:var(--office-ink);border:1px solid #aebbd0;border-ra
 .banner-pick{border:1px solid var(--office-rule);border-radius:8px;padding:.5rem .9rem .9rem;margin:.9rem 0}.banner-pick legend{font-weight:700;padding:0 .35rem}.banner-pick .checkline{display:flex;gap:.6rem;align-items:center;margin:.3rem 0 .7rem}.banner-pick .edit-photo{display:block;margin-top:.6rem;width:min(100%,20rem)}
 .edit-photo{width:min(100%,28rem);aspect-ratio:16/9;object-fit:cover;border-radius:6px}.preview-link{display:inline-block;margin:.7rem 0 0 .4rem}
 #status{margin:.4rem 0;color:#244d78;font-size:.92rem}#status:empty{min-height:0}
-@media(max-width:600px){.office-head{padding:1rem}.office-tools{flex-wrap:wrap}.grid{display:block}#officeDashboard>nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#officeDashboard>nav button{padding:.4rem .1rem;font-size:.86rem}}
+@media(max-width:600px){.office-head{padding:1rem;flex-wrap:wrap}.office-links{justify-content:flex-start}.office-tools{flex-wrap:wrap}.grid{display:block}#officeDashboard>nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#officeDashboard>nav button{padding:.4rem .1rem;font-size:.86rem}}
+.poster-row{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;margin-top:.8rem}.poster-row small{font-weight:400;color:#5a6a82}
+.edit-poster{width:7.5rem;aspect-ratio:3/4;object-fit:cover;border-radius:6px;border:1px solid var(--office-rule);background:#eef2f8}
+.stage-show{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start}.stage-show .edit-poster{width:5.5rem}.stage-seats{font-weight:700;font-variant-numeric:tabular-nums}
+.stage-password{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:#fff8e1;border:1px solid #e7c96b;border-radius:9px;padding:.9rem 1rem;margin:.8rem 0}
+.stage-password code{font-size:1.25rem;font-weight:700;letter-spacing:.06em;background:#fff;border:1px solid #e7c96b;border-radius:6px;padding:.2rem .6rem}.stage-password p{flex-basis:100%;margin:0}
+#stageBookingList article.cancelled h3,#stageBookingList article.cancelled p{color:#8b96a8;text-decoration:line-through}.stage-links{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1rem}
+@media(max-width:600px){.poster-row,.stage-show{grid-template-columns:1fr}.stage-show .edit-poster{width:6rem}}
 </style>

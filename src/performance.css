@@ -328,7 +328,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .board-best:hover figure img {transform:scale(1.03)}
 .board-best figcaption {position:absolute;right:.75rem;bottom:.65rem;background:#0c192acc;color:#fff;font-size:.75rem;padding:.25rem .5rem;border-radius:.3rem}
 .board-best-body {display:grid;align-content:center;justify-items:start;gap:1rem;padding:clamp(1.5rem,3.6vw,3.2rem)}
-.board-tag {display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.3rem .8rem .3rem .3rem;border-radius:2rem;background:var(--learn-wash);color:var(--learn-accent);font-weight:780;font-size:.88rem}
+.board-tag {display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.3rem .8rem .3rem .65rem;border-radius:2rem;background:var(--learn-wash);color:var(--learn-accent);font-weight:780;font-size:.88rem}
 .board-tag b {padding:.18rem .6rem;border-radius:2rem;background:#c0261d;color:#fff;font-size:.75rem;letter-spacing:.1em}
 .board-tag svg,.board-best dt svg,.board-icon svg {width:1.15rem;height:1.15rem;flex:none}
 .learning-page .board-best h3 {margin:0;font-family:var(--serif,serif);font-size:clamp(1.6rem,2.8vw,2.45rem);line-height:1.25;letter-spacing:-.05em;color:var(--learn-ink);text-wrap:balance}
