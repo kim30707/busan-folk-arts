@@ -183,7 +183,7 @@ function render(c) {
   throw new Error('Unmapped page: ' + c.slug);
 }
 
-// A deployment can refresh the search-readable price snapshot from the public fee feed.
+// Public pages use the office’s published copy. Operational rates are read only in authenticated screens.
 let siteContent=[];
 function modifiedDate(slug,lang){
   let latest=pageModified(slug)||'';
@@ -196,20 +196,10 @@ function modifiedDate(slug,lang){
 }
 if (process.env.SYNC_FEES === '1') {
   const resp=await fetch(connection.publicApi,{signal:AbortSignal.timeout(30000)});
-  if (!resp.ok) throw Error('Cannot read public prices: '+resp.status);
+  if (!resp.ok) throw Error('Cannot read published office content: '+resp.status);
   const data=await resp.json();
-  if(data.service!=='busan-folk-arts'||!data.ok||!Array.isArray(data.prices))throw Error('Unexpected public price response');
-  siteContent=Array.isArray(data.content)?data.content:[];
-  const byKey=new Map(data.prices.map(row=>[row.key,row]));
-  for(const item of fees) {
-    const live=byKey.get(item.key);
-    if(!live)throw Error('Missing public price '+item.key);
-    for(const key of ['admission','invitation']) {
-      if(live[key]!==''&&!/^\d{1,10}$/.test(live[key]))throw Error('Invalid fee '+item.key);
-      if(live[key]!==''||item[key]!==null)item[key]=live[key]===''?'':Number(live[key]);
-    }
-    item.note=[live.note,live.noteEn||live.note];
-  }
+  if(data.service!=='busan-folk-arts'||!data.ok||!Array.isArray(data.content))throw Error('Unexpected public content response');
+  siteContent=data.content;
 }
 let venueDates = JSON.parse(await readFile(join(root,'src/content/venue-calendar.json'),'utf8'));
 if (process.env.SYNC_VENUE === '1') {

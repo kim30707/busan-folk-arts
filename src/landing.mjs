@@ -47,7 +47,13 @@ function hero(c) {
     const picture = photo(c,image,{sizes:'100vw',high:i===0,decorative:true});
     return `<div class="lp-slide${i?'':' is-on'}" data-slide="${i}" data-art="${art}">${i ? `<template>${picture}</template>` : picture}</div>`;
   }).join('');
-  // The five traditions sit along the bottom of the photograph: each one shows its slide, the current one links to its page.
+  const panels = heroOrder.map(([art]) => ({
+    name:v(arts[art].name), intro:v(arts[art].line), href:art+'.html', label:t('공연 상세 보기','Performance details')
+  }));
+  panels.push({name:t('동래의 다섯 마당','The five arts of Dongnae'), intro:t('탈놀이와 춤, 풍물로 만나는 부산의 전통공연.','Meet Busan’s living traditions through masks, dance and percussion.'),
+    href:'traditions.html', label:t('다섯 공연 둘러보기','Explore the five traditions')});
+  const panelAttrs=i=>'data-hero-panel="'+(i===heroOrder.length?'news':i)+'"'+(i?' hidden':'');
+  const words=field=>panels.map((panel,i)=>`<span ${panelAttrs(i)}>${escape(panel[field])}</span>`).join('');
   const picks = heroOrder.map(([art],i) => {
     const name = v(arts[art].name), pre = c.t('동래','Dongnae ');
     const rest = name.startsWith(pre) ? name.slice(pre.length) : name;
@@ -55,7 +61,7 @@ function hero(c) {
       <button type="button" class="lp-mark" data-go="${i}" aria-pressed="${i===0}"><span class="lp-mark-bar" aria-hidden="true"><i></i></span>
         <span class="lp-mark-name">${name.startsWith(pre) ? `<span class="lp-mark-pre">${escape(pre)}</span>` : ''}${escape(rest)}</span>
         <span class="lp-mark-kind">${escape(v(arts[art].kind))} · ${escape(v(level(art)))}</span></button>
-      <a class="lp-now${i?'':' is-on'}" data-label="${i}" href="${art}.html"${i?' hidden':''}>${t('공연 상세 보기','Performance details')}<span aria-hidden="true">→</span><span class="lp-sr"> · ${escape(name)}</span></a>
+
     </div>`;
   }).join('');
   return `<section class="lp-hero" aria-labelledby="lp-title" data-hero>
@@ -64,13 +70,13 @@ function hero(c) {
     <div class="lp-wrap lp-hero-grid">
       <div class="lp-hero-copy">
         <p class="lp-kicker" data-enter="1"><span class="lp-bars" aria-hidden="true">${bars(toneDark)}</span>${escape(v(org))} · ${t('부산 동래','Dongnae, Busan')}</p>
-        <h1 id="lp-title" data-enter="2"><span class="lp-line"><span>${t('함께 보고 함께 노는','Watch, join and celebrate')}</span></span> <span class="lp-line"><span>${t('동래의 다섯 마당','the five arts of Dongnae')}</span></span></h1>
-        <p class="lp-lead" data-enter="3">${t('국가무형유산 동래야류부터 학춤·지신밟기·고무·한량춤까지, 1965년부터 이어 온 부산 동래의 전통공연입니다. 부산민속예술관에 보러 오셔도 좋고, 학교·축제·기업 행사로 모셔 가셔도 좋습니다.','From Dongnae Yaryu, a national intangible heritage, to the crane dance, Jisinbalgi, Gomu and Hallyangchum, kept in Busan since 1965. See them at the Busan Folk Arts Center, or invite them to your school, festival or company event.')}</p>
+        <h1 id="lp-title" data-enter="2">${words('name')}</h1>
+        <p class="lp-lead" data-enter="3">${words('intro')}</p>
         <div class="lp-actions" data-enter="4">
-          <a class="lp-btn lp-btn-red" href="inquire.html#calendar">${t('빈 날짜 확인하고 문의','Check dates & enquire')}<span aria-hidden="true">→</span></a>
-          <a class="lp-btn lp-btn-ghost" href="#finder">${t('행사별 추천 구성 보기','See formats by event')}</a>
+          ${panels.map((panel,i)=>`<a class="lp-btn lp-btn-red" ${panelAttrs(i)} href="${panel.href}">${escape(panel.label)}<span aria-hidden="true">→</span></a>`).join('')}
+          <a class="lp-btn lp-btn-ghost" href="inquire.html#calendar">${t('빈 날짜 확인하고 문의','Check dates & enquire')}</a>
         </div>
-        <a class="lp-visit-link" href="visit.html" data-enter="4">${t('부산민속예술관에서 공연 보기','See a performance at the Folk Arts Center')}<span aria-hidden="true">→</span></a>
+        <div class="lp-hero-links"><a class="lp-visit-link" href="#finder">${t('행사별 추천 구성','Formats by event')}</a><a class="lp-visit-link" href="theater.html">${t('송유당 공연·예매','Songyudang tickets')}</a></div>
       </div>
     </div>
     <div class="lp-wrap lp-picks" role="group" aria-label="${t('대표 공연 고르기','Choose a featured tradition')}" data-enter="5">${picks}</div>

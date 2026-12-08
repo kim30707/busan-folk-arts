@@ -5,9 +5,6 @@ import { calendarPanel } from './calendar-panel.mjs';
 import { trails } from './routes.mjs';
 import { learning, audiences } from './learning.mjs';
 
-// The session capacity in a fee note, such as "20명까지" or "정원 20명", lets the estimate count sessions.
-const capacity = text => (text.match(/정원 (\d+)명/) || text.match(/(\d+)명까지/) || [])[1] || '';
-
 export function enquiries(c,venueDates) {
  const {t,v}=c;
  const scenarios = Object.fromEntries(Object.entries(learning).map(([slug,entry])=>[slug,
@@ -22,7 +19,7 @@ export function enquiries(c,venueDates) {
  ${calendarPanel(c,venueDates)}
  <h2 id="enquiry-fields">${t('문의 내용','Enquiry details')}</h2><div class="form-grid">
  ${field(t('문의 유형','Enquiry type'),`<select name="program">${categories.map(([key,name])=>`<option value="${key}">${escape(name)}</option>`).join('')}</select>`)}
- ${field(t('세부 공연·체험','Performance or activity'),`<select name="offer"><option value="">${t('선택하세요','Choose if known')}</option>${fees.map(row=>`<option value="${row.key}" data-group="${feeGroup(row.key)}" data-cap="${capacity(row.note[0])}">${escape(v(row.name))}</option>`).join('')}</select>`)}
+ ${field(t('세부 공연·체험','Performance or activity'),`<select name="offer"><option value="">${t('선택하세요','Choose if known')}</option>${fees.map(row=>`<option value="${row.key}" data-group="${feeGroup(row.key)}">${escape(v(row.name))}</option>`).join('')}</select>`)}
  ${field(t('예상 인원','Estimated group size'),`<input name="attendees" maxlength="45" inputmode="numeric" placeholder="${t('예: 40명','e.g. 40')}">`)}
  ${field(t('공연 지역','Region'),`<select name="region"><option value="">${t('선택하세요','Choose')}</option><option value="busan">${t('부산 시내','Within Busan')}</option><option value="korea">${t('부산 밖 국내','Elsewhere in Korea')}</option><option value="abroad">${t('해외','Overseas')}</option></select>`)}
  <label class="field-check"><input type="checkbox" name="gear" value="1">${t('무대·음향·조명 등 장비가 필요해요','We need stage, sound or lighting equipment')}</label>

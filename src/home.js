@@ -30,7 +30,7 @@
     const news = hero.querySelector('[data-hero-news]');
     const art = [...hero.querySelectorAll('[data-slide]')];
     const marks = [...hero.querySelectorAll('[data-go]')];
-    const labels = [...hero.querySelectorAll('[data-label]')];
+    const panels = [...hero.querySelectorAll('[data-hero-panel]')];
     const duration = 6500;
     let lead = [], cards = [], slides = art.slice(), shown = '[]';
     // The news card stays on screen while the tradition slides run, until its close button is pressed.
@@ -38,7 +38,7 @@
     let stack = null, pinned = 0, dismissed = false;
     const closedKey = 'folkHeroNewsClosed';
     const closedIds = () => { try { return new Set(JSON.parse(sessionStorage.getItem(closedKey) || '[]')); } catch { return new Set(); } };
-    let current = 0, elapsed = 0, last = 0, visible = true;
+    let current = 0, requested = -1, selection = 0, elapsed = 0, last = 0, visible = true;
     const progress = (i) => (i < lead.length ? cards[i] : marks[i - lead.length]);
     const materialise = (i) => {
       const template = slides[i]?.querySelector('template');
@@ -48,13 +48,17 @@
       template.replaceWith(content);
     };
     async function show(i) {
-      if (i === current || !slides[i]) return;
+      if (i === requested || !slides[i]) return;
+      requested = i;
+      const version = ++selection;
       materialise(i);
       const img = slides[i].querySelector('img');
       if (img && !img.complete && img.decode) await img.decode().catch(() => {});
+      if (version !== selection) return;
       slides.forEach((slide, n) => slide.classList.toggle('is-on', n === i));
       const k = i - lead.length;
-      labels.forEach((label, n) => { label.hidden = n !== k; label.classList.toggle('is-on', n === k); });
+      const activePanel = k < 0 ? 'news' : String(k);
+      panels.forEach(panel => { panel.hidden = panel.dataset.heroPanel !== activePanel; });
       marks.forEach((mark, n) => { mark.setAttribute('aria-pressed', String(n === k)); mark.style.setProperty('--p', n === k ? 0 : 1); });
       if (k < 0) pinned = i;
       const on = cards.length ? (k < 0 ? i : Math.min(pinned, cards.length - 1)) : -1;
@@ -71,7 +75,7 @@
       if (!paused && visible && !document.hidden) {
         elapsed += step;
         progress(current)?.style.setProperty('--p', Math.min(elapsed / duration, 1));
-        if (elapsed >= duration) show((current + 1) % slides.length);
+        if (elapsed >= duration && requested === current) show((current + 1) % slides.length);
       }
       requestAnimationFrame(tick);
     }
@@ -178,7 +182,7 @@
       pinned = 0;
       holder.prepend(...lead); stack.prepend(...cards);
       slides = [...lead, ...art];
-      current = -1;
+      requested = -1; current = -1;
       show(0);
     }
     document.addEventListener('association-posts', ({ detail }) => {

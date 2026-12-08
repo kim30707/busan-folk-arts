@@ -69,6 +69,8 @@ html[lang="en"] .lp { --display: "Noto Serif KR", Georgia, "Times New Roman", se
   linear-gradient(90deg, rgba(10,11,14,.9) 0%, rgba(10,11,14,.62) 38%, rgba(10,11,14,.12) 72%, rgba(10,11,14,.3) 100%),
   linear-gradient(0deg, rgba(10,11,14,.95) 0%, rgba(10,11,14,.6) 22%, rgba(10,11,14,0) 50%); }
 .lp-hero-grid { display: grid; align-items: end; padding-block: clamp(4.5rem, 12vh, 8rem) clamp(2rem, 5vh, 3.4rem); }
+[data-hero-panel][hidden] { display: none !important; }
+.lp-hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.25rem; }
 .lp-hero-copy { max-width: 52rem; }
 .lp-kicker { display: flex; align-items: center; gap: .85rem; font-size: .95rem; font-weight: 600; letter-spacing: .01em; color: rgba(255,255,255,.88); margin-bottom: 1.6rem; }
 .lp-hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.5rem, 5.4vw, 5.25rem); line-height: 1.13; letter-spacing: -.045em; margin: 0; text-wrap: balance; }
@@ -401,7 +403,7 @@ html[lang="en"] .lp-art-vert { font-size: 1.15rem; letter-spacing: .04em; }
 .lp-cta-card p { color: rgba(255,255,255,.88); font-size: 1.08rem; }
 .lp-contact-lines { display: flex; flex-wrap: wrap; gap: 1rem 2.4rem; margin-top: 1rem; padding-top: 1.4rem; border-top: 1px solid var(--line-dark); width: 100%; }
 .lp-contact-lines a { display: grid; text-decoration: none; min-height: 44px; }
-.lp-contact-lines span { font-size: .78rem; color: rgba(255,255,255,.75); font-weight: 700; }
+.lp-contact-lines span { font-size: .78rem; color: #fff; font-weight: 700; }
 .lp-contact-lines b { font-size: 1.2rem; font-weight: 700; }
 .lp-contact-lines a:hover b { text-decoration: underline; }
 .lp-visit { display: grid; grid-template-rows: auto 1fr; border-radius: var(--radius); overflow: hidden; background: var(--paper-2); }

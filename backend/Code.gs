@@ -97,7 +97,7 @@ function doGet(e) {
       try { return json_({ok:true, service:'busan-folk-arts', poster:stagePoster_(e.parameter.id)}); }
       catch (err) { return json_({ok:false, code:err.message === 'NOT_FOUND' || err.message === 'INVALID' ? 'NOT_FOUND' : 'UNAVAILABLE'}); }
     }
-    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:prices_(), content:siteContent_(e && e.parameter && e.parameter.page), stage:publicShowsSafe_()});
+    return json_({ok:true, service:'busan-folk-arts', posts:publicFeed_(), prices:[], content:siteContent_(e && e.parameter && e.parameter.page), stage:publicShowsSafe_()});
   }
   catch (err) { return json_({ok:false,code:'UNAVAILABLE'}); }
 }

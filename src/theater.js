@@ -129,8 +129,16 @@
     if (language && validId(id) && !language.href.includes('?id=')) language.href = language.getAttribute('href').replace(/show(-S[A-F0-9]{12})?\.html.*$/, 'show.html?id=' + id);
     const sessionOf = key => (show && R.sessions(show) || []).find(x => x.key === key);
     function state(message) { const p = detailBox.querySelector('[data-book-state]'); if (p) p.textContent = message; }
+    const shortcut = document.querySelector('[data-show-shortcut]');
+    function bookingShortcut(available) {
+      if (!shortcut) return;
+      shortcut.setAttribute('href',available ? '#show-book' : 'theater.html');
+      shortcut.querySelector('[data-shortcut-label]').textContent = available ? (ko ? '회차 고르고 예매' : 'Choose & book') : (ko ? '공연 목록 보기' : 'See all shows');
+      shortcut.querySelector('[aria-hidden]').textContent = available ? '↑' : '→';
+    }
     function wire() {
       const open = R.sessions(show).filter(x => x.open);
+      bookingShortcut(Boolean(open.length && !detailBox.querySelector('[data-book-go]')?.disabled));
       if (!sessionOf(picked)?.open) picked = open.length === 1 ? open[0].key : '';
       detailBox.querySelectorAll('[data-session]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.session === picked)));
       if (picked && open.length > 1) state(fill(text.sessionPicked, { d: when(picked.slice(0, 10), picked.slice(11)) }));
@@ -166,6 +174,7 @@
         const data = await read({ view: 'stage', id });
         if (data.ok && data.show?.id === id) { show = data.show; today = data.today || today; render(); return; }
         if (data.code === 'NOT_FOUND') {
+          bookingShortcut(false);
           // An ended or withdrawn show keeps its page for reading but takes no bookings.
           if (show) { detailBox.querySelectorAll('[data-session], [data-book-go]').forEach(b => { b.disabled = true; }); state(text.gone); }
           else detailBox.innerHTML = '<div class="wrap section-pad"><p class="stage-empty">' + R.esc(text.notFound) + ' <a href="theater.html">' + R.esc(text.listName) + '</a></p></div>';

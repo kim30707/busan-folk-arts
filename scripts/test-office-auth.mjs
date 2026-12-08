@@ -139,7 +139,7 @@ test('a post marked for the home banner reaches the public feed with its photo; 
   assert.equal(f.ctx.doGet({parameter:{}}).posts.find(x=>x.ko==='송년 기획공연').banner,false);
 });
 
-test('a website editor can change a fee and page copy, and the public feed reads the saved values',()=>{
+test('the office saves rates privately and publishes only the edited page copy',()=>{
   const f=fixture({'공연요금':[[],['yaryu','동래야류','20000','2400000','조건','Terms','first']]});
   const auth=f.post({action:'office-web-login',password:f.password});
   const command=(operation,data)=>f.post({action:'office-web-command',session:auth.session,operation,data});
@@ -147,7 +147,9 @@ test('a website editor can change a fee and page copy, and the public feed reads
   assert.equal(command('adminPrice',price).ok,true);assert.equal(command('adminPrice',price).code,'CONFLICT');
   const item={page:'ko.index',field:'1234abcd1234abcd',kind:'text',value:'새 공연 안내',version:''};
   assert.equal(command('adminContent',item).ok,true);assert.equal(command('adminContent',item).code,'CONFLICT');
-  const live=f.ctx.doGet({parameter:{page:'ko.index'}});assert.equal(live.prices[0].admission,'12000');assert.equal(live.prices[0].invitation,'1800000');
+  const live=f.ctx.doGet({parameter:{page:'ko.index'}});assert.deepEqual(live.prices,[]);
+  const savedRate=command('adminLoad',{}).result.prices.find(row=>row.key==='yaryu');
+  assert.equal(savedRate.admission,'12000');assert.equal(savedRate.invitation,'1800000');
   assert.equal(live.content[0].value,item.value);assert.equal(live.inquiries,undefined);
   assert.equal(f.ctx.doGet({parameter:{page:'en.index'}}).content.length,0);
   assert.equal(command('adminContent',{...item,value:'',version:live.content[0].version}).ok,true);

@@ -144,7 +144,7 @@ function actionBar(c) {
   const {t} = c;
   return `<nav class="action-bar" aria-label="${t('빠른 문의','Quick contact')}"><a href="${tel}"><span class="ab-icon ab-call" aria-hidden="true"></span>${t('전화','Call')}</a>
     <a href="routes.html"><span class="ab-icon ab-trip" aria-hidden="true"></span>${t('연계 여행','Trips')}</a>
-    ${c.slug === 'show' ? `<a class="ab-primary" href="#show-book">${t('회차 고르고 예매','Choose & book')}<span aria-hidden="true">↑</span></a>`
+    ${c.slug === 'show' ? `<a class="ab-primary" data-show-shortcut href="theater.html"><span data-shortcut-label>${t('공연 목록 보기','See all shows')}</span><span aria-hidden="true">→</span></a>`
       : `<a class="ab-primary" href="inquire.html#calendar">${t('빈 날짜 보고 문의','Check dates & enquire')}<span aria-hidden="true">→</span></a>`}</nav>`;
 }
 
