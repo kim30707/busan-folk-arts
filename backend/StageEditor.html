@@ -1,0 +1,375 @@
+<style>
+/* The Songyudang show editor, shared by the performer groups' page (stage.html) and the office panel. */
+.se{display:grid;gap:1rem;margin:.4rem 0 1.4rem}
+.se h3{margin:0;font-size:1.15rem}
+.se fieldset{border:1px solid #d2dae4;border-radius:10px;padding:.8rem 1rem 1rem;margin:0;display:grid;gap:.75rem;min-width:0;background:#fff}
+.se legend{font-weight:700;padding:0 .35rem}
+.se .se-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem .9rem}
+.se label{display:grid;gap:.25rem;margin:0;font-weight:600;font-size:.93rem;align-content:start}
+.se label small,.se .se-help{font-weight:400;color:#526077;font-size:.85rem;line-height:1.45}
+.se .se-help{margin:0}
+.se input,.se select,.se textarea{width:100%;max-width:100%}
+.se textarea{min-height:5.5rem;resize:vertical}
+.se .se-check{display:flex;align-items:center;gap:.5rem;font-weight:500}
+.se .se-check input{width:1.15rem;height:1.15rem;min-height:0;flex:none}
+.se .se-row-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.se .se-sessions{display:grid;gap:.45rem}
+.se .se-session{display:grid;grid-template-columns:minmax(9.5rem,12rem) minmax(7rem,9rem) 1fr auto;gap:.5rem;align-items:center}
+.se .se-session small{color:#526077;font-size:.85rem}
+.se .se-session small.on{color:#1f6b45;font-weight:700}
+.se .se-plan-scroll{overflow-x:auto;border:1px solid #d2dae4;border-radius:10px;background:#f7f9fc;padding:.4rem .4rem .8rem}
+.se .se-stage{width:min(70%,20rem);margin:.3rem auto .9rem;padding:.25rem 0;border-radius:0 0 40% 40%/0 0 100% 100%;background:#dfe6ef;color:#526077;text-align:center;font-size:.78rem;font-weight:700;letter-spacing:.3em}
+.se .se-plan{--seat:1.7rem;display:grid;grid-template-columns:1.3rem repeat(var(--blocks),max-content) 1.3rem;column-gap:.9rem;row-gap:.25rem;width:max-content;margin:0 auto;align-items:center}
+.se .se-plan .rl{font-size:.72rem;font-weight:700;color:#526077;text-align:center}
+.se .se-plan .blk{display:flex;gap:.2rem}
+.se .se-plan .blk.first{justify-content:flex-end}.se .se-plan .blk.mid{justify-content:center}.se .se-plan .blk.last{justify-content:flex-start}
+.se .se-plan button{width:var(--seat);height:var(--seat);min-height:0!important;padding:0!important;border:1px solid #9fb3c8;border-radius:6px 6px 3px 3px;background:#fff;color:#172337;font-size:.66rem;font-variant-numeric:tabular-nums;cursor:pointer}
+.se .se-plan button.off{background:repeating-linear-gradient(135deg,#eceff3 0 4px,#fff 4px 8px);color:#9aa3b0;border-style:dashed}
+.se .se-plan button.sold,.se .se-plan button.sold:disabled{background:#284caa;border-color:#284caa;color:#fff;opacity:1;cursor:default}
+.se .se-plan .wheel{width:var(--seat);height:var(--seat);display:grid;place-items:center;border:1px dashed #9fb3c8;border-radius:6px;color:#526077;font-size:.8rem}
+.se .se-images{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-start}
+.se .se-image{display:grid;gap:.35rem;width:7.2rem;font-size:.8rem;color:#526077}
+.se .se-image figure{margin:0;aspect-ratio:3/4;border:1px solid #d2dae4;border-radius:6px;background:#eef2f6;overflow:hidden;display:grid;place-items:center;text-align:center;padding:.2rem}
+.se .se-image figure img{width:100%;height:100%;object-fit:cover}
+.se .se-image.detail figure img{object-fit:cover;object-position:top}
+.se .se-image button{min-height:34px;padding:.25rem .5rem;font-size:.82rem}
+.se .se-foot{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.se .se-error{color:#b3261e;font-weight:700;margin:0}
+@media (max-width:620px){.se .se-session{grid-template-columns:1fr 1fr}.se .se-session small{grid-column:1/2}.se .se-plan{--seat:1.5rem;column-gap:.6rem}}
+</style>
+<script>
+/* One editor for a Songyudang show, with the details a ticket site gives: sessions, genre, running time, age, cast,
+   presenters, the seat plan (the theatre's real plan or a plain grid), price and the group's account, notices,
+   discounts, refund rules, the poster and detail pictures. The page that opens it supplies the calls to the server. */
+window.StageEditor = (function () {
+  'use strict';
+  var GENRES = ['전통연희', '무용', '국악', '음악', '연극', '어린이·가족', '기타'];
+  // Songyudang as the association's seat plan draws it: rows of three blocks (left, centre, right), seats numbered
+  // along each row; row A is the thrust stage. The last row has two wheelchair spaces on the left, not sold online.
+  var HALL = [['B', [2, 9, 0]], ['C', [8, 10, 8]], ['D', [8, 12, 8]], ['E', [7, 13, 7]], ['F', [6, 14, 6]], ['G', [5, 15, 5]], ['H', [4, 16, 4]], ['I', [0, 17, 3]]];
+  var HALL_WHEELCHAIR = {row: 'I', count: 2};
+  var REFUND = '· 예매 취소는 공연 시작 전까지 홈페이지 ‘예매 확인·취소’에서 할 수 있습니다.\n· 입금한 관람료는 공연 단체가 환불합니다. 환불 기준: (예: 공연 하루 전까지 전액 환불, 당일 취소는 환불 불가)\n· 공연 단체 사정으로 공연이 취소되면 전액 환불합니다.';
+  var seatOrder = function (a, b) { return a.charCodeAt(0) - b.charCodeAt(0) || Number(a.slice(1)) - Number(b.slice(1)); };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function control(tag, name, value, attrs) {
+    var n = document.createElement(tag); n.name = name;
+    for (var k in (attrs || {})) if (k[0] !== '_' && attrs[k] != null && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    if (tag === 'select') (attrs && attrs._options || []).forEach(function (o) { n.append(new Option(o[1], String(o[0]))); });
+    if (value != null && value !== '') n.value = value;
+    return n;
+  }
+  function labelled(text, node, help) {
+    var l = el('label'); l.append(text);
+    if (help) l.append(' ', el('small', null, help));
+    l.append(node); return l;
+  }
+  function hallLines() { return HALL.map(function (x) { return {row: x[0], blocks: x[1].slice()}; }); }
+  function gridLines(rows, cols, aisles) {
+    var edges = [0].concat(aisles, [cols]), blocks = [];
+    for (var i = 1; i < edges.length; i++) blocks.push(edges[i] - edges[i - 1]);
+    var lines = [];
+    for (var r = 0; r < rows; r++) lines.push({row: String.fromCharCode(65 + r), blocks: blocks.slice()});
+    return lines;
+  }
+  function seatCount(lines) { return lines.reduce(function (n, l) { return n + l.blocks.reduce(function (a, b) { return a + b; }, 0); }, 0); }
+  function rowSize(lines, row) { var l = lines.find(function (x) { return x.row === row; }); return l ? l.blocks.reduce(function (a, b) { return a + b; }, 0) : 0; }
+
+  // The browser shrinks a picture to a JPEG under the server's limit (about 400 KB). A poster keeps its longest side
+  // within 1400 pixels; a long detail picture keeps a readable width and may run up to 6000 pixels tall.
+  async function shrink(file, detail) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 25 * 1024 * 1024) throw Error('POSTER_INVALID');
+    var bitmap = await createImageBitmap(file).catch(function () { throw Error('POSTER_INVALID'); });
+    var scale = detail ? Math.min(1, 1000 / bitmap.width, 6000 / bitmap.height) : Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    for (var round = 0; round < 7; round++) {
+      canvas.width = Math.max(40, Math.round(bitmap.width * scale)); canvas.height = Math.max(40, Math.round(bitmap.height * scale));
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (var q of [0.86, 0.78, 0.7, 0.62]) {
+        var url = canvas.toDataURL('image/jpeg', q), image = url.slice(url.indexOf(',') + 1);
+        if (image.length <= 530000) return {image: image, width: canvas.width, height: canvas.height, url: url};
+      }
+      scale *= 0.82;
+    }
+    throw Error('POSTER_INVALID');
+  }
+
+  /* o: {show, today, office, groups, notify, upload(small) -> id, image(id) -> Promise<src>, save(payload), close(), say(text, error)} */
+  function open(holder, o) {
+    var s = o.show || null, today = o.today || new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    var form = el('form', 'se'), busy = 0;
+    form.noValidate = true;
+    form.append(el('h3', null, s ? '공연 수정 · ' + s.title : (o.office ? '공연 직접 등록' : '새 공연 등록')));
+    var section = function (title, help) { var f = el('fieldset'); f.append(el('legend', null, title)); if (help) f.append(el('p', 'se-help', help)); form.append(f); return f; };
+    var grid = function (box) { var g = el('div', 'se-grid'); box.append(g); return g; };
+    var v = function (key, fallback) { return s && s[key] != null && s[key] !== '' ? s[key] : (fallback == null ? '' : fallback); };
+
+    /* Basic facts */
+    var basic = section('공연 기본 정보', '예매처의 공연 상세 페이지처럼 관객이 가장 먼저 보는 정보입니다. 장르·관람 연령·관람 시간은 공연 목록과 검색에도 나옵니다.');
+    var g1 = grid(basic);
+    if (o.office) {
+      var owner = control('select', 'groupId', v('groupId'), {_options: [['', '협회 (사무국)']].concat((o.groups || []).map(function (g) { return [g.id, g.name + (g.status === '중지' ? ' (중지)' : '')]; }))});
+      g1.append(labelled('관리 단체', owner, '예매 명단을 볼 수 있는 곳'));
+      g1.append(labelled('여는 단체 표시 이름', control('input', 'group', v('group'), {maxlength: 60}), '빈칸이면 관리 단체 이름'));
+    }
+    g1.append(labelled('공연명', control('input', 'title', v('title'), {maxlength: 120, required: true})));
+    g1.append(labelled('영문 공연명', control('input', 'titleEn', v('titleEn'), {maxlength: 160}), '선택'));
+    g1.append(labelled('장르', control('select', 'genre', v('genre'), {_options: [['', '고르세요']].concat(GENRES.map(function (g) { return [g, g]; }))})));
+    g1.append(labelled('관람 연령', control('input', 'age', v('age'), {maxlength: 40, placeholder: '예: 만 7세 이상, 전체 관람가'})));
+    g1.append(labelled('관람 시간', control('input', 'runtime', v('runtime'), {type: 'number', min: 1, max: 600, inputmode: 'numeric', placeholder: '분'}), '분 · 인터미션 포함'));
+    g1.append(labelled('인터미션', control('input', 'intermission', v('intermission'), {type: 'number', min: 0, max: 120, inputmode: 'numeric', placeholder: '없으면 비워 두기'}), '분'));
+    g1.append(labelled('장소', control('input', 'place', v('place', '부산민속예술관 송유당'), {maxlength: 80})));
+    g1.append(labelled('출연', control('input', 'cast', v('cast'), {maxlength: 400, placeholder: '예: 김OO, 이OO, OO풍물단'})));
+    g1.append(labelled('주최', control('input', 'host', v('host'), {maxlength: 120})));
+    g1.append(labelled('주관·기획', control('input', 'organizer', v('organizer'), {maxlength: 160})));
+    g1.append(labelled('공연 문의', control('input', 'contact', v('contact'), {maxlength: 120, placeholder: '관객이 연락할 전화 또는 이메일'}), '공연 페이지에 공개됩니다'));
+
+    /* Sessions */
+    var sessionBox = section('공연 회차', '같은 공연을 여러 날·여러 시간에 하면 회차를 추가하세요. 회차마다 좌석을 따로 팝니다. 예매가 있는 회차는 뺄 수 없습니다.');
+    var list = el('div', 'se-sessions'), addSession = el('button', null, '회차 추가'); addSession.type = 'button';
+    sessionBox.append(list, addSession);
+    var seatsEach = Number(s && s.seats) || 0;
+    var sessions = (s && Array.isArray(s.sessions) && s.sessions.length ? s.sessions : s ? [{date: s.date, time: s.time}] : [{date: '', time: ''}]).map(function (x) {
+      return {date: x.date || '', time: x.time || '', booked: s && x.left != null ? Math.max(0, seatsEach - x.left) : 0, saved: !!s, started: !!x.started};
+    });
+    function drawSessions() {
+      list.replaceChildren();
+      sessions.forEach(function (x, i) {
+        var row = el('div', 'se-session');
+        var date = control('input', 'sessionDate', x.date, {type: 'date', required: true, 'aria-label': (i + 1) + '회차 날짜'});
+        if (!(x.saved && x.date && x.date < today)) date.min = today;
+        var time = control('input', 'sessionTime', x.time, {type: 'time', required: true, 'aria-label': (i + 1) + '회차 시작 시각'});
+        date.oninput = function () { x.date = date.value; }; time.oninput = function () { x.time = time.value; };
+        var info = el('small', x.booked ? 'on' : '', x.started ? '지난 회차' + (x.booked ? ' · 예매 ' + x.booked + '석' : '') : x.booked ? '예매 ' + x.booked + '석' : (i + 1) + '회차');
+        var drop = el('button', 'danger', '빼기'); drop.type = 'button';
+        drop.disabled = sessions.length < 2 || x.booked > 0;
+        drop.title = x.booked ? '예매가 있는 회차는 뺄 수 없습니다' : '';
+        drop.onclick = function () { sessions.splice(i, 1); drawSessions(); };
+        row.append(date, time, info, drop); list.append(row);
+      });
+      addSession.disabled = sessions.length >= 20;
+    }
+    addSession.onclick = function () {
+      var last = sessions[sessions.length - 1] || {};
+      sessions.push({date: last.date || '', time: last.time || '', booked: 0, saved: false, started: false});
+      drawSessions(); list.lastChild.querySelector('input').focus();
+    };
+    drawSessions();
+
+    /* Booking settings */
+    var bookingBox = section('예매 설정');
+    var g2 = grid(bookingBox);
+    g2.append(labelled('공개 상태', control('select', 'state', v('state', '비공개'), {_options: [['비공개', '비공개'], ['공개', '공개']]})));
+    g2.append(labelled('예매', control('select', 'booking', v('booking', '받기'), {_options: [['받기', '받기'], ['마감', '마감']]})));
+    g2.append(labelled('티켓 오픈', control('input', 'opensAt', v('opensAt').replace(' ', 'T'), {type: 'datetime-local'}), '비워 두면 공개하는 즉시 예매를 받습니다'));
+    g2.append(labelled('1인 최대 매수', control('input', 'perMax', v('perMax', 4), {type: 'number', min: 1, max: 20, inputmode: 'numeric', required: true}), '이메일 하나당 · 회차마다'));
+    g2.append(labelled('예매 알림 받을 이메일', control('input', 'notify', s ? s.notify || '' : o.notify || '', {type: 'email', maxlength: 160, placeholder: '공연 담당자 이메일'}), '새 예매·취소 알림이 오고, 관객 답장도 이 주소로 옵니다'));
+
+    /* Seats */
+    var seatBox = section('좌석');
+    var g3 = grid(seatBox);
+    var mode = control('select', 'mode', v('mode', '선착순'), {_options: [['선착순', '선착순 (매수만 고름)'], ['지정석', '지정석 (좌석표에서 고름)']]});
+    g3.append(labelled('예매 방식', mode));
+    var capacity = control('input', 'capacity', s && s.mode !== '지정석' ? s.capacity : '', {type: 'number', min: 1, max: 2000, inputmode: 'numeric'});
+    var held = control('input', 'held', s && s.mode !== '지정석' ? s.held : 0, {type: 'number', min: 0, max: 2000, inputmode: 'numeric'});
+    var capLabel = labelled('회차당 좌석 수', capacity), heldLabel = labelled('막아 둘 좌석', held, '초대석·음향석 등');
+    g3.append(capLabel, heldLabel);
+    var layout = s && s.layout || null;
+    var kinds = [['songyudang', '송유당 실제 좌석 (187석)'], ['grid', '직접 만들기 (줄 수 × 한 줄 좌석 수)']];
+    if (layout && !layout.hall && !layout.grid) kinds.push(['custom', '지금 좌석표 그대로']);
+    var kind = control('select', 'planKind', layout ? (layout.hall ? 'songyudang' : layout.grid ? 'grid' : 'custom') : 'songyudang', {_options: kinds});
+    var kindLabel = labelled('좌석표', kind);
+    var rows = control('input', 'rows', layout && layout.grid ? layout.grid.rows : '', {type: 'number', min: 1, max: 26, inputmode: 'numeric'});
+    var cols = control('input', 'cols', layout && layout.grid ? layout.grid.cols : '', {type: 'number', min: 1, max: 40, inputmode: 'numeric'});
+    var aisles = control('input', 'aisles', layout && layout.grid ? layout.grid.aisles.join(', ') : '', {maxlength: 40, inputmode: 'numeric'});
+    var gridLabels = [labelled('줄 수', rows, 'A열부터 · 최대 26줄'), labelled('한 줄 좌석 수', cols, '최대 40석'), labelled('통로 위치', aisles, '몇 번 좌석 뒤에 통로가 있는지 · 예: 4, 10')];
+    g3.append(kindLabel); gridLabels.forEach(function (l) { g3.append(l); });
+    var planBox = el('div');
+    var planHelp = el('p', 'se-help', '좌석을 누르면 팔지 않는 좌석(초대석·음향석·기둥 자리 등)으로 바뀌고, 다시 누르면 되돌아옵니다. 파란 좌석은 이미 예매된 자리라 바꿀 수 없습니다.');
+    var planScroll = el('div', 'se-plan-scroll'), plan = el('div', 'se-plan'), planSum = el('p', 'se-help');
+    plan.setAttribute('role', 'group'); plan.setAttribute('aria-label', '좌석표');
+    planScroll.append(el('p', 'se-stage', '무대'), plan); planBox.append(planHelp, planScroll, planSum); seatBox.append(planBox);
+    var off = new Set(layout && layout.blocked || []), sold = new Set();
+    (s && s.sessions || []).forEach(function (x) { (x.taken || []).forEach(function (t) { sold.add(t); }); });
+    function aisleList() {
+      var c = Math.floor(Number(cols.value) || 0);
+      return Array.from(new Set(String(aisles.value).split(/[^\d]+/).filter(Boolean).map(Number))).filter(function (n) { return n >= 1 && n < c; }).sort(function (a, b) { return a - b; }).slice(0, 8);
+    }
+    function lines() {
+      if (kind.value === 'songyudang') return hallLines();
+      if (kind.value === 'custom') return layout.lines;
+      var r = Math.min(26, Math.max(0, Math.floor(Number(rows.value) || 0))), c = Math.min(40, Math.max(0, Math.floor(Number(cols.value) || 0)));
+      return r && c ? gridLines(r, c, aisleList()) : [];
+    }
+    function drawPlan() {
+      var ls = lines();
+      off.forEach(function (x) { if (Number(x.slice(1)) > rowSize(ls, x[0])) off.delete(x); });
+      if (!ls.length) { plan.replaceChildren(); planSum.textContent = '줄 수와 한 줄 좌석 수를 넣으면 좌석표가 나옵니다.'; return; }
+      var width = ls[0].blocks.length, cells = [];
+      plan.style.setProperty('--blocks', width);
+      ls.forEach(function (line) {
+        cells.push(el('span', 'rl', line.row));
+        var n = 0;
+        line.blocks.forEach(function (size, b) {
+          var blk = el('div', 'blk ' + (b === 0 && width > 1 ? 'first' : b === width - 1 && width > 1 ? 'last' : 'mid'));
+          if (kind.value === 'songyudang' && line.row === HALL_WHEELCHAIR.row && b === 0)
+            for (var w = 0; w < HALL_WHEELCHAIR.count; w++) { var wc = el('span', 'wheel', '♿'); wc.title = '휠체어석 · 온라인 판매 안 함'; blk.append(wc); }
+          for (var i = 0; i < size; i++) {
+            n++;
+            var name = line.row + n, seat = el('button', sold.has(name) ? 'sold' : off.has(name) ? 'off' : '', String(n));
+            seat.type = 'button'; seat.dataset.seat = name; seat.disabled = sold.has(name);
+            seat.setAttribute('aria-label', line.row + '열 ' + n + '번' + (sold.has(name) ? ' · 예매됨' : off.has(name) ? ' · 팔지 않음' : ''));
+            blk.append(seat);
+          }
+          cells.push(blk);
+        });
+        cells.push(el('span', 'rl', line.row));
+      });
+      plan.replaceChildren.apply(plan, cells);
+      var total = seatCount(ls);
+      planSum.textContent = '좌석표 ' + total + '석 · 팔지 않는 좌석 ' + off.size + '석 · 예매 받을 좌석 ' + (total - off.size) + '석 (회차마다)' + (sold.size ? ' · 이미 예매된 좌석 ' + sold.size + '석' : '') +
+        (kind.value === 'songyudang' ? ' · 휠체어석 2석은 온라인으로 팔지 않습니다. 필요한 관객은 공연 문의로 연락하도록 안내해 주세요.' : '');
+    }
+    plan.onclick = function (e) {
+      var b = e.target.closest('button[data-seat]'); if (!b || b.disabled) return;
+      var name = b.dataset.seat; off.has(name) ? off.delete(name) : off.add(name); drawPlan();
+    };
+    rows.oninput = cols.oninput = aisles.oninput = drawPlan;
+    kind.onchange = function () { arrange(); };
+
+    /* Price */
+    var priceBox = section('관람료와 입금 계좌');
+    var g4 = grid(priceBox);
+    var price = control('input', 'price', v('price', 0), {type: 'number', min: 0, max: 1000000, step: 100, inputmode: 'numeric', required: true});
+    g4.append(labelled('1석 금액', price, '원 · 무료 공연은 0'));
+    var due = control('select', 'dueDays', String(v('dueDays', 3)), {_options: [[1, '1일 안'], [2, '2일 안'], [3, '3일 안'], [5, '5일 안'], [7, '7일 안'], [14, '14일 안']]});
+    var bank = control('input', 'bank', v('bank'), {maxlength: 30, placeholder: '예: 농협은행'});
+    var account = control('input', 'account', v('account'), {maxlength: 40, inputmode: 'numeric'});
+    var payee = control('input', 'holder', v('holder'), {maxlength: 40});
+    var paidLabels = [labelled('입금 기한', due, '예매한 날부터, 공연 시작 전까지'), labelled('은행', bank), labelled('계좌번호', account, '숫자와 - 만'), labelled('예금주', payee)];
+    paidLabels.forEach(function (l) { g4.append(l); });
+    var payNote = el('p', 'se-help', '관객은 공연 단체의 계좌로 직접 입금합니다. 계좌는 예매를 마친 관객에게만 화면과 메일로 보입니다. 입금을 확인하면 예매 명단에서 ‘입금 확인’을 눌러 주세요.');
+    priceBox.append(payNote);
+    priceBox.append(labelled('할인 정보', control('textarea', 'discount', v('discount'), {maxlength: 800, rows: 3, placeholder: '예: 경로·장애인 50% (현장에서 증빙 확인), 단체 10명 이상 문의'}), '선택 · 할인은 공연 단체가 입금·현장에서 직접 적용합니다'));
+
+    /* Details */
+    var detailBox = section('공연 상세', '공연 페이지의 탭에 그대로 나옵니다. 줄을 바꾸면 그대로 보입니다.');
+    detailBox.append(labelled('공연 소개', control('textarea', 'about', v('about'), {maxlength: 3000, rows: 7}), '줄거리, 볼거리, 단체 소개'));
+    detailBox.append(labelled('공지사항', control('textarea', 'notice', v('notice'), {maxlength: 1500, rows: 3}), '선택 · 입장 시각, 촬영 금지 등'));
+    detailBox.append(labelled('관람 안내·티켓 수령', control('textarea', 'guide', v('guide'), {maxlength: 1000, rows: 3}), '입장 방법, 주차, 공연장 찾아오는 길'));
+    var refund = control('textarea', 'refund', v('refund'), {maxlength: 1500, rows: 4});
+    var refundHelp = el('button', null, '예시 문구 넣기'); refundHelp.type = 'button';
+    refundHelp.onclick = function () { if (refund.value.trim() && !confirm('지금 적힌 취소·환불 규정을 예시 문구로 바꿀까요?')) return; refund.value = REFUND; refund.focus(); };
+    var refundLabel = labelled('취소·환불 규정', refund, '유료 공연은 꼭 적어 주세요. 예시의 괄호 부분은 단체 기준으로 고쳐 주세요.');
+    detailBox.append(refundLabel, refundHelp);
+
+    /* Pictures */
+    var pictureBox = section('포스터와 상세 이미지', 'JPG·PNG를 고르면 올릴 때 자동으로 줄여 저장합니다. 아이 얼굴이 크게 나온 사진은 보호자 동의를 받은 것만 올려 주세요.');
+    var poster = s && s.poster || '', images = (s && s.images || []).slice();
+    var posterCard = el('div', 'se-image'), posterFigure = el('figure'), posterFile = control('input', 'posterFile', '', {type: 'file', accept: 'image/jpeg,image/png,image/webp', 'aria-label': '포스터 이미지 고르기'});
+    var posterClear = el('button', 'danger', '포스터 빼기'); posterClear.type = 'button';
+    posterCard.append(el('b', null, '포스터'), posterFigure, posterFile, posterClear);
+    var detailWrap = el('div', 'se-images');
+    var imageAdd = control('input', 'imageFile', '', {type: 'file', accept: 'image/jpeg,image/png,image/webp', 'aria-label': '상세 이미지 추가'});
+    var row = el('div', 'se-images'); row.append(posterCard);
+    var detailCol = el('div'); detailCol.style.display = 'grid'; detailCol.style.gap = '.4rem';
+    detailCol.append(el('b', null, '상세 이미지 (4장까지)'), detailWrap, labelled('상세 이미지 추가', imageAdd, '공연 소개 아래에 차례로 나옵니다'));
+    row.append(detailCol); pictureBox.append(row);
+    var banner = control('input', 'banner', '', {type: 'checkbox'}); banner.checked = !!(s && s.banner);
+    var bannerLine = el('label', 'se-check'); bannerLine.append(banner, '홈페이지 첫 화면 배너에 올리기 (공개 상태일 때만)');
+    pictureBox.append(bannerLine);
+    function paint(figure, id, alt) {
+      figure.replaceChildren(id ? '불러오는 중' : '없음');
+      if (!id) return;
+      Promise.resolve(o.image(id)).then(function (src) {
+        if (!src) { figure.replaceChildren('불러오지 못함'); return; }
+        var img = el('img'); img.alt = alt; img.src = src; figure.replaceChildren(img);
+      });
+    }
+    function drawPictures() {
+      paint(posterFigure, poster, '포스터 미리 보기'); posterClear.hidden = !poster;
+      detailWrap.replaceChildren();
+      images.forEach(function (id, i) {
+        var card = el('div', 'se-image detail'), fig = el('figure'), drop = el('button', 'danger', '빼기'), up = el('button', null, '앞으로');
+        drop.type = up.type = 'button'; up.hidden = i === 0;
+        drop.onclick = function () { images.splice(i, 1); drawPictures(); };
+        up.onclick = function () { images.splice(i - 1, 0, images.splice(i, 1)[0]); drawPictures(); };
+        paint(fig, id, (i + 1) + '번째 상세 이미지');
+        var acts = el('div', 'se-row-actions'); acts.append(up, drop);
+        card.append(fig, acts); detailWrap.append(card);
+      });
+      if (!images.length) detailWrap.append(el('p', 'se-help', '아직 없습니다.'));
+      imageAdd.disabled = images.length >= 4;
+    }
+    async function uploadPicture(input, detail) {
+      var file = input.files[0]; if (!file) return '';
+      busy++; submit.disabled = true; o.say('이미지를 줄여 올리는 중…');
+      try {
+        var small = await shrink(file, detail);
+        var id = await o.upload({image: small.image, width: small.width, height: small.height}, small.url);
+        o.say('이미지를 올렸습니다. ‘저장’을 눌러야 공연에 붙습니다.');
+        return id;
+      } catch (e) { o.say(e, true); return ''; }
+      finally { input.value = ''; busy--; submit.disabled = busy > 0; }
+    }
+    posterFile.onchange = async function () { var id = await uploadPicture(posterFile, false); if (id) { poster = id; drawPictures(); } };
+    imageAdd.onchange = async function () { var id = await uploadPicture(imageAdd, true); if (id && images.length < 4) { images.push(id); drawPictures(); } };
+    posterClear.onclick = function () { poster = ''; drawPictures(); };
+    drawPictures();
+
+    /* Showing only what applies */
+    function arrange() {
+      var chosen = mode.value === '지정석', paid = Number(price.value) > 0, custom = kind.value === 'grid';
+      capLabel.hidden = heldLabel.hidden = chosen; capacity.required = !chosen;
+      kindLabel.hidden = planBox.hidden = !chosen;
+      gridLabels.forEach(function (l) { l.hidden = !chosen || !custom; }); rows.required = cols.required = chosen && custom;
+      paidLabels.forEach(function (l) { l.hidden = !paid; }); payNote.hidden = !paid;
+      bank.required = account.required = payee.required = paid;
+      if (chosen) drawPlan();
+    }
+    mode.onchange = arrange; price.oninput = arrange;
+    arrange();
+
+    var error = el('p', 'se-error'); error.setAttribute('role', 'alert');
+    var foot = el('div', 'se-foot'), submit = el('button', 'primary', '저장'), close = el('button', null, '닫기');
+    submit.type = 'submit'; close.type = 'button'; close.onclick = function () { o.close(); };
+    foot.append(submit, close); form.append(error, foot);
+    function fail(text, node) { error.textContent = text; if (node) { node.focus(); node.scrollIntoView({block: 'center'}); } return false; }
+    form.onsubmit = async function (e) {
+      e.preventDefault(); error.textContent = '';
+      if (busy) return;
+      var bad = Array.from(form.elements).find(function (x) { return x.willValidate && !x.checkValidity() && !x.closest('[hidden]'); });
+      if (bad) { bad.reportValidity(); return fail('빨간 칸이나 비어 있는 필수 칸을 확인해 주세요.', bad); }
+      var keys = sessions.map(function (x) { return x.date + ' ' + x.time; });
+      if (new Set(keys).size !== keys.length) return fail('같은 날짜·시각의 회차가 두 번 들어 있습니다.', list.querySelector('input'));
+      var stale = sessions.find(function (x) { return x.date < today && !x.saved; });
+      if (stale) return fail('새로 넣는 회차는 오늘 이후 날짜로 골라 주세요.', list.querySelector('input'));
+      var chosen = mode.value === '지정석', d = Object.fromEntries(new FormData(form));
+      if (!chosen && Number(held.value || 0) >= Number(capacity.value)) return fail('막아 둘 좌석이 회차당 좌석 수보다 많거나 같습니다.', held);
+      var ls = chosen ? lines() : [];
+      if (chosen && seatCount(ls) - off.size < 1) return fail('예매 받을 좌석이 한 석도 없습니다. 좌석표를 확인해 주세요.', kind);
+      var layoutValue = '';
+      if (chosen) {
+        var blocked = Array.from(off).sort(seatOrder);
+        layoutValue = JSON.stringify(kind.value === 'grid' ? {rows: Number(rows.value), cols: Number(cols.value), aisles: aisleList(), blocked: blocked}
+          : {v: 2, hall: kind.value === 'songyudang' ? 'songyudang' : '', lines: ls, blocked: blocked});
+      }
+      var payload = {id: s ? s.id : '', version: s ? s.version : '', title: d.title, titleEn: d.titleEn, genre: d.genre, age: d.age, runtime: d.runtime,
+        intermission: d.intermission, place: d.place, cast: d.cast, host: d.host, organizer: d.organizer, contact: d.contact,
+        sessions: sessions.map(function (x) { return {date: x.date, time: x.time}; }), state: d.state, booking: d.booking, opensAt: d.opensAt || '',
+        perMax: d.perMax, notify: (d.notify || '').trim(), mode: d.mode, capacity: chosen ? '' : d.capacity, held: chosen ? '' : d.held || '0', layout: layoutValue,
+        price: d.price || '0', dueDays: d.dueDays, bank: d.bank || '', account: d.account || '', holder: d.holder || '', discount: d.discount,
+        about: d.about, notice: d.notice, guide: d.guide, refund: d.refund, poster: poster, images: images.slice(), banner: banner.checked ? '예' : ''};
+      if (o.office) { payload.groupId = d.groupId; payload.group = d.group; }
+      if (Number(payload.price) > 0 && !payload.refund.trim() && !confirm('유료 공연인데 취소·환불 규정이 비어 있습니다. 그대로 저장할까요?')) return fail('취소·환불 규정을 적어 주세요.', refund);
+      submit.disabled = true;
+      try { await o.save(payload); }
+      catch (err) { var said = o.say(err, true); error.textContent = typeof said === 'string' ? said : '저장하지 못했습니다.'; }
+      finally { submit.disabled = busy > 0; }
+    };
+    holder.replaceChildren(form);
+    form.elements.title.focus({preventScroll: true});
+    return form;
+  }
+  return {open: open, genres: GENRES, hall: HALL, seatOrder: seatOrder};
+})();
+</script>

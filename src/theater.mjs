@@ -1,18 +1,28 @@
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { board, email, hall, phone, tel } from './catalog.mjs';
 import { escape, photo } from './layout.mjs';
 
+// The card and show-page renderer the browser also runs (src/show-render.js), loaded here for the static pages.
+const renderer = {};
+vm.runInNewContext(readFileSync(new URL('./show-render.js', import.meta.url), 'utf8'), renderer);
+export const ShowRender = renderer.ShowRender;
+
 // Songyudang, the theatre of the Busan Folk Arts Center. Groups that hire it put up their shows here (association
 // call, 7 December 2026); each show books first come or by chosen seat, free or paid by bank transfer to the group,
-// and the audience books with an email address. Hire facts are taken from the association's own notice of hire
+// and the audience books with an email address. The tickets page lists the shows as ticket sites do (poster cards with
+// D-day and sale state) and every show has its own page with the details, sessions and booking (9 December 2026). Hire facts are taken from the association's own notice of hire
 // forms and rules (form library, post 36).
 export const stageConsent = '2026-12-09.2';
 export const hireForms = board('reference', 36);
 export const venueSchedule = board('schedule');
 
-export function theaterContent(c, venueDates) {
-  const {t,v} = c;
-  const field = (label, control, full = false) => `<label class="field${full ? ' full' : ''}"><span>${escape(label)}</span>${control}</label>`;
-  const text = {
+const field = (label, control, full = false) => `<label class="field${full ? ' full' : ''}"><span>${escape(label)}</span>${control}</label>`;
+
+// Words the page script needs on both the ticket page and the hire page.
+function stageText(c) {
+  const {t} = c;
+  return {
     loading:t('공연 목록을 불러오는 중입니다…','Loading shows…'),
     none:t('지금 예매를 받는 송유당 공연이 없습니다. 새 공연이 올라오면 여기와 첫 화면에 나옵니다.','No Songyudang shows are taking bookings right now. New shows appear here and on the home page.'),
     failed:t('공연 목록을 불러오지 못했습니다. 잠시 후 새로고침하거나 사무국에 전화해 주세요.','The show list could not be loaded. Refresh in a moment or call the office.'),
@@ -56,7 +66,68 @@ export function theaterContent(c, venueDates) {
     busyDay:t('행사·대관 있음','Booked'), check:t('정기점검','Maintenance'), open:t('문의 가능','Ask'), past:t('지난 날','Past'),
     month:t('{y}년 {m}월','{m}/{y}'), locale:t('ko-KR','en-GB'),
     stale:t('예술관 행사표 확인일 {d}. 최신 일정은 사무국에 확인해 주세요.','Schedule checked {d}. Confirm the latest dates with the office.'),
+    // The show list and show pages (src/show-render.js).
+    weekdays:c.lang === 'ko' ? ['일','월','화','수','목','금','토'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    running:t('공연 중','On now'), dday:'D-DAY', onSale:t('예매 중','On sale'), opensAt:t('{d} 오픈','Opens {d}'), soonShort:t('오픈 예정','Opening soon'),
+    sessions:t('{n}회','{n} sessions'), minutes:t('{n}분','{n} min'), intermission:t('인터미션 {n}분','{n}-min interval'), posterAlt:t(' 포스터',' poster'),
+    period:t('공연 기간','Dates'), placeLabel:t('공연 장소','Venue'), runtimeLabel:t('관람 시간','Running time'), ageLabel:t('관람 연령','Age'),
+    priceLabel:t('관람료','Price'), transfer:t('단체 계좌 입금','paid by bank transfer'), way:t('예매 방식','Booking'), opens:t('티켓 오픈','Tickets open'),
+    presenter:t('공연 단체','Presented by'), host:t('주최','Host'), organizer:t('주관·기획','Organiser'), contact:t('공연 문의','Show enquiries'), cast:t('출연','Cast'),
+    directions:t('오시는 길','Directions'), bookBox:t('회차 선택','Choose a session'), pickSession:t('관람할 회차를 고르세요.','Choose a session.'),
+    pastSession:t('지난 회차','Past'), lookupLink:t('예매 확인·취소','Check or cancel a booking'),
+    tabsLabel:t('공연 상세 정보','Show details'), tabInfo:t('공연 정보','About'), tabNotice:t('공지사항','Notices'), tabDiscount:t('할인 정보','Discounts'),
+    tabGuide:t('관람 안내','Visiting'), tabRefund:t('취소·환불 규정','Cancellation and refunds'), tabSeller:t('판매자 정보','Seller'),
+    noAbout:t('공연 단체가 아직 소개를 올리지 않았습니다.','The group has not added a description yet.'), noDiscount:t('할인 정보가 없습니다.','No discounts are offered.'),
+    detailImage:t('{t} 상세 이미지 {n}','{t}, detail {n}'),
+    guideChosen:t('지정석 공연입니다. 예매할 때 좌석표에서 좌석을 고릅니다.','Seats are chosen on the seat plan when you book.'),
+    guideFirst:t('선착순 공연입니다. 예매는 매수로 받고, 자리는 공연 단체의 현장 안내를 따릅니다.','First come: you book a number of seats and the group seats you on the day.'),
+    guidePaid:t('유료 공연은 예매 뒤 안내받은 공연 단체 계좌로 {n}일 안에 입금하고, 단체가 입금을 확인하면 예매가 확정됩니다.','Pay the group’s account within {n} days of booking; the booking is confirmed once the group sees the transfer.'),
+    wheelchair:t('송유당 휠체어석은 온라인으로 판매하지 않습니다. 필요하시면 공연 문의로 연락해 주세요.','Wheelchair spaces are not sold online; please contact the group.'),
+    guideMail:t('예매·입금·취소 안내는 예매할 때 적은 이메일로 갑니다.','Booking, payment and cancellation notices go to the email you book with.'),
+    guideVisit:t('부산민속예술관 오시는 길과 주차 안내 보기','Directions and parking for the Busan Folk Arts Center'),
+    refundCancel:t('예매 취소는 공연 시작 전까지 ‘예매 확인·취소’에서 예매번호와 이메일로 할 수 있습니다.','Cancel before the show starts under “Check or cancel a booking” with your reference and email.'),
+    refundPaid:t('입금한 관람료의 환불은 공연을 여는 단체가 처리합니다. 위 규정을 따르고, 규정이 없으면 공연 단체에 문의해 주세요.','Refunds of paid tickets are handled by the presenting group under the rules above; ask the group if none are given.'),
+    platform:t('예매 접수','Booking desk'), platformName:t('부산민속예술보존협회 홈페이지','Busan Folklore Conservation Association website'),
+    sellerNote:t('공연 내용과 관람료·환불은 공연을 여는 단체가 책임지고, 협회는 송유당 공연의 예매 접수를 돕습니다.','The presenting group is responsible for the show, the price and refunds; the association runs the booking desk for Songyudang shows.'),
+    crumb:t('현재 위치','Breadcrumb'), home:t('홈','Home'), listName:t('공연안내·예매','Shows & tickets'),
+    gone:t('이 공연은 끝났거나 내려가 지금은 예매를 받지 않습니다.','This show has ended or is no longer listed, so it is not taking bookings.'),
+    loadingShow:t('공연 정보를 불러오는 중입니다…','Loading the show…'),
+    notFound:t('공연을 찾지 못했습니다. 공연이 끝났거나 내려갔을 수 있습니다.','Show not found. It may have ended or been taken down.'),
+    filterAll:t('전체','All'), filterOpen:t('예매 중','On sale'), filterSoon:t('오픈 예정','Opening soon'), filterFree:t('무료','Free'),
+    noneFiltered:t('고른 조건에 맞는 공연이 없습니다.','No shows match.'),
+    soon:t('아직 티켓 오픈 전입니다. 오픈 시각 뒤에 다시 예매해 주세요.','Tickets are not on sale yet. Try again after they open.'),
+    sessionPicked:t('{d} 회차를 골랐습니다.','{d} chosen.'),
+    mapSlide:t('좌석표를 옆으로 밀면 양쪽 좌석이 보입니다.','Slide the plan sideways to see the side blocks.'),
   };
+}
+const json = value => JSON.stringify(value).replace(/</g,'\\u003c');
+const textScript = c => `<script type="application/json" id="stage-text">${json(stageText(c))}</script>`;
+
+// Which shows have a page made by the build, and where their pictures are: pages of later shows are drawn live.
+// stage: {today, shows, files:{pictureId:{src,width,height}}}, from the public show feed at build time.
+function builtScript(c, stage) {
+  return `<script type="application/json" id="stage-built">${json({today:stage.today, ids:stage.shows.map(s => s.id), files:pictureFiles(c, stage)})}</script>`;
+}
+function pictureFiles(c, stage) {
+  const up = c.lang === 'en' ? '../' : '';
+  return Object.fromEntries(Object.entries(stage.files || {}).map(([id, f]) => [id, {...f, src:up + f.src}]));
+}
+// The shows the build read from the public feed (build.mjs sets them before the pages are drawn).
+let stageData = {today:'', shows:[], files:{}};
+export function useStage(data) { stageData = data; }
+
+// Korean show pages are made at build; English readers and shows newer than the build use the live page.
+export const showFile = id => 'show-' + id + '.html';
+function showHref(c, stage, show) { return c.lang === 'ko' && stage.shows.some(s => s.id === show.id) ? showFile(show.id) : 'show.html?id=' + show.id; }
+function renderOptions(c, stage) {
+  return {en:c.lang === 'en', today:stage.today, files:pictureFiles(c, stage), href:show => showHref(c, stage, show),
+    home:'index.html', list:'theater.html', visit:'visit.html', lookup:'theater.html#lookup'};
+}
+
+// The hire page: guide, the arts centre's calendar and the hire enquiry (split from the ticket page, 9 December 2026).
+export function rentalContent(c, venueDates) {
+  const {t,v} = c;
+  const text = stageText(c);
   const facts = [
     [t('대관 신청','How to apply'),t('대관신청서와 부대시설 사용 신청서를 작성해 이메일 또는 우편으로 접수합니다. 신청서에는 사용할 장소와 시간, 부대시설의 시간과 개수를 정확히 적어 주세요.','Fill in the hire form and the facilities form and send them by email or post, with the exact rooms, hours and equipment you need.')],
     [t('승인 뒤','After approval'),t('공연장 사용이 승인되면 대관료를 내고, 정해진 기간 안에 출연자의 공연장 안전교육 수료증을 제출합니다.','Once approved, pay the hire fee and send the performers’ venue-safety training certificates in time.')],
@@ -72,57 +143,13 @@ export function theaterContent(c, venueDates) {
     [t('승인·예매 열기','Approval and bookings'),t('승인 뒤 사무국이 공연 단체 아이디를 드리면 공연과 포스터를 올리고 예매를 받습니다. 무료·유료, 선착순·지정석을 고를 수 있습니다.','After approval the office gives you a group login to post the show and take bookings, free or paid, first come or by seat.')],
   ];
   const calendar = JSON.stringify({checked:venueDates.checked, ranges:venueDates.ranges}).replace(/</g,'\\u003c');
-  return `<div class="stage-page" data-stage-page>
-  <script type="application/json" id="stage-text">${JSON.stringify(text).replace(/</g,'\\u003c')}</script>
+  return `<div class="stage-page stage-page-hire" data-stage-page>
+  ${textScript(c)}
   <script type="application/json" id="stage-venue">${calendar}</script>
-  <section class="wrap section-pad stage-shows" id="shows" aria-labelledby="shows-title">
-    <div class="stage-head"><div><p class="overline">${t('송유당 공연 예매','Songyudang tickets')}</p><h2 id="shows-title">${t('지금 예매 받는 공연','Shows taking bookings')}</h2>
-      <p>${t('송유당을 대관한 단체의 공연을 예매합니다. 공연마다 무료·유료와 선착순·지정석 방식이 정해져 있고, 남은 좌석은 예매할 때마다 바로 줄어듭니다. 예매 안내는 적어 주신 이메일로 갑니다.','Shows by the groups who hire Songyudang. Each show is free or paid, first come or by chosen seat, and the seat count updates with every booking. Your booking details arrive by email.')}</p></div>
-      <a class="button outline" href="#lookup">${t('예매 확인·취소','Check or cancel')}</a></div>
-    <noscript><p class="stage-notice">${t('예매에는 자바스크립트가 필요합니다. 사무국 전화로 문의해 주세요.','Booking needs JavaScript. Please call the office.')}</p></noscript>
-    <div class="stage-list" data-stage-shows aria-live="polite" aria-busy="true"><p class="stage-empty">${escape(text.loading)}</p></div>
-  </section>
-
-  <dialog class="stage-dialog" id="stage-dialog" aria-labelledby="stage-dialog-title">
-    <form method="dialog" class="stage-close-form"><button class="stage-x" aria-label="${t('닫기','Close')}">×</button></form>
-    <form id="stage-book-form" class="stage-book">
-      <p class="overline" data-book-when></p><h2 id="stage-dialog-title" data-book-title></h2><p class="small" data-book-left></p>
-      <div class="stage-seatmap" data-book-map hidden>
-        <p class="small" data-map-help></p>
-        <div class="stage-map-scroll"><p class="stage-map-stage" aria-hidden="true">${escape(text.stage)}</p><div class="stage-map" data-map role="group" aria-label="${t('좌석표','Seat plan')}"></div></div>
-        <p class="stage-map-key" aria-hidden="true"><span class="is-free">${escape(text.keyFree)}</span><span class="is-mine">${escape(text.keyMine)}</span><span class="is-taken">${escape(text.keyTaken)}</span></p>
-      </div>
-      <div class="form-grid">
-        ${field(t('이름 (필수)','Name (required)'),'<input name="name" autocomplete="name" maxlength="30" required>')}
-        ${field(t('이메일 (필수 · 예매 안내를 받습니다)','Email (required · for your booking details)'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
-        ${field(t('휴대전화 (선택)','Mobile phone (optional)'),'<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000">')}
-        <label class="field" data-book-count><span>${t('매수','Seats')}</span><select name="count"></select></label>
-        <label class="field" data-book-payer hidden><span>${t('입금자명 (빈칸이면 이름)','Payer name (blank: your name)')}</span><input name="payer" maxlength="30"></label>
-      </div>
-      <p class="stage-total" data-book-total aria-live="polite"></p>
-      <label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-      <p class="small">${t('예매 확인과 공연 안내를 위해 이름과 이메일을 받고, 휴대전화 번호와 입금자명은 적은 경우에만 받습니다. 예매·입금·취소 안내는 이 이메일로 보냅니다. 예매 정보는 공연을 여는 단체와 협회 사무국이 함께 확인하고, 공연일로부터 30일이 지나면 삭제합니다.','We take your name and email to confirm the booking and tell you about the show; a phone number and payer name only if you give them. Booking, payment and cancellation notices go to this email. The presenting group and the association office both see your booking, and it is deleted 30 days after the show.')}</p>
-      <label class="consent"><input name="consent" type="checkbox" required>${t('예매를 위한 개인정보 수집·이용과 공연 단체 제공에 동의합니다 (필수).','I agree to the use of my details for this booking and to their sharing with the presenting group (required).')}</label>
-      <a class="text-link" href="privacy.html#stage">${t('개인정보 안내 보기','Read the privacy notice')}</a>
-      <div class="actions"><button type="submit" class="button vermilion" data-book-send>${t('무료 예매하기','Book free seats')}</button></div>
-      <div class="form-status" data-book-result role="status" tabindex="-1"></div>
-    </form>
-  </dialog>
-
-  <section class="wrap section-pad stage-lookup" id="lookup" aria-labelledby="lookup-title">
-    <div><h2 id="lookup-title">${t('예매 확인·취소','Check or cancel a booking')}</h2>
-      <p>${t('예매번호와 예매할 때 적은 이메일을 넣으세요. 입금 안내를 다시 보거나, 공연 시작 전까지 예매를 취소할 수 있습니다.','Enter your reference and the email you booked with to see your payment details again or cancel before the show starts.')}</p></div>
-    <form id="stage-lookup-form" hidden><div class="form-grid">
-      ${field(t('예매번호','Reference'),'<input name="receipt" autocomplete="off" maxlength="12" placeholder="SY" required>')}
-      ${field(t('이메일','Email'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
-    </div><div class="actions"><button type="submit" class="button ink">${t('예매 확인','Check booking')}</button></div>
-    <div class="form-status" data-lookup-result role="status" tabindex="-1"></div></form>
-  </section>
-
   <section class="stage-hire section-pad" id="rental" aria-labelledby="rental-title"><div class="wrap">
     <div class="stage-hire-intro">
       <div><p class="overline">${t('부산민속예술관 송유당','Songyudang, Busan Folk Arts Center')}</p><h2 id="rental-title">${t('송유당 대관 안내','Hiring Songyudang')}</h2>
-        <p>${t('송유당은 금강공원 안 부산민속예술관의 공연장입니다. 비어 있는 날을 확인하고 대관을 문의하세요. 승인된 공연은 이 페이지에서 무료 또는 유료 예매를 받을 수 있습니다.','Songyudang is the theatre of the Busan Folk Arts Center in Geumgang Park. Check the free days and ask about hiring; approved shows can take free or paid bookings on this page.')}</p>
+        <p>${t('송유당은 금강공원 안 부산민속예술관의 공연장입니다. 비어 있는 날을 확인하고 대관을 문의하세요. 승인된 공연은 홈페이지 공연 예매 페이지에서 무료 또는 유료 예매를 받을 수 있습니다.','Songyudang is the theatre of the Busan Folk Arts Center in Geumgang Park. Check the free days and ask about hiring; approved shows can take free or paid bookings on the tickets page.')}</p>
         <div class="actions"><a class="button vermilion" href="#hire-form">${t('대관 문의하기','Ask about hiring')}</a><a class="button outline" href="${escape(hireForms)}">${t('대관신청서 내려받기 (협회 서식자료실)','Hire forms (association form library)')} ↗</a></div></div>
       <figure class="stage-hire-photo">${photo(c,'hall',{sizes:'(max-width: 860px) 92vw, 40vw'})}<figcaption>${escape(v(hall))}</figcaption></figure>
     </div>
@@ -158,10 +185,100 @@ export function theaterContent(c, venueDates) {
     </section>
   </div></section>
 
+  <section class="wrap section-pad stage-groups" aria-labelledby="hired-title">
+    <div><h2 id="hired-title">${t('대관이 승인된 단체라면','Already approved to hire?')}</h2>
+      <p>${t('사무국이 드린 공연 단체 아이디로 로그인해 공연과 포스터를 올리면 공연 예매 페이지에 예매가 열립니다.','Sign in with the group login from the office and post your show; bookings open on the tickets page.')}</p></div>
+    <div class="actions"><a class="button ink" href="${c.lang === 'en' ? '../' : ''}stage.html">${t('공연 단체 로그인','Group sign-in')}</a><a class="button outline" href="theater.html">${t('공연 예매 페이지','Tickets page')}</a></div>
+  </section>
+</div>`;
+}
+
+// The booking dialog of a show page: session and seats are chosen on the page, then name and email here.
+function bookingDialog(c) {
+  const {t} = c;
+  const text = stageText(c);
+  return `  <dialog class="stage-dialog" id="stage-dialog" aria-labelledby="stage-dialog-title">
+    <form method="dialog" class="stage-close-form"><button class="stage-x" aria-label="${t('닫기','Close')}">×</button></form>
+    <form id="stage-book-form" class="stage-book">
+      <p class="overline" data-book-when></p><h2 id="stage-dialog-title" data-book-title></h2><p class="small" data-book-left></p>
+      <div class="stage-seatmap" data-book-map hidden>
+        <p class="small" data-map-help></p>
+        <div class="stage-map-scroll"><div class="stage-map-inner"><p class="stage-map-stage" aria-hidden="true">${escape(text.stage)}</p><div class="stage-map" data-map role="group" aria-label="${t('좌석표','Seat plan')}"></div></div></div>
+        <p class="stage-map-key" aria-hidden="true"><span class="is-free">${escape(text.keyFree)}</span><span class="is-mine">${escape(text.keyMine)}</span><span class="is-taken">${escape(text.keyTaken)}</span></p>
+      </div>
+      <div class="form-grid">
+        ${field(t('이름 (필수)','Name (required)'),'<input name="name" autocomplete="name" maxlength="30" required>')}
+        ${field(t('이메일 (필수 · 예매 안내를 받습니다)','Email (required · for your booking details)'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
+        ${field(t('휴대전화 (선택)','Mobile phone (optional)'),'<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000">')}
+        <label class="field" data-book-count><span>${t('매수','Seats')}</span><select name="count"></select></label>
+        <label class="field" data-book-payer hidden><span>${t('입금자명 (빈칸이면 이름)','Payer name (blank: your name)')}</span><input name="payer" maxlength="30"></label>
+      </div>
+      <p class="stage-total" data-book-total aria-live="polite"></p>
+      <label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="small">${t('예매 확인과 공연 안내를 위해 이름과 이메일을 받고, 휴대전화 번호와 입금자명은 적은 경우에만 받습니다. 예매·입금·취소 안내는 이 이메일로 보냅니다. 예매 정보는 공연을 여는 단체와 협회 사무국이 함께 확인하고, 공연일로부터 30일이 지나면 삭제합니다.','We take your name and email to confirm the booking and tell you about the show; a phone number and payer name only if you give them. Booking, payment and cancellation notices go to this email. The presenting group and the association office both see your booking, and it is deleted 30 days after the show.')}</p>
+      <label class="consent"><input name="consent" type="checkbox" required>${t('예매를 위한 개인정보 수집·이용과 공연 단체 제공에 동의합니다 (필수).','I agree to the use of my details for this booking and to their sharing with the presenting group (required).')}</label>
+      <a class="text-link" href="privacy.html#stage">${t('개인정보 안내 보기','Read the privacy notice')}</a>
+      <div class="actions"><button type="submit" class="button vermilion" data-book-send>${t('무료 예매하기','Book free seats')}</button></div>
+      <div class="form-status" data-book-result role="status" tabindex="-1"></div>
+    </form>
+  </dialog>
+
+`;
+}
+
+// The tickets page: poster cards of every show on sale or coming, look-up and cancel, and the group sign-in.
+export function theaterContent(c, stage = stageData) {
+  const {t} = c;
+  const text = stageText(c), options = renderOptions(c, stage);
+  const cards = stage.shows.map(show => ShowRender.card(show, text, options)).join('');
+  return `<div class="stage-page stage-page-tickets" data-stage-page>
+  ${textScript(c)}
+  ${builtScript(c, stage)}
+  <section class="wrap section-pad stage-shows" id="shows" aria-labelledby="shows-title">
+    <div class="stage-head"><div><p class="overline">${t('부산민속예술관 송유당','Songyudang, Busan Folk Arts Center')}</p><h2 id="shows-title">${t('송유당 공연','Shows at Songyudang')}</h2>
+      <p>${t('송유당에서 열리는 공연의 일정과 관람료, 남은 좌석을 확인하세요. 포스터를 누르면 공연 상세 정보와 회차가 나오고 바로 예매할 수 있습니다. 예매 안내는 적어 주신 이메일로 갑니다.','Dates, prices and seats left for every show at Songyudang. Open a poster for the details and sessions, and book there. Your booking details arrive by email.')}</p></div>
+      <a class="button outline" href="#lookup">${t('예매 확인·취소','Check or cancel')}</a></div>
+    <noscript><p class="stage-notice">${t('예매에는 자바스크립트가 필요합니다. 사무국 전화로 문의해 주세요.','Booking needs JavaScript. Please call the office.')}</p></noscript>
+    <div class="show-filters" data-show-filters role="group" aria-label="${t('공연 고르기','Filter shows')}" hidden></div>
+    <div class="show-grid" data-stage-shows aria-live="polite" aria-busy="true">${cards || `<p class="stage-empty">${escape(text.loading)}</p>`}</div>
+  </section>
+
+  <section class="wrap section-pad stage-lookup" id="lookup" aria-labelledby="lookup-title">
+    <div><h2 id="lookup-title">${t('예매 확인·취소','Check or cancel a booking')}</h2>
+      <p>${t('예매번호와 예매할 때 적은 이메일을 넣으세요. 입금 안내를 다시 보거나, 공연 시작 전까지 예매를 취소할 수 있습니다.','Enter your reference and the email you booked with to see your payment details again or cancel before the show starts.')}</p></div>
+    <form id="stage-lookup-form" hidden><div class="form-grid">
+      ${field(t('예매번호','Reference'),'<input name="receipt" autocomplete="off" maxlength="12" placeholder="SY" required>')}
+      ${field(t('이메일','Email'),'<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>')}
+    </div><div class="actions"><button type="submit" class="button ink">${t('예매 확인','Check booking')}</button></div>
+    <div class="form-status" data-lookup-result role="status" tabindex="-1"></div></form>
+  </section>
+
+  <section class="wrap section-pad stage-hire-link" aria-labelledby="hire-link-title">
+    <div><p class="overline">${t('송유당 대관','Hiring Songyudang')}</p><h2 id="hire-link-title">${t('송유당에서 공연을 여시려면','Want to put on a show here?')}</h2>
+      <p>${t('대관 일정 확인과 대관 문의는 따로 받습니다. 비어 있는 날을 보고 사무국에 문의해 주세요.','Hire dates and enquiries have their own page. Check the free days and ask the office.')}</p></div>
+    <a class="button vermilion" href="rental.html">${t('대관 문의 페이지로','Go to theatre hire')}</a>
+  </section>
+
   <section class="wrap section-pad stage-groups" id="groups" aria-labelledby="groups-title">
     <div><h2 id="groups-title">${t('송유당에서 공연하는 단체라면','For groups performing at Songyudang')}</h2>
       <p>${t('사무국이 드린 공연 단체 아이디로 로그인하면 공연 소개와 포스터를 올리고, 선착순·지정석과 관람료·입금 계좌를 정하고, 입금을 확인하고, 예매자 명단을 내려받을 수 있습니다. 예매가 들어오면 담당자 이메일로 알림이 갑니다.','Sign in with the group login from the office to post your show and poster, set first-come or chosen seats, the price and your bank account, confirm payments and download the audience list. Each booking sends an alert to your manager’s email.')}</p></div>
     <a class="button ink" href="${c.lang === 'en' ? '../' : ''}stage.html">${t('공연 단체 로그인','Group sign-in')}</a>
   </section>
+</div>`;
+}
+
+// A show page: the static page the build makes for each listed show, or the live page (show.html?id=) when show is
+// null. The page script draws the show again with live sessions and seats.
+export function showContent(c, show, stage = stageData) {
+  const text = stageText(c);
+  const body = show ? ShowRender.detail(show, text, renderOptions(c, stage))
+    : `<div class="wrap section-pad"><p class="stage-empty">${escape(text.loadingShow)}</p></div>`;
+  return `<div class="stage-page stage-page-show" data-stage-page data-show-page>
+  ${textScript(c)}
+  ${builtScript(c, stage)}
+  ${show ? `<script type="application/json" id="show-data">${json(show)}</script>` : ''}
+  <noscript><p class="wrap stage-notice">${c.t('예매에는 자바스크립트가 필요합니다. 사무국 전화로 문의해 주세요.','Booking needs JavaScript. Please call the office.')}</p></noscript>
+  <div data-show-detail>${body}</div>
+  ${bookingDialog(c)}
 </div>`;
 }

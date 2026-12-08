@@ -101,12 +101,22 @@
   },
   "theater": {
     "name": [
-      "송유당 공연 예매·대관",
-      "Songyudang tickets & hire"
+      "공연안내 및 예매",
+      "Shows & tickets"
     ],
     "desc": [
-      "부산민속예술관 송유당에서 열리는 공연을 예매하고(무료·유료, 선착순·지정석), 송유당 대관 일정을 확인해 문의하세요.",
-      "Book seats for shows at Songyudang, the Busan Folk Arts Center theatre (free or paid, first come or chosen seats), and check dates to hire it."
+      "부산민속예술관 송유당에서 열리는 전통연희·무용·국악 공연의 일정과 관람료, 남은 좌석을 보고 바로 예매하세요. 공연마다 상세 정보와 회차별 좌석이 있고, 예매 안내는 이메일로 갑니다.",
+      "Shows at Songyudang, the Busan Folk Arts Center theatre: dates, prices and seats left, with a page for each show and booking by session. Your booking details come by email."
+    ]
+  },
+  "rental": {
+    "name": [
+      "송유당 대관 문의",
+      "Hire Songyudang"
+    ],
+    "desc": [
+      "부산민속예술관 송유당 공연장의 대관 일정을 확인하고, 대관 절차와 이용 규칙을 본 뒤 사무국에 대관을 문의하세요.",
+      "Check the free dates at Songyudang, the Busan Folk Arts Center theatre, read how hiring works and the house rules, and send the office a hire enquiry."
     ]
   }
 }

@@ -12,7 +12,8 @@ on:
       - .github/workflows/pages.yml
   workflow_dispatch:
   schedule:
-    # Every three hours: office sheet fees, the venue calendar and new posts on the association's own website.
+    # Every three hours: office sheet fees, the venue calendar, new posts on the association's own website and the
+    # Songyudang shows groups put up, so each show gets its own page for search engines within three hours.
     - cron: '23 */3 * * *'
 permissions:
   contents: read
@@ -35,12 +36,13 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Build with the office sheet, the official venue schedule and the association's board
+      - name: Build with the office sheet, the official venue schedule, the association's board and Songyudang shows
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           SYNC_FEES: '1'
           SYNC_VENUE: '1'
           SYNC_BOARD: '1'
+          SYNC_STAGE: '1'
         run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

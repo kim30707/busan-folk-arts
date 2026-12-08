@@ -7,7 +7,7 @@ import { routeContent } from './routes.mjs';
 import { filmContent } from './films.mjs';
 import { exampleLinks } from './audience-guide.mjs';
 import { partnerContent } from './partners.mjs';
-import { theaterContent } from './theater.mjs';
+import { rentalContent, theaterContent } from './theater.mjs';
 
 function banner(c) {
   return `<header class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(c.v(org))}</p><h1>${escape(heading(c))}</h1><p>${escape(c.v(sections[c.slug].desc))}</p></div></header>`;
@@ -40,7 +40,8 @@ export function portal(c,venueDates) {
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;
     case 'partners': body=partnerContent(c);break;
-    case 'theater': body=theaterContent(c,venueDates);break;
+    case 'theater': body=theaterContent(c);break;
+    case 'rental': body=rentalContent(c,venueDates);break;
     default: throw Error('Unknown section '+c.slug);
   }
   return banner(c)+body;

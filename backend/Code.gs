@@ -1,7 +1,7 @@
 // Runtime.gs in the deployment supplies the private spreadsheet ID.
 const STATUS_ = ['접수','검토중','회신완료','종료'];
 const KINDS_ = ['공지','공연','교육'];
-// 'rental' is an enquiry about hiring Songyudang, sent from the theatre page.
+// 'rental' is an enquiry about hiring Songyudang, sent from the hire page (rental.html).
 const PROGRAMS_ = ['general','schools','experiences','outreach','festivals','venues','international','groups','visit','rental','yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
 const CONSENT_VERSION_ = '2026-12-06';
 
@@ -67,6 +67,7 @@ function prices_() {
 function adminPage_(preferredDate,challenge) {
   const view=HtmlService.createTemplateFromFile('Admin');
   view.monthCalendar=HtmlService.createHtmlOutputFromFile('MonthCalendar').getContent();
+  view.stageEditor=HtmlService.createHtmlOutputFromFile('StageEditor').getContent();
   view.officePanel=HtmlService.createHtmlOutputFromFile('OfficePanel').getContent();
   view.officeStyle=HtmlService.createHtmlOutputFromFile('OfficeStyle').getContent();
   view.initialDay='';
@@ -87,6 +88,10 @@ function doGet(e) {
   }
   try {
     if (view === 'availability') return json_({ok:true, service:'busan-folk-arts', calendar:publicCalendar_()});
+    if (view === 'stage' && e.parameter.id) {
+      try { return json_({ok:true, service:'busan-folk-arts', today:stageNow_().day, show:publicShow_(e.parameter.id)}); }
+      catch (err) { return json_({ok:false, code:err.message === 'NOT_FOUND' ? 'NOT_FOUND' : 'UNAVAILABLE'}); }
+    }
     if (view === 'stage') return json_({ok:true, service:'busan-folk-arts', today:stageNow_().day, shows:publicShows_()});
     if (view === 'poster') {
       try { return json_({ok:true, service:'busan-folk-arts', poster:stagePoster_(e.parameter.id)}); }
@@ -100,12 +105,14 @@ function doPost(e) {
   try {
     if (!e || !e.postData || e.postData.contents.length > 600000) throw new Error('INVALID');
     const d = JSON.parse(e.postData.contents);
-    // Only a resized poster may be larger than an ordinary form.
-    if (e.postData.contents.length > 13500 && d.action !== 'stage-poster' && !(d.action === 'office-web-command' && d.operation === 'adminPoster')) throw new Error('INVALID');
+    // Only a resized poster, or a show with its ticket-site details, may be larger than an ordinary form.
+    const big = d.action === 'stage-poster' || d.action === 'office-web-command' && d.operation === 'adminPoster';
+    const show = d.action === 'stage-save' || d.action === 'office-web-command' && d.operation === 'adminStageShow';
+    if (e.postData.contents.length > (big ? 600000 : show ? 40000 : 13500)) throw new Error('INVALID');
     if (typeof d.action==='string' && d.action.indexOf('office-web-')===0) {
       try { return json_(webOffice_(d)); }
       catch(error) {
-        const codes=['INVALID','BUSY','OFFICE_LINK_REQUIRED','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK','RATE_LIMIT','POSTER_INVALID','LOGIN_TAKEN','STAGE_FULL','SEAT_TAKEN','STAGE_IN_USE'];
+        const codes=['INVALID','BUSY','OFFICE_LINK_REQUIRED','OFFICE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT','CONFLICT','DATE_PAST','SCHEDULE_CONFLICT','INVALID_AMOUNT','INVALID_LINK','RATE_LIMIT','POSTER_INVALID','LOGIN_TAKEN','STAGE_FULL','SEAT_TAKEN','STAGE_SOON','STAGE_IN_USE'];
         const msg=String(error.message || '');
         const code=codes.includes(msg) ? msg : /다른 변경|새로고침/.test(msg) ? 'CONFLICT' : /0 이상의/.test(msg) ? 'INVALID_AMOUNT' : /확인해 주세요|입력하세요|이미 있습니다/.test(msg) ? 'INVALID' : 'UNAVAILABLE';
         return json_({ok:false,code:code});
@@ -117,7 +124,7 @@ function doPost(e) {
     if (typeof d.action === 'string' && d.action.indexOf('stage-') === 0) {
       try { return json_(stageAction_(d)); }
       catch (error) {
-        const codes = ['INVALID','BUSY','RATE_LIMIT','DATE_PAST','CONFLICT','STAGE_CLOSED','STAGE_FULL','STAGE_LIMIT','STAGE_LOGIN','STAGE_WAIT','STAGE_EXPIRED','STAGE_NOT_FOUND','POSTER_INVALID','SEAT_TAKEN','STAGE_IN_USE'];
+        const codes = ['INVALID','BUSY','RATE_LIMIT','DATE_PAST','CONFLICT','STAGE_CLOSED','STAGE_FULL','STAGE_LIMIT','STAGE_LOGIN','STAGE_WAIT','STAGE_EXPIRED','STAGE_NOT_FOUND','POSTER_INVALID','SEAT_TAKEN','STAGE_SOON','STAGE_IN_USE'];
         return json_({ok:false, code:codes.includes(error.message) ? error.message : 'UNAVAILABLE'});
       }
     }

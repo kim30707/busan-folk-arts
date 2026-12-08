@@ -25,7 +25,7 @@ function officeError(error){
   DATE_PAST:'오늘 이후 날짜를 선택하세요.',LOGIN_TAKEN:'이미 쓰는 아이디입니다. 다른 아이디를 정해 주세요.',
   POSTER_INVALID:'포스터 이미지를 읽지 못했습니다. 다른 파일을 골라 주세요.',RATE_LIMIT:'짧은 시간에 너무 많이 요청했습니다. 잠시 후 다시 시도해 주세요.',
   STAGE_FULL:'남은 좌석이 모자라 예매를 되살릴 수 없습니다.',SEAT_TAKEN:'그 좌석을 다른 관객이 이미 예매해 되살릴 수 없습니다.',
-  STAGE_IN_USE:'예매가 있는 공연은 선착순·지정석을 바꿀 수 없고, 예매된 좌석을 좌석표에서 빼거나 막을 수 없습니다.',INVALID:'입력한 내용과 길이를 확인해 주세요.',BUSY:'다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.',
+  STAGE_IN_USE:'예매가 있는 공연은 선착순·지정석을 바꿀 수 없고, 예매가 있는 회차를 빼거나 예매된 좌석을 좌석표에서 빼거나 막을 수 없습니다.',INVALID:'입력한 내용과 길이를 확인해 주세요.',BUSY:'다른 저장이 진행 중입니다. 잠시 후 다시 시도해 주세요.',
   UNAVAILABLE:'운영 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'};
  return messages[m] || (/fetch|network|timeout|timed out/i.test(m)?'운영 서버에 연결하지 못했습니다. 새로고침해 주세요.':m);
 }
@@ -181,30 +181,10 @@ function resetStage(){
  for(const id of ['stageGroupList','stageShowList','stageGroupEditor','stageShowEditor','stageBookingList'])$(id).replaceChildren();
  $('stagePassword').hidden=true;$('stagePassword').replaceChildren();$('stageBookingBox').hidden=true;
 }
-function stageWhen(s){return s.date.replaceAll('-','.')+' '+s.time}
+function stageWhen(s){return s.count>1?s.first.replaceAll('-','.')+' ~ '+s.until.replaceAll('-','.')+' · '+s.count+'회':s.date.replaceAll('-','.')+' '+s.time}
+function stageSession(key){return key?key.slice(0,10).replaceAll('-','.')+' '+key.slice(11):''}
 function stageWon(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
 const stageSeatOrder=(a,b)=>a.charCodeAt(0)-b.charCodeAt(0)||Number(a.slice(1))-Number(b.slice(1));
-// The seat plan of a chosen-seat show. Clicking a seat keeps it off sale; seats already booked cannot be changed.
-function stagePlan(box,rows,cols,aisles,off,sold){
- const size=()=>{const r=Math.min(26,Math.max(0,Math.floor(Number(rows.value)||0))),c=Math.min(40,Math.max(0,Math.floor(Number(cols.value)||0)));
-  return {rows:r,cols:c,aisles:[...new Set(String(aisles.value).split(/[^\d]+/).filter(Boolean).map(Number))].filter(n=>n>=1&&n<c).sort((a,b)=>a-b).slice(0,8)}};
- const grid=element('div',null,'plan-grid'),sum=element('p',null,'muted'),wrap=element('div',null,'plan-wrap');wrap.append(element('p','무대','plan-stage'),grid);
- box.replaceChildren(element('p','좌석을 누르면 팔지 않는 좌석(초대석·음향석 등)이 되고, 다시 누르면 되돌아옵니다. 파란 좌석은 예매된 자리입니다.','muted'),wrap,sum);
- function draw(){
-  const {rows:r,cols:c,aisles:a}=size();
-  for(const x of [...off])if(x.charCodeAt(0)-65>=r||Number(x.slice(1))>c)off.delete(x);
-  if(!r||!c){grid.replaceChildren();sum.textContent='줄 수와 한 줄 좌석 수를 넣으면 좌석표가 나옵니다.';return}
-  grid.style.setProperty('--cols',c+a.length);const cells=[];
-  for(let i=0;i<r;i++){const L=String.fromCharCode(65+i);cells.push(element('span',L,'row'));
-   for(let j=1;j<=c;j++){const n=L+j,b=element('button',String(j),sold.has(n)?'sold':off.has(n)?'off':'');b.type='button';b.dataset.seat=n;b.disabled=sold.has(n);b.setAttribute('aria-label',L+'열 '+j+'번');cells.push(b);if(a.includes(j))cells.push(element('span',null,'aisle'))}
-   cells.push(element('span',L,'row'))}
-  grid.replaceChildren(...cells);
-  sum.textContent='좌석표 '+r*c+'석 · 팔지 않는 좌석 '+off.size+'석 · 예매 받을 좌석 '+(r*c-off.size)+'석'+(sold.size?' · 이미 예매된 좌석 '+sold.size+'석':'');
- }
- grid.onclick=e=>{const b=e.target.closest('button[data-seat]');if(!b||b.disabled)return;off.has(b.dataset.seat)?off.delete(b.dataset.seat):off.add(b.dataset.seat);draw()};
- rows.oninput=cols.oninput=aisles.oninput=draw;
- return {draw,value:()=>JSON.stringify({...size(),blocked:[...off].sort(stageSeatOrder)}),seats:()=>{const z=size();return z.rows*z.cols-off.size}};
-}
 function drawStage(){
  const data=state.stage||{},groups=data.groups||[],shows=data.shows||[];
  $('stageReady').textContent='단체 계정 '+groups.filter(g=>g.status==='사용').length+'곳 사용 중 · 최근·예정 공연 '+shows.length+'건';
@@ -218,14 +198,14 @@ function drawStage(){
  const slist=$('stageShowList');slist.replaceChildren();
  if(!shows.length)slist.append(element('p','등록된 송유당 공연이 없습니다.','muted'));
  const today=MonthCalendar.iso(new Date(Date.now()+9*3600000));
- for(const s of [...shows.filter(x=>x.date>=today),...shows.filter(x=>x.date<today).reverse()]){
+ for(const s of [...shows.filter(x=>(x.until||x.date)>=today),...shows.filter(x=>(x.until||x.date)<today).reverse()]){
   const card=element('article',null,'stage-show'),img=element('img');img.alt=s.title+' 포스터';img.className='edit-poster';img.hidden=true;paintPoster(img,s.poster);
   const body=element('div'),edit=element('button','수정'),list=element('button','예매 명단');edit.type=list.type='button';
   edit.onclick=()=>stageShowEditor(s);list.onclick=()=>stageBookings(s);
-  body.append(element('small',[s.state,s.closed?'예매 마감':'예매 받는 중',s.banner?'첫 화면 배너':'',!s.left&&!s.closed?'매진':''].filter(Boolean).join(' · ')),
+  body.append(element('small',[s.state,s.closed?'예매 마감':s.soon?'티켓 오픈 '+s.opensAt:'예매 받는 중',s.banner?'첫 화면 배너':'',!s.left&&!s.closed?'매진':'',s.layoutError?'좌석표 확인 필요':''].filter(Boolean).join(' · ')),
    element('h3',s.title),element('p',stageWhen(s)+' · '+s.group+' · '+s.place,'muted'),
    element('p',s.mode+' · '+(s.price?'1석 '+stageWon(s.price):'무료')+(s.notify?' · 알림 '+s.notify:' · 알림 메일 없음'),'muted'),
-   element('p','남은 좌석 '+s.left+'석 · 예매 '+s.booked+'석'+(s.pending?' (입금 대기 '+s.pending+'석)':'')+' · 전체 '+s.capacity+'석'+(s.held?' ('+(s.mode==='지정석'?'팔지 않는':'막아 둔')+' 좌석 '+s.held+'석)':''),'stage-seats'),edit,list);
+   element('p','남은 좌석 '+s.left+'석 · 예매 '+s.booked+'석'+(s.pending?' (입금 대기 '+s.pending+'석)':'')+' · 회차당 '+s.capacity+'석'+(s.count>1?' · '+s.count+'회차 합계':'')+(s.held?' ('+(s.mode==='지정석'?'팔지 않는':'막아 둔')+' 좌석 '+s.held+'석)':''),'stage-seats'),edit,list);
   card.append(img,body);slist.append(card);
  }
  if(stageViewing){const s=shows.find(x=>x.id===stageViewing);if(s)stageBookings(s,true);else{stageViewing='';$('stageBookingBox').hidden=true}}
@@ -258,67 +238,29 @@ function stageGroupEditor(g){
  };
  holder.replaceChildren(form);$('stagePassword').hidden=true;form.elements.name.focus();
 }
+// The shared show editor (StageEditor.html), given the office's calls.
 function stageShowEditor(s){
- const holder=$('stageShowEditor'),form=element('form',null,'editor'),grid=element('div',null,'grid'),groups=state.stage?.groups||[];
- form.append(element('h3',s?'공연 수정 · '+s.title:'공연 직접 등록'),grid);
- const owner=element('select');owner.name='groupId';setChoices(owner,[['','협회 (사무국)'],...groups.map(g=>[g.id,g.name+(g.status==='중지'?' (중지)':'')])],s?.groupId||'');grid.append(field('관리 단체 (예매 명단을 볼 수 있는 곳)',owner));
- editorField(grid,'group','여는 단체 표시 이름 (빈칸이면 관리 단체 이름)',s?.group||'','text',60);
- editorField(grid,'title','공연명',s?.title,'text',120).required=true;editorField(grid,'titleEn','영문 공연명',s?.titleEn,'text',160);
- editorField(grid,'date','공연일',s?.date,'date').required=true;editorField(grid,'time','시작 시각',s?.time,'time').required=true;
- editorField(grid,'place','장소',s?.place||'부산민속예술관 송유당','text',80);
- editorField(grid,'notify','예약 알림 받을 이메일 (공연 담당자 · 새 예매·취소 알림)',s?s.notify:(groups.find(g=>g.id===owner.value)?.email||''),'email',160);
- const vis=element('select');vis.name='state';setChoices(vis,[['비공개','비공개'],['공개','공개']],s?.state||'비공개');grid.append(field('공개 상태',vis));
- const book=element('select');book.name='booking';setChoices(book,[['받기','받기'],['마감','마감']],s?.booking||'받기');grid.append(field('예매',book));
- // The way of booking and the seats.
- const seatBox=element('fieldset',null,'banner-pick'),seatGrid=element('div',null,'grid');seatBox.append(element('legend','좌석 방식'),seatGrid);
- const mode=element('select');mode.name='mode';setChoices(mode,[['선착순','선착순 (매수만 고름)'],['지정석','지정석 (좌석표에서 고름)']],s?.mode||'선착순');seatGrid.append(field('예매 방식',mode));
- const per=editorField(seatGrid,'perMax','1인 최대 매수 (이메일 하나당)',s?.perMax||4,'number');per.min='1';per.max='20';per.required=true;
- const cap=editorField(seatGrid,'capacity','전체 좌석 수',s?.mode==='지정석'?'':s?.capacity,'number');cap.min='1';cap.max='2000';
- const held=editorField(seatGrid,'held','막아 둘 좌석',s?.mode==='지정석'?0:s?.held??0,'number');held.max='2000';
- const rows=editorField(seatGrid,'rows','줄 수 (A열부터, 최대 26)',s?.layout?.rows||'','number');rows.min='1';rows.max='26';
- const cols=editorField(seatGrid,'cols','한 줄 좌석 수 (최대 40)',s?.layout?.cols||'','number');cols.min='1';cols.max='40';
- const aisles=editorField(seatGrid,'aisles','통로 위치 (몇 번 좌석 뒤 · 예: 4, 10)',s?.layout?.aisles?.join(', ')||'','text',40);
- const planBox=element('div',null,'plan');seatBox.append(planBox);form.append(seatBox);
- const plan=stagePlan(planBox,rows,cols,aisles,new Set(s?.layout?.blocked||[]),new Set(s?.taken||[]));
- // The price and the group's account for transfers.
- const payBox=element('fieldset',null,'banner-pick'),payGrid=element('div',null,'grid');payBox.append(element('legend','관람료와 입금 계좌'),payGrid);
- const price=editorField(payGrid,'price','1석 금액 (원 · 무료는 0)',s?.price??0,'number');price.max='1000000';price.step='100';price.required=true;
- const due=element('select');due.name='dueDays';setChoices(due,[[1,'1일 안'],[2,'2일 안'],[3,'3일 안'],[5,'5일 안'],[7,'7일 안'],[14,'14일 안']],String(s?.dueDays||3));payGrid.append(field('입금 기한 (예매한 날부터)',due));
- const bank=editorField(payGrid,'bank','은행',s?.bank,'text',30),account=editorField(payGrid,'account','계좌번호 (숫자와 -)',s?.account,'text',40),payee=editorField(payGrid,'holder','예금주',s?.holder,'text',40);
- const payNote=element('p','계좌는 예매를 마친 관객에게만 화면과 메일로 보입니다. 입금을 확인하면 예매 명단에서 ‘입금 확인’을 눌러 주세요.','muted');payBox.append(payNote);form.append(payBox);
- const arrange=()=>{
-  const chosen=mode.value==='지정석',paid=Number(price.value)>0;
-  for(const x of [cap,held])x.closest('label').hidden=chosen;for(const x of [rows,cols,aisles])x.closest('label').hidden=!chosen;planBox.hidden=!chosen;
-  cap.required=!chosen;rows.required=cols.required=chosen;
-  for(const x of [due,bank,account,payee])x.closest('label').hidden=!paid;payNote.hidden=!paid;bank.required=account.required=payee.required=paid;
-  if(chosen)plan.draw();
- };
- mode.onchange=arrange;price.oninput=arrange;arrange();
- editorField(form,'about','공연 소개',s?.about,'textarea',3000);editorField(form,'guide','관람 안내',s?.guide,'textarea',600);
- const box=element('fieldset',null,'banner-pick'),row=element('div',null,'poster-row'),img=element('img'),side=element('div'),file=element('input'),hidden=element('input'),clear=element('button','포스터 빼기');
- box.append(element('legend','포스터와 첫 화면 배너'));img.className='edit-poster';img.alt='포스터 미리 보기';file.type='file';file.accept='image/jpeg,image/png,image/webp';hidden.type='hidden';clear.type='button';
- side.append(field('포스터 이미지',file),clear);row.append(img,side);
- const line=element('label',null,'checkline'),banner=element('input');banner.type='checkbox';banner.checked=!!s?.banner;line.append(banner,'홈페이지 첫 화면 배너에 올리기 (공개 상태일 때만)');
- box.append(row,line,hidden);form.append(box);posterInput(file,hidden,img,clear)(s?.poster||'');
- const submit=element('button','공연 저장','primary');submit.type='submit';const close=element('button','닫기');close.type='button';close.onclick=()=>holder.replaceChildren();form.append(submit,close);
- form.onsubmit=async e=>{
-  e.preventDefault();if(posterUploading||!form.reportValidity())return;
-  const d=Object.fromEntries(new FormData(form)),chosen=d.mode==='지정석';
-  if(!chosen&&Number(d.held||0)>Number(d.capacity)){$('status').textContent='막아 둘 좌석이 전체 좌석보다 많습니다.';return}
-  if(chosen&&plan.seats()<1){$('status').textContent='예매 받을 좌석이 한 석도 없습니다. 좌석표를 확인해 주세요.';return}
-  await change(submit,async()=>{await call('adminStageShow',{...d,held:chosen?'':d.held||'0',capacity:chosen?'':d.capacity,layout:chosen?plan.value():'',price:d.price||'0',
-   id:s?.id||'',version:s?.version||'',poster:hidden.value,banner:banner.checked?'예':''});holder.replaceChildren()});
- };
- holder.replaceChildren(form);form.elements.title.focus();
+ const holder=$('stageShowEditor'),groups=state.stage?.groups||[];
+ StageEditor.open(holder,{show:s,today:MonthCalendar.iso(new Date(Date.now()+9*3600000)),office:true,groups,notify:'',
+  upload:async(small,url)=>{const r=await call('adminPoster',small);stagePosters.set(r.poster,Promise.resolve(url));return r.poster},
+  image:id=>posterSource(id),
+  say:(text,error)=>{if(error){showError(text);return officeError(text)}$('status').textContent=text},
+  close:()=>holder.replaceChildren(),
+  save:async values=>{$('status').textContent='저장 중…';await call('adminStageShow',values);holder.replaceChildren();await reload();$('status').textContent='저장했습니다. 홈페이지에는 1분 안에 반영됩니다.'}});
+ holder.scrollIntoView({block:'start'});
 }
 async function stageBookings(s,quiet){
  stageViewing=s.id;const box=$('stageBookingBox'),list=$('stageBookingList');box.hidden=false;
  $('stageBookingTitle').textContent='예매 명단 · '+s.title+' ('+stageWhen(s)+')';
+ const pick=$('stageBookingPick'),keys=(s.sessions||[]).map(x=>x.key);
+ if(!keys.includes(pick.value)||pick.dataset.show!==s.id){pick.dataset.show=s.id;setChoices(pick,[['','모든 회차'],...(s.sessions||[]).map(x=>[x.key,stageSession(x.key)+' · 남은 '+x.left+'석'])],'')}
+ pick.closest('label').hidden=keys.length<2;pick.onchange=()=>stageBookings(s,true);
  if(!quiet){list.replaceChildren(element('p','불러오는 중…','muted'));box.scrollIntoView({block:'start'})}
- let rows;try{rows=(await call('adminStageBookings',{show:s.id})).sort((a,b)=>a.time.localeCompare(b.time))}catch(e){showError(e);return}
+ let rows;try{rows=(await call('adminStageBookings',{show:s.id})).filter(b=>!pick.value||b.session===pick.value).sort((a,b)=>(a.session+a.time).localeCompare(b.session+b.time))}catch(e){showError(e);return}
  if(stageViewing!==s.id)return;
+ const left=pick.value?((s.sessions||[]).find(x=>x.key===pick.value)?.left??s.left):s.left;
  stageRows=rows;const sure=rows.filter(b=>b.status==='예매'),wait=rows.filter(b=>b.status==='입금 대기'),seats=l=>l.reduce((n,b)=>n+b.count,0),money=l=>l.reduce((n,b)=>n+b.amount,0);
- $('stageBookingSummary').textContent='예매 확정 '+sure.length+'건 '+seats(sure)+'석'+(wait.length?' · 입금 대기 '+wait.length+'건 '+seats(wait)+'석':'')+' · 취소 '+(rows.length-sure.length-wait.length)+'건 · 남은 좌석 '+s.left+'석'+
+ $('stageBookingSummary').textContent='예매 확정 '+sure.length+'건 '+seats(sure)+'석'+(wait.length?' · 입금 대기 '+wait.length+'건 '+seats(wait)+'석':'')+' · 취소 '+(rows.length-sure.length-wait.length)+'건 · 남은 좌석 '+left+'석'+
   (money(sure)||money(wait)?' · 입금 확인 '+stageWon(money(sure))+(money(wait)?' · 입금 대기 '+stageWon(money(wait)):''):'');
  list.replaceChildren();if(!rows.length)list.append(element('p','아직 예매가 없습니다.','muted'));
  const now=new Date(Date.now()+9*3600000).toISOString().slice(0,16).replace('T',' ');
@@ -332,7 +274,7 @@ async function stageBookings(s,quiet){
   if(live)act('예매 취소','','취소',b.name+' 님의 '+what+' 예매를 취소할까요? 관객에게 취소 메일이 갑니다.');
   else act('되살리기','',b.amount?'입금 대기':'예매',b.amount?'입금 대기로 되살릴까요? 관객에게 입금 안내 메일이 다시 갑니다.':'');
   const late=b.status==='입금 대기'&&b.due&&b.due<now;
-  card.append(element('small',b.status+(b.status==='입금 대기'&&b.due?(late?' · 기한 지남 ':' · 기한 ')+b.due:'')+' · '+b.id+' · '+displayDate(b.time),late?'late':null),
+  card.append(element('small',b.status+(b.status==='입금 대기'&&b.due?(late?' · 기한 지남 ':' · 기한 ')+b.due:'')+' · '+b.id+' · '+stageSession(b.session)+' 회차 · 신청 '+displayDate(b.time),late?'late':null),
    element('h3',b.name+' · '+what+(b.amount?' · '+stageWon(b.amount):'')),
    element('p',[b.email,b.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'),b.payer&&b.amount?'입금자 '+b.payer:''].filter(Boolean).join(' · ')),acts);
   if(b.memo)card.append(element('p',b.memo,'muted'));list.append(card);
@@ -342,7 +284,7 @@ function stageCsv(){
  const s=(state.stage?.shows||[]).find(x=>x.id===stageViewing);if(!s)return;
  const safe=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'};
  const rows=[['예매번호','공연명','공연일','시작 시각','좌석','매수','이름','이메일','연락처','금액','입금자명','입금 기한','상태','신청 시각','메모'],
-  ...stageRows.map(b=>[b.id,s.title,s.date,s.time,b.seats,b.count,b.name,b.email,b.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'),b.amount,b.payer,b.due,b.status,displayDate(b.time),b.memo])];
+  ...stageRows.map(b=>[b.id,s.title,(b.session||'').slice(0,10),(b.session||'').slice(11),b.seats,b.count,b.name,b.email,b.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'),b.amount,b.payer,b.due,b.status,displayDate(b.time),b.memo])];
  const blob=new Blob(['﻿'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='송유당예매_'+s.date+'_'+s.title.replace(/[\\/:*?"<>|]/g,'').slice(0,30)+'.csv';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);

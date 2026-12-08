@@ -43,12 +43,12 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <section id="siteEdit" hidden><h2>홈페이지 편집</h2><p>페이지를 고르면 현재 문구·사진·링크를 수정할 수 있습니다.</p><div class="grid"><label>페이지<select id="contentPage"></select></label><label>항목 찾기<input id="contentSearch" type="search" placeholder="제목, 문구 또는 사진"></label></div><label>편집할 항목<select id="contentField"></select></label><div id="contentEditor"></div></section>
 <section id="partners" hidden><h2>여행사 파트너</h2><p>여행사 신청을 승인하면 안내 메일이 발송됩니다. 전용 요금과 자료도 여기서 수정할 수 있습니다.</p>
 <p class="muted" id="partnerReady"></p><details open><summary>여행사 신청·승인</summary><label>처리 상태<select id="partnerFilter"><option>전체</option><option>대기</option><option>승인</option><option>거절</option><option>해지</option></select></label><div id="partnerList"></div></details><details><summary>여행사 전용 요금</summary><label>프로그램<select id="tradePick"></select></label><div id="tradeEditor"></div></details><details><summary>여행사 배포 자료</summary><label>자료 선택<select id="tradeFilePick"></select></label><div id="tradeFileEditor"></div></details></section>
-<section id="stage" hidden><h2>송유당 공연 예매·대관</h2><p>공연 단체에 아이디를 만들어 주면 단체가 직접 공연과 포스터를 올리고 예매 명단을 확인합니다. 관객 예매는 선착순 무료이며 좌석이 차면 자동으로 매진 표시됩니다. 대관 문의는 <b>공연문의</b> 탭에 ‘송유당 대관’으로 들어옵니다.</p>
+<section id="stage" hidden><h2>송유당 공연안내·예매·대관</h2><p>공연 단체에 아이디를 만들어 주면 단체가 직접 공연 정보(회차·장르·출연·환불 규정 등)와 포스터·상세 이미지를 올리고 예매 명단을 확인합니다. 관객 예매는 공연마다 선착순·지정석(송유당 실제 좌석표), 무료·유료(단체 계좌 입금)로 정하고, 회차마다 좌석이 차면 자동으로 매진 표시됩니다. 공개한 공연은 홈페이지에 공연별 상세 페이지가 생깁니다. 대관 문의는 <b>공연문의</b> 탭에 ‘송유당 대관’으로 들어옵니다.</p>
 <p class="muted" id="stageReady"></p>
 <details open><summary>공연 단체 계정</summary><p class="muted">새 계정을 만들거나 비밀번호를 새로 만들면 비밀번호가 한 번만 보입니다. 단체에 직접 전달하세요.</p><button id="stageGroupNew" type="button" class="primary">새 단체 계정 만들기</button><div id="stagePassword" class="stage-password" role="status" hidden></div><div id="stageGroupEditor"></div><div id="stageGroupList"></div></details>
 <details open><summary>송유당 공연</summary><p class="muted">단체가 올린 공연도 여기서 고치거나 비공개로 돌릴 수 있습니다. 사무국이 직접 공연을 올릴 수도 있습니다.</p><button id="stageShowNew" type="button" class="primary">공연 직접 등록</button><div id="stageShowEditor"></div><div id="stageShowList"></div></details>
-<details id="stageBookingBox" open hidden><summary id="stageBookingTitle">예매 명단</summary><p class="muted" id="stageBookingSummary"></p><button id="stageCsv" type="button">CSV 내려받기</button><button id="stageBookingClose" type="button">명단 닫기</button><div id="stageBookingList"></div></details>
-<p class="stage-links"><a href="https://kim30707.github.io/busan-folk-arts/theater.html" target="_blank" rel="noopener">공개 예매·대관 페이지 ↗</a> <a href="https://kim30707.github.io/busan-folk-arts/stage.html" target="_blank" rel="noopener">공연 단체 화면 ↗</a></p></section>
+<details id="stageBookingBox" open hidden><summary id="stageBookingTitle">예매 명단</summary><label hidden>회차<select id="stageBookingPick"></select></label><p class="muted" id="stageBookingSummary"></p><button id="stageCsv" type="button">CSV 내려받기</button><button id="stageBookingClose" type="button">명단 닫기</button><div id="stageBookingList"></div></details>
+<p class="stage-links"><a href="https://kim30707.github.io/busan-folk-arts/theater.html" target="_blank" rel="noopener">공연안내·예매 페이지 ↗</a> <a href="https://kim30707.github.io/busan-folk-arts/rental.html" target="_blank" rel="noopener">대관 문의 페이지 ↗</a> <a href="https://kim30707.github.io/busan-folk-arts/stage.html" target="_blank" rel="noopener">공연 단체 화면 ↗</a></p></section>
 <section id="posts" hidden><h2>소식·공연·교육 관리</h2><p>공개한 글은 홈페이지 게시판에 표시됩니다. <b>첫 화면 배너에 올리기</b>를 함께 고르면 저장하는 즉시 홈페이지 첫 화면 배너 맨 앞에 나옵니다(최근 글 3개까지). 공연·교육 글은 그 일자가 지나면 배너에서 저절로 내려가고, 공지는 선택을 끌 때까지 남습니다. 공연 일자는 해당 공연일을 입력하세요.</p>
 <button id="new" class="primary">새 글 작성</button>
 <form id="postForm" class="editor" hidden><h3 id="editTitle">글 작성</h3><div class="grid">
@@ -61,6 +61,7 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <label>배너 사진<select name="photo"><option value="">분류에 맞는 기본 사진</option></select></label><img id="postPhotoPreview" class="edit-photo" alt="" hidden><div class="poster-row"><img id="postPosterPreview" class="edit-poster" alt="포스터 미리 보기" hidden><div><label>공연·축제 포스터 <small>(선택 · 올리면 배너에 사진 대신 포스터가 함께 나옵니다)</small><input id="postPosterFile" type="file" accept="image/jpeg,image/png,image/webp"></label><input type="hidden" name="poster"><button id="postPosterClear" type="button" hidden>포스터 빼기</button></div></div></fieldset>
 <button class="primary" type="submit">저장</button> <button id="cancel" type="button">닫기</button></form><div id="postList"></div></section></div></main>
 <?!= monthCalendar ?>
+<?!= stageEditor ?>
 <?!= officePanel ?>
 <script>
 const $=id=>document.getElementById(id);

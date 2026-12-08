@@ -287,8 +287,13 @@ test('a paid show with chosen seats holds them until the group confirms the tran
   const id=f.post({action:'stage-save',session,show:paid}).id;
   const listed=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];
   assert.equal(listed.mode,'지정석');assert.equal(listed.price,15000);assert.equal(listed.seats,11);assert.equal(listed.left,11);
-  assert.deepEqual(listed.layout,{rows:3,cols:4,aisles:[2],blocked:['A1']});assert.deepEqual(listed.taken,[]);
-  assert.ok(!JSON.stringify(listed).includes('301-1234'),'the account is not listed publicly');
+  assert.equal(listed.layout,undefined,'the list carries no seat plan');
+  const one=()=>f.ctx.doGet({parameter:{view:'stage',id}}).show;
+  const detail=one();
+  assert.deepEqual(detail.layout,{lines:['A','B','C'].map(row=>({row,blocks:[2,2]})),blocked:['A1'],grid:{rows:3,cols:4,aisles:[2]}});
+  assert.deepEqual(detail.sessions.map(x=>[x.key,x.left,x.open,x.taken]),[[inDays(12)+' 19:30',11,true,[]]]);
+  assert.ok(!JSON.stringify(listed).includes('301-1234')&&!JSON.stringify(detail).includes('301-1234'),'the account is not listed publicly');
+  assert.ok(!JSON.stringify(detail).includes('group@example'),'nor the manager\'s address');
   assert.equal(f.post(seat({show:id,count:'2'})).code,'INVALID','a chosen-seat show needs seat names');
   assert.equal(f.post(seat({show:id,seats:['A1']})).code,'INVALID','a seat kept off sale');
   assert.equal(f.post(seat({show:id,seats:['D1']})).code,'INVALID','a seat outside the plan');
@@ -307,7 +312,7 @@ test('a paid show with chosen seats holds them until the group confirms the tran
   // The same seat cannot be sold twice; the screen learns which seats went.
   const clash=f.post(seat({show:id,email:'b@example.test',seats:['B3','C1']}));
   assert.equal(clash.code,'SEAT_TAKEN');assert.deepEqual(clash.seats,['B3']);assert.deepEqual(clash.taken.sort(),['B2','B3']);
-  const after=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];assert.equal(after.left,9);assert.deepEqual(after.taken.sort(),['B2','B3']);
+  const after=one();assert.equal(after.left,9);assert.deepEqual(after.sessions[0].taken,['B2','B3']);
   // The way of booking stays once seats are sold, and a new plan must keep every sold seat.
   const mine=()=>f.post({action:'stage-data',session}).shows[0];
   let s=mine();assert.equal(s.pending,2);assert.equal(s.account,'301-1234-5678-91');
@@ -346,7 +351,125 @@ test('show rows written before the seat and price columns still read as free fir
   assert.equal(f.post(seat({show:'SABCDEF012345',count:'2'})).ok,true);
   // The office's next save rewrites the header row with the new columns.
   const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
-  assert.ok(pw);assert.equal(sheet.get('송유당 공연')[0].length,27);assert.equal(sheet.get('송유당 공연')[0][26],'입금 기한(일)');
+  assert.ok(pw);assert.equal(sheet.get('송유당 공연')[0].length,41);assert.equal(sheet.get('송유당 공연')[0][26],'입금 기한(일)');
+  assert.equal(sheet.get('송유당 공연')[0][27],'회차');assert.equal(sheet.get('송유당 공연')[1][2],'옛 공연','old rows stay where they were');
+  // The old booking belongs to the show's one session.
+  const view=f.ctx.doGet({parameter:{view:'stage',id:'SABCDEF012345'}}).show;
+  assert.deepEqual(view.sessions.map(x=>[x.key,x.left]),[[inDays(3)+' 19:00',48]]);
+});
+
+// The real Songyudang plan: rows of three blocks with continuous numbers across each row.
+const SONGYUDANG = [['B',[2,9,0]],['C',[8,10,8]],['D',[8,12,8]],['E',[7,13,7]],['F',[6,14,6]],['G',[5,15,5]],['H',[4,16,4]],['I',[0,17,3]]];
+const songyudang = (blocked=[]) => JSON.stringify({v:2,hall:'songyudang',lines:SONGYUDANG.map(([row,blocks])=>({row,blocks})),blocked});
+
+test('a show runs several sessions; each session is booked, counted and closed on its own',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const two=[{date:inDays(5),time:'15:00'},{date:inDays(5),time:'19:30'},{date:inDays(5),time:'15:00'}];
+  const details={genre:'전통연희',age:'만 5세 이상',runtime:'70',intermission:'10',cast:'김탈꾼, 이장구',host:'극단 마당',organizer:'극단 마당 기획팀',
+    contact:'051-000-0000',notice:'공연 시작 10분 전부터 입장합니다.',discount:'경로·장애인 50%',refund:'공연 1일 전까지 전액 환불',opensAt:''};
+  assert.equal(f.post({action:'stage-save',session,show:show({sessions:[]})}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:show({sessions:Array.from({length:21},(_,i)=>({date:inDays(5+i),time:'19:00'}))})}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:show({sessions:[{date:inDays(5),time:'25:00'}]})}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:show({sessions:[{date:inDays(-2),time:'19:00'},{date:inDays(5),time:'19:00'}]})}).code,'DATE_PAST');
+  assert.equal(f.post({action:'stage-save',session,show:show({...details,genre:'뮤지컬 아닌 장르'})}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:show({...details,runtime:'칠십'})}).code,'INVALID');
+  // A long show with every field still fits, and a body past the limit is refused.
+  assert.equal(f.post({action:'stage-save',session,show:show({...details,about:'가'.repeat(3000),notice:'나'.repeat(1500),refund:'다'.repeat(1500),guide:'라'.repeat(1000)})}).ok,true);
+  assert.equal(f.post({action:'stage-save',session,show:show({...details,about:'가'.repeat(3000),cast:'x'.repeat(40000)})}).code,'INVALID');
+  const id=f.post({action:'stage-save',session,show:show({...details,sessions:two})}).id;
+  const listed=f.ctx.doGet({parameter:{view:'stage'}}).shows.find(x=>x.id===id);
+  assert.equal(listed.count,2);assert.equal(listed.time,'15:00');assert.equal(listed.genre,'전통연희');assert.equal(listed.runtime,70);
+  assert.equal(listed.about,undefined,'the list is light: the story is on the show page');
+  const detail=f.ctx.doGet({parameter:{view:'stage',id}}).show;
+  assert.deepEqual(detail.sessions.map(x=>x.key),[inDays(5)+' 15:00',inDays(5)+' 19:30']);
+  for(const [k,v] of Object.entries({cast:'김탈꾼, 이장구',host:'극단 마당',organizer:'극단 마당 기획팀',contact:'051-000-0000',refund:'공연 1일 전까지 전액 환불',intermission:10,age:'만 5세 이상'}))assert.equal(detail[k],v,k);
+  assert.equal(f.ctx.doGet({parameter:{view:'stage',id:'S000000000000'}}).code,'NOT_FOUND');
+  // Two sessions need a choice; each session has its own eight seats.
+  assert.equal(f.post(seat({show:id})).code,'INVALID','a show with several sessions needs the session');
+  assert.equal(f.post(seat({show:id,session:inDays(6)+' 15:00'})).code,'INVALID','a session the show does not have');
+  const early=f.post(seat({show:id,session:inDays(5)+' 15:00',count:'4'}));
+  assert.equal(early.ok,true);assert.equal(early.left,4);assert.equal(early.booking.time,'15:00');
+  assert.equal(f.post(seat({show:id,session:inDays(5)+' 15:00',count:'1'})).code,'STAGE_LIMIT','four a session for one address');
+  const late=f.post(seat({show:id,session:inDays(5)+' 19:30',count:'4'}));assert.equal(late.ok,true);assert.equal(late.left,4);
+  assert.match(f.mail.find(m=>m.to==='fan@example.test'&&m.body.includes(late.booking.receipt)).body,/19:30/);
+  assert.equal(f.post(seat({show:id,session:inDays(5)+' 15:00',email:'b@example.test',count:'4'})).left,0);
+  const after=f.ctx.doGet({parameter:{view:'stage',id}}).show;
+  assert.deepEqual(after.sessions.map(x=>[x.left,x.open]),[[0,false],[4,true]]);assert.equal(after.open,true);assert.equal(after.left,4);
+  const data=f.post({action:'stage-data',session});
+  assert.deepEqual(data.bookings.map(b=>b.session).sort(),[inDays(5)+' 15:00',inDays(5)+' 15:00',inDays(5)+' 19:30']);
+  // A session with bookings cannot be taken off the show.
+  const mine=data.shows.find(x=>x.id===id);
+  assert.equal(f.post({action:'stage-save',session,show:show({...details,id,version:mine.version,sessions:[two[1]]})}).code,'STAGE_IN_USE');
+  // The first session starts; the evening one still books, and the past one stays on the show when it is saved again.
+  const day=inDays(5);
+  f.advance(Date.parse(day+'T16:00:00+09:00')-Date.now());
+  const midday=f.ctx.doGet({parameter:{view:'stage',id}}).show;
+  assert.deepEqual(midday.sessions.map(x=>x.started),[true,false]);
+  assert.equal(f.post(seat({show:id,session:day+' 15:00',email:'z@example.test'})).code,'STAGE_CLOSED');
+  assert.equal(midday.date,day);assert.equal(midday.time,'19:30','the list shows the next session');
+  const again=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const saved=f.post({action:'stage-data',session:again}).shows.find(x=>x.id===id);
+  assert.equal(f.post({action:'stage-save',session:again,show:show({...details,id,version:saved.version,sessions:saved.sessions.map(x=>({date:x.date,time:x.time}))})}).ok,true);
+  assert.equal(f.post(seat({show:id,session:day+' 19:30',email:'z@example.test'})).ok,true);
+});
+
+test('the real Songyudang seat plan counts 187 seats in rows of three blocks',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const base=show({mode:'지정석',capacity:'',held:'',sessions:[{date:inDays(9),time:'14:00'},{date:inDays(10),time:'14:00'}]});
+  assert.equal(f.post({action:'stage-save',session,show:{...base,layout:songyudang(['B12'])}}).code,'INVALID','row B ends at 11');
+  const ragged=JSON.stringify({v:2,lines:[{row:'B',blocks:[2,9]},{row:'C',blocks:[8,10,8]}],blocked:[]});
+  assert.equal(f.post({action:'stage-save',session,show:{...base,layout:ragged}}).code,'INVALID','every row has the same number of blocks');
+  const backwards=JSON.stringify({v:2,lines:[{row:'C',blocks:[8,10,8]},{row:'B',blocks:[2,9,0]}],blocked:[]});
+  assert.equal(f.post({action:'stage-save',session,show:{...base,layout:backwards}}).code,'INVALID','rows run from the stage back');
+  assert.equal(f.post({action:'stage-save',session,show:{...base,layout:JSON.stringify({v:2,lines:[{row:'B',blocks:[30,11]}],blocked:[]})}}).code,'INVALID','at most forty seats a row');
+  const id=f.post({action:'stage-save',session,show:{...base,layout:songyudang(['B1','B2','I20'])}}).id;
+  const detail=f.ctx.doGet({parameter:{view:'stage',id}}).show;
+  assert.equal(detail.layout.hall,'songyudang');assert.equal(detail.layout.lines.length,8);
+  assert.equal(detail.seats,184);assert.equal(detail.sessions[0].left,184);
+  assert.equal(f.post(seat({show:id,session:inDays(9)+' 14:00',seats:['I21']})).code,'INVALID','row I ends at 20');
+  assert.equal(f.post(seat({show:id,session:inDays(9)+' 14:00',seats:['B1']})).code,'INVALID','a seat kept off sale');
+  assert.equal(f.post(seat({show:id,session:inDays(9)+' 14:00',seats:['C9','C10']})).ok,true);
+  // The same seat is sold again for the other session.
+  assert.equal(f.post(seat({show:id,session:inDays(10)+' 14:00',email:'b@example.test',seats:['C9']})).ok,true);
+  const clash=f.post(seat({show:id,session:inDays(9)+' 14:00',email:'c@example.test',seats:['C10']}));
+  assert.equal(clash.code,'SEAT_TAKEN');assert.deepEqual(clash.seats,['C10']);
+  const now=f.ctx.doGet({parameter:{view:'stage',id}}).show;
+  assert.deepEqual(now.sessions.map(x=>[x.left,x.taken]),[[182,['C9','C10']],[183,['C9']]]);
+  // A plan that drops a sold seat is refused; the office sees the same plan.
+  const s=f.post({action:'stage-data',session}).shows[0];
+  assert.equal(f.post({action:'stage-save',session,show:{...base,id,version:s.version,layout:songyudang(['C9'])}}).code,'STAGE_IN_USE');
+  assert.equal(f.office('adminLoad').result.stage.shows[0].layout.hall,'songyudang');
+});
+
+test('bookings open at the ticket opening time and the show page says when',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const opens=inDays(2)+'T10:00';
+  assert.equal(f.post({action:'stage-save',session,show:show({opensAt:'내일 오전'})}).code,'INVALID');
+  const id=f.post({action:'stage-save',session,show:show({opensAt:opens})}).id;
+  const listed=f.ctx.doGet({parameter:{view:'stage'}}).shows[0];
+  assert.equal(listed.soon,true);assert.equal(listed.open,false);assert.equal(listed.opensAt,inDays(2)+' 10:00');
+  assert.equal(f.post(seat({show:id})).code,'STAGE_SOON');
+  f.advance(3*86400000);
+  assert.equal(f.post(seat({show:id})).ok,true);
+});
+
+test('detail pictures are checked like posters and listed on the show page',()=>{
+  const f=theatre();
+  const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용'}).result.password;
+  const session=f.post({action:'stage-login',login:'madang',password:pw}).session;
+  const up=()=>f.post({action:'stage-poster',session,image:jpeg(),width:'800',height:'2400'}).poster;
+  const pics=[up(),up()],office=f.office('adminPoster',{image:jpeg(),width:'600',height:'848'}).result.poster;
+  assert.equal(f.post({action:'stage-save',session,show:show({images:[office]})}).code,'INVALID','another owner\'s picture');
+  assert.equal(f.post({action:'stage-save',session,show:show({images:['../x']})}).code,'INVALID');
+  assert.equal(f.post({action:'stage-save',session,show:show({images:[...pics,up(),up(),up()]})}).code,'INVALID','four at most');
+  const id=f.post({action:'stage-save',session,show:show({images:pics})}).id;
+  assert.deepEqual(f.ctx.doGet({parameter:{view:'stage',id}}).show.images,pics);
 });
 
 test('posters are checked, stored in pieces and served back; a group cannot use another group\'s poster',()=>{

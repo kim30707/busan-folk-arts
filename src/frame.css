@@ -15,6 +15,27 @@ html[lang="en"] { --sans: "Pretendard Variable", Pretendard, "Helvetica Neue", A
   .mast-actions { gap: .9rem; }
   .brand img { width: clamp(160px, 15vw, 210px); }
 }
+/* Eight menu items since tickets and theatre hire got their own pages (December 2026), and the tickets item reads
+   "공연안내·예매" since every show got its own page. Below 1480px the menu takes its own row under the logo and
+   buttons; wider, the gaps tighten so everything still fits on one row. */
+@media (min-width: 961px) and (max-width: 1479px) {
+  .mast-inner { flex-wrap: wrap; gap: 0 1rem; min-height: 0; padding-top: .5rem; }
+  .brand img { width: clamp(170px, 17vw, 220px); }
+  .mast-actions { margin-left: auto; gap: .9rem; }
+  .main-nav { order: 3; width: 100%; margin: .5rem 0 0; justify-content: space-between; gap: .8rem; border-top: 1px solid var(--line); }
+  .main-nav a, .language, .top-contact { font-size: .93rem; }
+}
+/* The page content stops at 1280px, so the one-row gaps stay fixed rather than growing with the window. English
+   menu words are longer than that row allows, so the English menu keeps its own row at every width. */
+@media (min-width: 1480px) {
+  html[lang="ko"] .mast-inner { gap: 1rem; }
+  html[lang="ko"] .main-nav { gap: 1rem; }
+  .mast-actions { gap: 1rem; }
+  .brand img { width: clamp(200px, 15.5vw, 250px); }
+  html[lang="en"] .mast-inner { flex-wrap: wrap; gap: 0 1rem; min-height: 0; padding-top: .5rem; }
+  html[lang="en"] .mast-actions { margin-left: auto; }
+  html[lang="en"] .main-nav { order: 3; width: 100%; margin: .5rem 0 0; justify-content: space-between; gap: .8rem; border-top: 1px solid var(--line); }
+}
 /* Phones hide the masthead buttons, so the trip link moves into the menu (and the bottom bar). */
 @media (max-width: 650px) {
   .main-nav .nav-extra { display: inline-block; }

@@ -18,6 +18,8 @@ import { recentFilms } from './src/films.mjs';
 import { pageModified } from './src/freshness.mjs';
 import { briefingPage } from './src/briefing.mjs';
 import { stagePage } from './src/stage-page.mjs';
+import { ShowRender, showContent, showFile, useStage } from './src/theater.mjs';
+import { stageShows } from './scripts/stage-shows.mjs';
 import { manualPage } from './src/manual.mjs';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -49,7 +51,7 @@ function publicMeta(c) {
   const site = base.href;
   const page = canonical(c.lang, c.slug);
   const id = (key) => ({'@id': site + '#' + key});
-  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (['visit','theater'].includes(c.slug) ? 'hall' : 'fan-close');
+  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (['visit','theater','rental'].includes(c.slug) ? 'hall' : 'fan-close');
   const graph = [
     { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[official, connection.youtube],
       foundingDate:'1965', logo:new URL('media/association.png',base).href, image:new URL('media/fan-close.jpg',base).href,
@@ -153,11 +155,15 @@ function answerSheet(site) {
     '## 자주 쓰는 페이지',
     `- 대상별 공연·체험 안내: ${url('programs')}`,
     `- 주변 연계 여행: ${url('routes')}`,
-    `- 송유당 공연 무료 예매·대관 문의: ${url('theater')}`,
+    `- 송유당 공연안내 및 예매(공연별 상세 페이지, 무료·유료, 선착순·지정석): ${url('theater')}`,
+    `- 송유당 대관 문의: ${url('rental')}`,
     `- 오시는 길·주차: ${url('visit')}`,
     `- 공연 영상: ${url('films')}`,
     `- 소식·일정: ${url('news')}`,
     `- English: ${url('index','en')}`,
+    '',
+    ...(stage.shows.length ? ['', '## 송유당 공연 (이 파일을 만든 날 기준)', ...stage.shows.map(show => `- [${show.title}](${new URL(showFile(show.id), site).href}): ` +
+      [ShowRender.period(show, stageTextFor('ko')) + (show.count > 1 ? ` ${show.count}회` : ` ${show.time}`), show.place, show.group, show.genre, ShowRender.price(show, stageTextFor('ko'))].filter(Boolean).join(' · '))] : []),
     '',
     '## 참고',
     '- 문의만으로 날짜가 예약되지 않으며 사무국 회신 후 확정됩니다.',
@@ -217,10 +223,20 @@ if (process.env.SYNC_BOARD === '1') {
   catch (error) { console.warn('Official board could not be refreshed. Keeping the dated snapshot.',error.message); }
 }
 useOfficialBoard(officialPosts);
+// Songyudang shows for the tickets page and their own pages. Deployments read the public feed; when that fails the
+// tickets page lists the shows live in the browser. STAGE_SNAPSHOT names a saved feed for checking the pages locally.
+let stage = {today:new Date(Date.now()+9*3600000).toISOString().slice(0,10), shows:[], pictures:{}};
+if (process.env.STAGE_SNAPSHOT) stage = JSON.parse(await readFile(resolve(process.env.STAGE_SNAPSHOT),'utf8'));
+else if (process.env.SYNC_STAGE === '1') {
+  try { stage = await stageShows(connection.publicApi); }
+  catch (error) { console.warn('Songyudang shows could not be read. The tickets page will list them live.',error.message); }
+}
+const stageFiles=Object.fromEntries(Object.entries(stage.pictures).map(([id,p])=>[id,{src:'show-media/'+id+'.jpg',width:p.width,height:p.height}]));
+useStage({today:stage.today, shows:stage.shows, files:stageFiles});
 // Render and validate shared content before touching the output.
-const [adminTemplate,monthCalendar,officePanel,officeStyle]=await Promise.all(['Admin','MonthCalendar','OfficePanel','OfficeStyle'].map(name=>readFile(join(root,'backend',name+'.html'),'utf8')));
+const [adminTemplate,monthCalendar,officePanel,officeStyle,stageEditor]=await Promise.all(['Admin','MonthCalendar','OfficePanel','OfficeStyle','StageEditor'].map(name=>readFile(join(root,'backend',name+'.html'),'utf8')));
 function officePage(lang){
-  const values={initialDay:'',sheetChallenge:'',officeMode:'web',pairUrl:'',monthCalendar,officePanel,officeStyle};
+  const values={initialDay:'',sheetChallenge:'',officeMode:'web',pairUrl:'',monthCalendar,officePanel,officeStyle,stageEditor};
   const html=adminTemplate.replace(/<\?!=?\s*(\w+)\s*\?>|<\?=\s*(\w+)\s*\?>/g,(_,raw,escaped)=>{
     const key=raw||escaped;if(!Object.hasOwn(values,key))throw Error('Unknown office template value '+key);return values[key];
   });
@@ -247,8 +263,76 @@ const entries = languages.flatMap(lang => pages.map(slug => {
   const editable=editablePage(c,documentShell(c,editorial ?? render(c),publicMeta(c),editorial !== null),siteContent,title);
   catalog.push(editable.catalog);return [fileName(lang,slug),editable.html];
 }));
+// One page per listed show, with the show's own title, description, poster and Event data for search engines.
+const absolute = path => base ? new URL(path, base).href : path;
+const plain = (text, n) => { const s = String(text || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+function showDescription(show) {
+  const text = stageTextFor('ko');
+  return plain([ShowRender.period(show, text) + (show.count > 1 ? ' ' + show.count + '회' : ' ' + show.time), show.place, show.genre, show.age,
+    ShowRender.price(show, text), show.about].filter(Boolean).join(' · '), 160);
+}
+function stageTextFor(lang) { return JSON.parse(showContent(context(lang,'show'), null).match(/id="stage-text">([\s\S]*?)<\/script>/)[1]); }
+const addressOf = place => /송유당|민속예술관/.test(place || '') ? {'@type':'PostalAddress', streetAddress:'우장춘로 195-46', addressLocality:'동래구', addressRegion:'부산광역시', addressCountry:'KR'} : place;
+function showMeta(c, show, file) {
+  if (!base) return '<meta name="robots" content="noindex, nofollow">';
+  const page = absolute(file), image = show.poster && stageFiles[show.poster] ? absolute(stageFiles[show.poster].src) : absolute('media/hall.jpg');
+  const sessions = ShowRender.sessions(show), live = sessions.filter(x => !x.started);
+  const zone = '+09:00', end = (date, time) => {
+    if (!show.runtime) return null;
+    const at = new Date(Date.parse(date + 'T' + time + ':00' + zone) + show.runtime * 60000 + 9 * 3600000).toISOString();
+    return at.slice(0, 16) + ':00' + zone;
+  };
+  const availability = x => show.soon ? 'https://schema.org/PreOrder' : x.open ? 'https://schema.org/InStock' : !show.closed && x.left < 1 ? 'https://schema.org/SoldOut' : null;
+  const events = (live.length ? live : sessions).map((x, i) => ({
+    '@type':'Event', '@id':page + '#session-' + (i + 1), name:show.title, ...(show.titleEn ? {alternateName:show.titleEn} : {}),
+    startDate:x.date + 'T' + x.time + ':00' + zone, ...(end(x.date, x.time) ? {endDate:end(x.date, x.time)} : {}),
+    eventStatus:'https://schema.org/EventScheduled', eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
+    location:{'@type':'Place', name:show.place, address:addressOf(show.place)}, image:[image],
+    description:plain(show.about || showDescription(show), 300), inLanguage:'ko', url:page,
+    ...(show.genre ? {genre:show.genre} : {}), ...(show.age ? {typicalAgeRange:show.age} : {}),
+    performer:{'@type':'PerformingGroup', name:show.group}, organizer:{'@type':'Organization', name:show.host || show.group},
+    offers:{'@type':'Offer', url:page, price:String(show.price || 0), priceCurrency:'KRW', ...(availability(x) ? {availability:availability(x)} : {}),
+      ...(show.soon ? {validFrom:show.opensAt.replace(' ', 'T') + ':00' + zone} : {})},
+  }));
+  const graph = [...events, {'@type':'BreadcrumbList', itemListElement:[
+    {'@type':'ListItem', position:1, name:'홈', item:canonical('ko','index')},
+    {'@type':'ListItem', position:2, name:'공연안내 및 예매', item:canonical('ko','theater')},
+    {'@type':'ListItem', position:3, name:show.title, item:page}]}];
+  const json = JSON.stringify({'@context':'https://schema.org', '@graph':graph}).replace(/</g, '\\u003c');
+  return [`<link rel="canonical" href="${escape(page)}">`, `<meta property="og:url" content="${escape(page)}">`,
+    `<meta property="og:image" content="${escape(image)}">`, `<meta property="og:type" content="website">`,
+    `<script type="application/ld+json">${json}</script>`].join('\n');
+}
+function showPage(show) {
+  const c = context('ko','show'), file = showFile(show.id);
+  c.page = {title:show.title + ' · 송유당 공연 예매', description:showDescription(show), nav:'theater', language:'en/show.html?id=' + show.id};
+  return editablePage(c, documentShell(c, showContent(c, show), showMeta(c, show, file)), siteContent.filter(x => x.page === 'global'), show.title).html;
+}
+function liveShowPage(lang) {
+  const c = context(lang,'show');
+  c.page = {title:c.t('공연 상세','Show details'), description:c.t('송유당 공연의 상세 정보와 회차, 남은 좌석을 보고 예매합니다.','Details, sessions and seats left for a Songyudang show.'),
+    nav:'theater', language:lang === 'ko' ? 'en/show.html' : '../show.html'};
+  return editablePage(c, documentShell(c, showContent(c, null), '<meta name="robots" content="noindex, follow">'), siteContent.filter(x => x.page === 'global'), c.page.title).html;
+}
 const source = join(root,'src');
 await mkdir(join(output,'en'),{recursive:true});
+// Show pages from an earlier local build are cleared first; the shows on sale now are written below.
+for (const old of (await import('node:fs')).readdirSync(output).filter(name => /^show-S[A-F0-9]{12}\.html$/.test(name))) await rm(join(output, old), {force:true});
+await rm(join(output,'show-media'), {recursive:true, force:true});
+await mkdir(join(output,'show-media'), {recursive:true});
+await Promise.all(Object.entries(stage.pictures).map(([id,p]) => writeFile(join(output,'show-media',id+'.jpg'), Buffer.from(p.data,'base64'))));
+await Promise.all([...stage.shows.map(show => writeFile(join(output, showFile(show.id)), showPage(show))),
+  writeFile(join(output,'show.html'), liveShowPage('ko')), writeFile(join(output,'en','show.html'), liveShowPage('en'))]);
+// A show's page goes when the show has passed. Its old address (shared links, search results) then lands on the live
+// show page, which says the show has ended; any other missing address gets a short note with a way home.
+const siteRoot = base ? base.pathname : '/';
+await writeFile(join(output,'404.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>페이지를 찾지 못했습니다 | ${escape(org[0])}</title>
+<script>(()=>{const m=location.pathname.match(/^(.*\\/)(en\\/)?show-(S[A-F0-9]{12})\\.html$/);if(m)location.replace(m[1]+(m[2]||'')+'show.html?id='+m[3]);})();</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.7 system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#16233a;background:#f6f8fb}main{max-width:30rem;padding:2rem}a{color:#b8322a;font-weight:700}</style></head>
+<body><main><h1>페이지를 찾지 못했습니다</h1><p>주소가 바뀌었거나 끝난 공연의 페이지일 수 있습니다.</p>
+<p><a href="${escape(siteRoot)}">홈으로</a> · <a href="${escape(siteRoot)}theater.html">공연안내·예매</a> · <a href="${escape(siteRoot)}en/" lang="en">English</a></p></main></body></html>
+`);
 await writeFile(join(output,'office-catalog.json'),JSON.stringify({pages:catalog,photos:photoChoices}));
 await writeFile(join(output,'venue-calendar.json'),JSON.stringify(venueDates)+'\n');
 await cp(join(source,'media'),join(output,'media'),{recursive:true});
@@ -267,6 +351,7 @@ else console.warn('src/docs/manual.pdf is missing; run node scripts/manual-pdf.m
 if (base) {
   const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees').map(slug =>
     `  <url><loc>${escape(canonical(lang,slug))}</loc>${modifiedDate(slug,lang)?`<lastmod>${modifiedDate(slug,lang)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
+  for (const show of stage.shows) xml.push(`  <url><loc>${escape(absolute(showFile(show.id)))}</loc></url>`);
   await writeFile(join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml.join('\n') + '\n</urlset>\n');
   await writeFile(join(output,'a903ee91c43c4a79a7c035fff02e0786.txt'),'a903ee91c43c4a79a7c035fff02e0786');
   await writeFile(join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',base).href}\n`);
