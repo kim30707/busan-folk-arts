@@ -122,6 +122,7 @@
         const data=await response.json();
         if(!data.ok||!/^DA-[A-F0-9-]+$/.test(data.receipt||'')) throw Error(data.code||'');
         result.textContent=t('접수되었습니다. 접수번호 ','Enquiry received. Reference ')+data.receipt;
+        document.dispatchEvent(new CustomEvent('association-done',{detail:'inquiry'}));
         form.reset();filterOffers();syncLanguage();requestId=crypto.randomUUID();
         try {sessionStorage.setItem('busan-folk-inquiry-id',requestId)}catch{}
       }catch(e){

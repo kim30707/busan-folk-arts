@@ -351,6 +351,7 @@
         if (chosen()) body.seats = [...chosenSeats].sort(seatOrder); else body.count = values.count;
         const data = await post(body);
         if (data.ok) {
+          document.dispatchEvent(new CustomEvent('association-done', { detail: 'booking' }));
           const b = data.booking, lines = [el('strong', null, fill(b.pay ? text.donePaid : text.doneFree, { r: b.receipt })), el('p', null, when(b.date, b.time) + ' · ' + seatLine(b))];
           if (b.pay) lines.push(payment(b));
           lines.push(el('p', null, text.keep));
@@ -524,6 +525,7 @@
           attendees: values.attendees, reply: values.reply, details: values.details, consent: '2026-12-06', requestId: hireId, website: values.website || '' });
         if (!data.ok || !/^DA-[A-F0-9-]+$/.test(data.receipt || '')) throw Error(data.code || '');
         hireResult.textContent = fill(text.hireSent, { r: data.receipt });
+        document.dispatchEvent(new CustomEvent('association-done', { detail: 'hire' }));
         hire.reset(); hireId = crypto.randomUUID();
       } catch { hireResult.textContent = text.hireError; }
       finally { hireSend.disabled = false; hireResult.focus(); }

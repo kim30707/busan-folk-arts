@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { learning } from './learning.mjs';
 import { readFileSync } from 'node:fs';
+import { searchDescriptions, searchTitles } from './search-terms.mjs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
-export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','site-content.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js','theater.css','theater.js','show-render.js'];
+export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','site-content.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js','theater.css','theater.js','show-render.js','visit.js','board.js','board.css'];
 const calendarTools=readFileSync(new URL('../backend/MonthCalendar.html',import.meta.url),'utf8');
 const assetVersions = new Map(browserAssetNames.map(file => {
   const bytes = readFileSync(new URL(file, import.meta.url));
@@ -149,18 +150,20 @@ function actionBar(c) {
 }
 
 export function documentShell(c, body, metadata, editorial = false) {
-  const title = `${c.page?.title ?? (arts[c.slug] ? c.v(learning[c.slug].search) : heading(c))} | ${c.v(org)}`;
+  const ko = c.lang === 'ko';
+  const title = `${c.page?.title ?? (ko ? searchTitles[c.slug] : undefined) ?? (arts[c.slug] ? c.v(learning[c.slug].search) : heading(c))} | ${c.v(org)}`;
+  const summary = c.page?.description ?? (ko ? searchDescriptions[c.slug] : undefined) ?? description(c);
   return `<!doctype html>
 <html lang="${c.lang}" id="top"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8fafc">
-<title>${escape(title)}</title><meta name="description" content="${escape(c.page?.description ?? description(c))}">
-<meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(c.page?.description ?? description(c))}">
+<title>${escape(title)}</title><meta name="description" content="${escape(summary)}">
+<meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(summary)}">
 <meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(c.v(org))}">
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
 ${fontLinks}
-<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${c.slug === 'inquire' ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}${['theater','rental','show'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('theater.css')}">${c.slug === 'rental' ? '' : `<script defer src="${c.asset('show-render.js')}"></script>`}<script defer src="${c.asset('theater.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${c.slug === 'inquire' ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}${['theater','rental','show'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('theater.css')}">${c.slug === 'rental' ? '' : `<script defer src="${c.asset('show-render.js')}"></script>`}<script defer src="${c.asset('theater.js')}"></script>` : ''}${connection.visitCounting ? `<script defer src="${c.asset('visit.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
 ${editorial ? `<link rel="stylesheet" href="${c.asset('editorial.css')}"><script defer src="${c.asset('editorial.js')}"></script>` : ''}
 </head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}${actionBar(c)}</body></html>
 `;

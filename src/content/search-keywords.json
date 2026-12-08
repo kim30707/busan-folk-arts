@@ -1,0 +1,544 @@
+[
+ {
+  "slug": "index",
+  "audience": "협회·공연 총괄",
+  "priority": 1,
+  "main": "부산민속예술보존협회 동래 전통예술",
+  "mainEn": "Dongnae traditional arts in Busan",
+  "ko": [
+   "부산민속예술보존협회",
+   "부산 동래 전통공연",
+   "동래 무형유산 공연",
+   "부산 전통예술 공연",
+   "동래 전통민속공연",
+   "부산 민속예술 공연단체",
+   "부산 민속예술 초청",
+   "동래 다섯 전통예술",
+   "부산 한국 전통공연",
+   "동래 전통춤과 탈놀이",
+   "부산 전통연희",
+   "동래 민속공연 프로그램"
+  ],
+  "en": [
+   "Busan Folk Arts Preservation Association",
+   "Busan Folklore Conservation Association",
+   "Dongnae traditional arts",
+   "Busan traditional folk performances",
+   "Dongnae intangible cultural heritage",
+   "Korean traditional performances in Busan"
+  ],
+  "focus": "공연 다섯 종목과 문의·관람 갈림길",
+  "question": "부산 동래에서는 어떤 전통공연을 볼 수 있나요?"
+ },
+ {
+  "slug": "schools",
+  "audience": "학교·교육·청소년",
+  "priority": 1,
+  "main": "부산 학교 전통문화 체험",
+  "mainEn": "Busan traditional arts for schools",
+  "ko": [
+   "부산 학교 초청공연",
+   "학교로 찾아가는 전통예술 공연",
+   "부산 학교 전통문화 체험",
+   "부산 학교 국악공연 초청",
+   "학교 전통공연 섭외",
+   "학교 방문 탈춤 공연",
+   "부산 초등학교 전통예술체험",
+   "부산 중학교 문화예술 공연",
+   "학예회 전통공연 초청",
+   "학교 축제 전통공연",
+   "부산 현장체험학습 전통예술",
+   "청소년 무형유산 체험 부산",
+   "학교 예술교육 강당 공연",
+   "학교 풍물·탈놀이 체험",
+   "학교 단체 부산민속예술관 방문",
+   "부산 방과후 전통예술 체험"
+  ],
+  "en": [
+   "traditional arts workshops for schools in Busan",
+   "traditional Korean school assembly performance",
+   "Busan field trip folk arts",
+   "Dongnae mask dance school performance",
+   "Korean heritage education programme"
+  ],
+  "focus": "방문 공연과 예술관 방문 분리, 학년·준비물·학생 개인정보",
+  "question": "부산 학교로 동래야류 공연단을 초청하려면 무엇을 준비하나요?"
+ },
+ {
+  "slug": "experiences",
+  "audience": "관광·여행사·체험",
+  "priority": 1,
+  "main": "부산 전통문화 체험",
+  "mainEn": "Busan folk arts workshops",
+  "ko": [
+   "부산 전통예술체험",
+   "부산 관광객 민속예술체험",
+   "부산 전통문화 체험 프로그램",
+   "부산 외국인 전통문화 체험",
+   "부산 동래 전통예술 체험",
+   "부산 여행사 단체 문화체험",
+   "부산 인바운드 관광 전통문화 프로그램",
+   "부산 전통악기 장단 체험",
+   "동래학춤 의상 체험",
+   "부산 동래 탈 전시 체험",
+   "동래야류 탈놀이 체험",
+   "부산 금강공원 전통예술 체험",
+   "동래 국악 체험",
+   "부산 가족 전통예술 체험",
+   "부산 수학여행 민속예술 체험",
+   "부산 관광청 지역문화 체험 협업",
+   "부산 외국인 단체 문화 일정",
+   "공연 관람과 전통악기 체험 부산"
+  ],
+  "en": [
+   "traditional Korean arts experience in Busan",
+   "Busan folk arts workshop",
+   "traditional music and mask experience Busan",
+   "Busan cultural activity for tour groups",
+   "Dongnae Crane Dance costume experience",
+   "Korean heritage experience Busan for visitors",
+   "hands-on Korean folk arts Busan"
+  ],
+  "focus": "실제 예시·이용 기준·교통·개인과 여행사 문의 구분",
+  "question": "부산 여행 중 외국인 단체가 체험할 수 있는 전통예술이 있나요?"
+ },
+ {
+  "slug": "outreach",
+  "audience": "방문공연·지역 행사",
+  "priority": 2,
+  "main": "부산 찾아가는 전통공연",
+  "mainEn": "traveling folk arts performances in Busan",
+  "ko": [
+   "부산 찾아가는 전통공연",
+   "부산 전통예술 방문공연",
+   "국악 방문공연 섭외",
+   "공공기관 전통공연 초청",
+   "지역 주민 행사 전통공연",
+   "부산 찾아가는 무형유산 공연",
+   "부산 찾아가는 국악 공연",
+   "부산 방문 탈춤·풍물 공연",
+   "기관 방문 민속공연",
+   "동래 전통예술 출장공연 문의",
+   "부산 야외 전통공연 섭외",
+   "부산 박물관 전통예술 행사 공연",
+   "부산 문화재단 찾아가는 전통예술",
+   "부산 주민문화행사 공연단체"
+  ],
+  "en": [
+   "traveling traditional performances Busan",
+   "Korean folk arts outreach performance",
+   "hire Busan traditional performers",
+   "outdoor folk performance in Busan",
+   "bring a Korean traditional performance to your venue"
+  ],
+  "focus": "야외·실내, 무대·음향·우천 대책, 협의 절차",
+  "question": "부산 기관 행사장에 전통공연을 초청하려면 무엇이 필요한가요?"
+ },
+ {
+  "slug": "festivals",
+  "audience": "축제·개막식·길놀이",
+  "priority": 2,
+  "main": "축제 전통공연 섭외",
+  "mainEn": "Korean folk performances for festivals",
+  "ko": [
+   "축제 전통공연 섭외",
+   "부산 축제 초청공연",
+   "지역축제 전통공연 초청",
+   "부산 축제 개막식 공연 섭외",
+   "축제 개막식 길놀이",
+   "야외 풍물공연 초청",
+   "전통 퍼레이드 공연팀 섭외",
+   "관광축제 전통민속공연",
+   "문화유산 축제 전통공연",
+   "야간 문화행사 전통공연",
+   "지역축제 탈놀이 섭외",
+   "부산 전통공연 공연팀 초청",
+   "동래야류 축제 출연 문의",
+   "동래읍성역사축제 길놀이 사례",
+   "안동국제탈춤페스티벌 동래야류",
+   "전통 민속축제 공연 체험 프로그램",
+   "정월대보름 행사 지신밟기 초청",
+   "부산 지역축제 야외 국악공연",
+   "문화재 야행 길놀이 초청",
+   "전통예술 축제 개막무대"
+  ],
+  "en": [
+   "Korean folk performance for festivals",
+   "festival opening performance Busan",
+   "traditional Korean procession for events",
+   "Dongnae mask dance festival performance",
+   "Korean folk dance for tourism festivals",
+   "traditional percussion festival booking"
+  ],
+  "focus": "개막/고정무대/길놀이, 우천 및 동선, 출연 사례",
+  "question": "부산 지역축제의 개막식에 길놀이와 전통공연을 어떻게 섭외하나요?"
+ },
+ {
+  "slug": "venues",
+  "audience": "문화예술회관·극장",
+  "priority": 2,
+  "main": "문화예술회관 전통공연 초청",
+  "mainEn": "Korean folk arts for theatres",
+  "ko": [
+   "문화예술회관 전통공연 초청",
+   "공연장 국악 기획공연",
+   "전통예술회관 초청공연",
+   "극장 전통무용 공연 섭외",
+   "문화재단 전통예술 기획공연",
+   "문화센터 한국전통공연 초청",
+   "부산 문화예술회관 국악공연 섭외",
+   "동래문화회관 동래학춤",
+   "동래 전통예술 공연장 기획",
+   "전통무용 복합 공연 프로그램",
+   "전통 북춤 공연장 초청",
+   "전통공연 무대 기술 협의",
+   "공연장 전통예술 해설 공연"
+  ],
+  "en": [
+   "Korean traditional performing arts for theatres",
+   "folk dance performing arts centre booking",
+   "Busan heritage performance for presenters",
+   "Korean dance theatre programme",
+   "Dongnae performing arts venue enquiries"
+  ],
+  "focus": "대관 페이지가 아님, 레퍼토리·기술자료·현장 협의",
+  "question": "문화예술회관 기획공연으로 동래 전통예술을 초청할 수 있나요?"
+ },
+ {
+  "slug": "international",
+  "audience": "해외·국제교류",
+  "priority": 2,
+  "main": "해외 문화원 한국 전통공연 초청",
+  "mainEn": "Korean folk arts for international presenters",
+  "ko": [
+   "해외 문화원 한국 전통공연 초청",
+   "해외문화회관 전통예술 초청",
+   "국제교류 한국 전통공연",
+   "해외 축제 한국 탈춤 초청",
+   "해외 한국 문화행사 공연팀",
+   "국제행사 부산 전통공연",
+   "해외 관광청 한국문화 공연",
+   "재외 한국문화원 국악공연",
+   "해외 문화축제 전통무용",
+   "외국인 방문단 부산 전통공연",
+   "한국 전통공연 해외 초청 문의",
+   "해외 문화행사 풍물공연",
+   "동래야류 인도네시아 공연",
+   "국제교류 전통공연 기획"
+  ],
+  "en": [
+   "book Korean traditional performers overseas",
+   "Korean Cultural Center traditional performance booking",
+   "Korean folk arts for international festivals",
+   "Dongnae mask dance international tour",
+   "Korean heritage performance for cultural exchange",
+   "Busan traditional performances international presenters",
+   "Korean traditional dance for cultural centres"
+  ],
+  "focus": "국가·도시·시간대·통역·기술 및 출연 조건",
+  "question": "해외 한국문화원 행사에 동래야류를 초청하려면 어디로 문의하나요?"
+ },
+ {
+  "slug": "groups",
+  "audience": "기업·컨벤션·단체",
+  "priority": 2,
+  "main": "부산 단체 전통문화 체험",
+  "mainEn": "Busan folk arts for groups",
+  "ko": [
+   "기업행사 전통공연 섭외",
+   "부산 기업행사 국악공연",
+   "부산 컨벤션 전통공연",
+   "부산 MICE 전통공연",
+   "국제회의 환영공연 부산",
+   "기업 행사 개회식 전통공연",
+   "단체 관람 부산 전통공연",
+   "부산 동래 단체 전통문화 관람",
+   "부산 외빈 초청 전통공연",
+   "공공 방문단 부산 민속공연",
+   "부산 기업 문화행사 민속예술",
+   "기업 워크숍 전통예술체험 부산",
+   "단체관람 전통공연 문의",
+   "기업 사내행사 전통공연 초청"
+  ],
+  "en": [
+   "traditional Korean performance for corporate events Busan",
+   "Busan MICE cultural performance",
+   "Korean folk arts for conference welcome events",
+   "group visits for traditional performance in Busan",
+   "Korean cultural performance for delegates"
+  ],
+  "focus": "현장 초청과 단체관람 분리·이동·현장 운영",
+  "question": "부산 국제회의의 환영공연이나 방문단 단체관람은 어디로 문의하나요?"
+ },
+ {
+  "slug": "visit",
+  "audience": "관람·오시는 길",
+  "priority": 1,
+  "main": "부산민속예술관 오시는 길",
+  "mainEn": "Busan Folk Arts Center directions",
+  "ko": [
+   "부산민속예술관 오시는 길",
+   "부산민속예술관 공연 일정",
+   "부산민속예술관 관람",
+   "부산민속예술관 단체 방문",
+   "동래 무형유산 공연 일정",
+   "부산 전통공연 관람",
+   "부산 동래 전통공연 장소",
+   "온천장 부산민속예술관 교통",
+   "금강공원 부산민속예술관 주차",
+   "부산 동래 전통춤 공연 관람",
+   "부산민속예술관 놀이마당",
+   "부산민속예술관 송유당 공연"
+  ],
+  "en": [
+   "Busan Folk Arts Center directions",
+   "Dongnae folk performance schedule",
+   "traditional performance to see in Busan",
+   "visit Busan Folk Arts Center",
+   "Busan folk arts centre parking"
+  ],
+  "focus": "공식 일정 링크, 주소, 주차, 교통, 날짜 검증",
+  "question": "부산민속예술관은 어디에 있고 공연 일정은 어떻게 확인하나요?"
+ },
+ {
+  "slug": "inquire",
+  "audience": "공연 문의·섭외",
+  "priority": 1,
+  "main": "부산민속예술보존협회 문의",
+  "mainEn": "Busan folk arts contact",
+  "ko": [
+   "부산 전통공연 문의",
+   "부산민속예술보존협회 전화번호",
+   "동래 전통공연 섭외 문의",
+   "전통 공연 단체 연락처 부산",
+   "부산 민속예술 공연 견적 문의",
+   "부산 무형유산 출연 요청",
+   "전통예술 단체관람 문의",
+   "부산민속예술관 체험 문의",
+   "동래 공연 초청 절차",
+   "공연 섭외 제안 부산"
+  ],
+  "en": [
+   "Busan folk arts contact",
+   "request Dongnae folk performance",
+   "traditional Korean performance enquiry Busan",
+   "contact Busan Folk Arts Preservation Association",
+   "book a folk arts consultation Busan",
+   "contact Busan Folklore Conservation Association"
+  ],
+  "focus": "맥락 선택·전화·메일 작성과 예약 확정 구분",
+  "question": "부산민속예술보존협회에 공연을 요청할 때 어떤 정보를 보내야 하나요?"
+ },
+ {
+  "slug": "yaryu",
+  "audience": "동래야류",
+  "priority": 2,
+  "main": "동래야류",
+  "mainEn": "Dongnae Yaryu",
+  "ko": [
+   "동래야류",
+   "동래야류 공연",
+   "부산 전통 탈춤",
+   "동래 탈놀이",
+   "동래야류 말뚝이",
+   "동래야류 네 과장",
+   "동래 들놀음",
+   "동래야류 초청공연",
+   "동래야류 길놀이",
+   "동래야류 탈과 춤",
+   "동래야류 관람 포인트",
+   "국가무형유산 동래야류"
+  ],
+  "en": [
+   "Dongnae Yaryu",
+   "Dongnae mask dance",
+   "Korean mask theatre in Busan",
+   "Maltugi mask character",
+   "Dongnae Yaryu performance"
+  ],
+  "focus": "말뚝이·과장·학교·축제 공식 기록",
+  "question": "동래야류는 어떤 탈놀이이고 말뚝이는 어떤 인물인가요?"
+ },
+ {
+  "slug": "hakchum",
+  "audience": "동래학춤",
+  "priority": 2,
+  "main": "동래학춤",
+  "mainEn": "Dongnae Hakchum",
+  "ko": [
+   "동래학춤",
+   "부산 학춤 공연",
+   "동래학춤 공연",
+   "동래학춤 의상",
+   "동래학춤 덧배기춤",
+   "동래학춤과 궁중 학무",
+   "부산 동래 전통춤",
+   "동래학춤 체험 문의",
+   "동래학춤 초청공연",
+   "흰 도포 학춤",
+   "동래학춤 관람 포인트",
+   "부산광역시 무형유산 동래학춤"
+  ],
+  "en": [
+   "Dongnae Hakchum",
+   "Dongnae crane dance",
+   "Korean crane dance Busan",
+   "Dongnae Hakchum folk dance",
+   "Busan crane dance performance"
+  ],
+  "focus": "도포·갓·굿거리·궁중 학무와 차이",
+  "question": "동래학춤과 궁중에서 추던 학무는 무엇이 다른가요?"
+ },
+ {
+  "slug": "jisinbalgi",
+  "audience": "동래지신밟기",
+  "priority": 2,
+  "main": "동래지신밟기",
+  "mainEn": "Dongnae Jisinbalgi",
+  "ko": [
+   "동래지신밟기",
+   "부산 동래 지신밟기 공연",
+   "정월대보름 동래 풍물",
+   "동래지신밟기 풍물놀이",
+   "동래지신밟기 소고춤",
+   "동래지신밟기 지신풀이",
+   "동래지신밟기 행사",
+   "동래지신밟기 초청",
+   "동래지신밟기 굿거리장단",
+   "동래지신밟기 관람 포인트"
+  ],
+  "en": [
+   "Dongnae Jisinbalgi",
+   "Busan folk percussion tradition",
+   "Dongnae folk ritual music",
+   "Korean house blessing folk performance",
+   "Dongnae Jisinbalgi performance"
+  ],
+  "focus": "마을 안녕·풍물·소고, 지정 세부일 불일치 제외",
+  "question": "동래지신밟기는 무엇을 기원하는 놀이인가요?"
+ },
+ {
+  "slug": "gomu",
+  "audience": "동래고무",
+  "priority": 2,
+  "main": "동래고무",
+  "mainEn": "Dongnae Gomu",
+  "ko": [
+   "동래고무",
+   "동래고무 북춤",
+   "부산 전통 북춤",
+   "동래관아 교방춤",
+   "동래고무 북춤 공연",
+   "동래고무 원무 협무",
+   "부산광역시 무형유산 동래고무",
+   "동래고무 초청",
+   "동래고무 관람 포인트",
+   "동래고무와 궁중 무고"
+  ],
+  "en": [
+   "Dongnae Gomu",
+   "Dongnae drum dance",
+   "Busan traditional Korean drum dance",
+   "Korean folk drum dance performance",
+   "Dongnae Gomu heritage"
+  ],
+  "focus": "중앙 북·여덟 무원·무대 반입",
+  "question": "동래고무는 어떤 북춤이며 관람할 때 무엇을 보면 좋나요?"
+ },
+ {
+  "slug": "hallyangchum",
+  "audience": "동래한량춤",
+  "priority": 2,
+  "main": "동래한량춤",
+  "mainEn": "Dongnae Hallyangchum",
+  "ko": [
+   "동래한량춤",
+   "동래 한량무",
+   "부산 전통 부채춤 한량춤",
+   "동래한량춤 홀춤",
+   "동래한량춤 즉흥춤",
+   "동래한량춤 도포 부채",
+   "부산 전통 남성춤 동래",
+   "동래한량춤 초청",
+   "동래한량춤 관람 포인트",
+   "동래학춤과 동래한량춤 차이"
+  ],
+  "en": [
+   "Dongnae Hallyangchum",
+   "Dongnae solo folk dance",
+   "Korean improvisational dance Dongnae",
+   "Dongnae Hallyangchum performance",
+   "Dongnae fan and robe solo dance"
+  ],
+  "focus": "부채·도포·즉흥, 일반 합동 부채춤과 구분",
+  "question": "동래한량춤의 부채와 도포는 춤에서 어떻게 쓰이나요?"
+ },
+ {
+  "slug": "theater",
+  "audience": "송유당 공연·예매",
+  "priority": 2,
+  "added": "2026-12-09",
+  "main": "송유당 공연",
+  "mainEn": "Songyudang shows Busan",
+  "ko": [
+   "송유당 공연",
+   "부산민속예술관 공연",
+   "송유당 공연 예매",
+   "부산민속예술관 공연 예매",
+   "금강공원 공연",
+   "동래 전통공연 관람",
+   "부산 국악 공연 예매"
+  ],
+  "en": [
+   "Songyudang theatre Busan",
+   "Busan Folk Arts Center shows",
+   "traditional performance tickets Busan"
+  ],
+  "focus": "공연별 상세 페이지·회차·남은 좌석·예매",
+  "question": "부산민속예술관 송유당에서 열리는 공연은 어디서 예매하나요?"
+ },
+ {
+  "slug": "rental",
+  "audience": "송유당 대관",
+  "priority": 2,
+  "added": "2026-12-09",
+  "main": "송유당 대관",
+  "mainEn": "Songyudang theatre hire",
+  "ko": [
+   "송유당 대관",
+   "부산민속예술관 대관",
+   "부산 공연장 대관",
+   "동래 공연장 대관",
+   "부산 소극장 대관",
+   "부산 연습실 대관"
+  ],
+  "en": [
+   "theatre hire Busan",
+   "Busan Folk Arts Center venue hire"
+  ],
+  "focus": "빈 날짜·대관 절차·이용 규칙·부대시설 사진",
+  "question": "부산민속예술관 송유당 공연장을 대관하려면 어떻게 하나요?"
+ },
+ {
+  "slug": "films",
+  "audience": "공연 영상",
+  "priority": 2,
+  "added": "2026-12-09",
+  "main": "동래학춤 영상",
+  "mainEn": "Dongnae folk arts films",
+  "ko": [
+   "동래학춤 영상",
+   "동래야류 영상",
+   "동래지신밟기 영상",
+   "동래고무 영상",
+   "동래한량춤 영상",
+   "동래 전통공연 영상"
+  ],
+  "en": [
+   "Dongnae crane dance video",
+   "Korean mask dance video Busan"
+  ],
+  "focus": "종목별 영상과 공식 유튜브 채널",
+  "question": "동래학춤과 동래야류 공연 영상은 어디서 볼 수 있나요?"
+ }
+]

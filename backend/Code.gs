@@ -128,6 +128,8 @@ function doPost(e) {
         return json_({ok:false, code:codes.includes(error.message) ? error.message : 'UNAVAILABLE'});
       }
     }
+    // An anonymous page view or site action for the status board (Board.gs).
+    if (d.action === 'hit') { try { return json_(boardHit_(d)); } catch (error) { return json_({ok:false, code:'INVALID'}); } }
     if (d.action !== 'inquiry' || d.website || d.consent !== CONSENT_VERSION_ || !PROGRAMS_.includes(d.program) ||
         !/^[a-f0-9-]{36}$/i.test(d.requestId || '')) throw new Error('INVALID');
     const reply = clean_(d.reply,160).toLowerCase(), details = clean_(d.details,900);
@@ -171,6 +173,7 @@ function enableManagement(session) {
   lock_(ensureRetention_);
   lock_(ensurePartnerSheets_);
   lock_(ensureStageSheets_);
+  lock_(ensureBoardSheets_);
   expireInquiries_();
   return true;
 }
@@ -180,6 +183,7 @@ function expireInquiries_() {
     for (let i=rows.length-1;i>=0;i--) if (Date.parse(rows[i][1]) < cutoff) sh.deleteRow(i+2);
     expirePartners_();
     expireStage_();
+    expireBoard_();
   });
 }
 function adminLoad(session) {

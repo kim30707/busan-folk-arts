@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const read = name => readFileSync(new URL('../backend/' + name, import.meta.url), 'utf8');
-const sources = ['Code.gs','OfficeAuth.gs','OfficeWeb.gs','OfficeContent.gs','Calendar.gs','Partners.gs','Theater.gs'].map(read).join('\n');
+const sources = ['Code.gs','OfficeAuth.gs','OfficeWeb.gs','OfficeContent.gs','Calendar.gs','Partners.gs','Theater.gs','Board.gs'].map(read).join('\n');
 
 function fixture(seed={}) {
   const key = randomBytes(32).toString('hex'), password = randomUUID();
@@ -18,7 +18,7 @@ function fixture(seed={}) {
   const tables=new Map(Object.entries(seed));
   function sheet(name){
     if(!tables.has(name))tables.set(name,[[]]);const data=tables.get(name);
-    return {getLastRow:()=>data.length,getMaxColumns:()=>widths.get(name)??26,insertColumnsAfter(after,n){widths.set(name,(widths.get(name)??26)+n);},setFrozenRows(){},getRange(row,col,height,width){
+    return {getLastRow:()=>data.length,getMaxColumns:()=>widths.get(name)??26,insertColumnsAfter(after,n){widths.set(name,(widths.get(name)??26)+n);},deleteColumns(at,n){widths.set(name,(widths.get(name)??26)-n);},setFrozenRows(){},appendRow(cells){data.push(cells.map(v=>typeof v==='string'&&v[0]==="'"?v.slice(1):v));},deleteRow(at){data.splice(at-1,1);},deleteRows(at,n){data.splice(at-1,n);},getRange(row,col,height,width){
       if(col+width-1>(widths.get(name)??26))throw new Error('range outside the sheet');
       return {setNumberFormat(){return this;},getDisplayValues:()=>Array.from({length:height},(_,i)=>Array.from({length:width},(_,j)=>String(data[row+i-1]?.[col+j-1]??''))),
         setValues(values){for(const [i,cells] of values.entries()){const line=data[row+i-1]??=[];cells.forEach((v,j)=>line[col+j-1]=v);}return this;}};
@@ -540,4 +540,70 @@ test('the audience finds its bookings with the email and its booking password, a
   assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'brand new'}).code,'RATE_LIMIT');
   f.advance(11*60*1000);
   assert.equal(f.post({action:'stage-lookup',email:'fan@example.test',password:'brand new'}).bookings.length,3);
+});
+
+test('the status board counts anonymous visits by source and keeps search checks and promotions',()=>{
+  const f=fixture();
+  const hit=data=>f.post({action:'hit',kind:'view',page:'index',source:'direct',lang:'ko',device:'mobile',...data});
+  assert.equal(hit({kind:'visit',source:'naver',host:'search.naver.com'}).ok,true);
+  hit({page:'hakchum',source:'naver'});
+  hit({kind:'visit',page:'schools',source:'campaign',campaign:'2027 학교 안내문',medium:'email'});
+  hit({kind:'inquiry',page:'inquire',source:'campaign',campaign:'2027 학교 안내문',medium:'email'});
+  hit({kind:'visit',page:'en/index',source:'ai',host:'chatgpt.com',lang:'en',device:'desktop'});
+  // Nothing outside the known shapes is stored: a formula, an unknown kind, a path with slashes or dots.
+  assert.equal(hit({kind:'click'}).code,'INVALID');
+  assert.equal(hit({page:'../admin'}).code,'INVALID');
+  assert.equal(hit({source:'facebook'}).code,'INVALID');
+  hit({kind:'visit',source:'sns',campaign:'=HYPERLINK("x")',host:'evil site'});
+  const visits=f.tables.get('방문 기록');
+  assert.deepEqual(visits[0].slice(0,5),['날짜','시각','종류','페이지','유입']);
+  assert.equal(visits.length,7,'six hits and the header row');
+  assert.equal(visits.at(-1)[6],'HYPERLINK("x")','a formula sign is dropped from free text');
+  assert.equal(visits.at(-1)[5],'','an odd referring host is left out');
+  const auth=f.post({action:'office-web-login',password:f.password});
+  const command=(operation,data)=>f.post({action:'office-web-command',session:auth.session,operation,data});
+  assert.equal(f.post({action:'office-web-command',session:'nope',operation:'adminBoard'}).ok,false,'the board needs the office password');
+  const board=command('adminBoard',{days:7}).result;
+  assert.equal(board.days,7);assert.equal(board.daily.length,7);
+  assert.deepEqual(board.total,{visits:4,views:5,inquiry:1,hire:0,booking:0},'a visit is also a page view');
+  assert.deepEqual(board.pages.slice(0,1).map(x=>[x.key,x.views,x.visits]),[['index',2,2]]);
+  assert.deepEqual(board.sources.map(x=>[x.key,x.visits]),[['naver',1],['campaign',1],['ai',1],['sns',1]]);
+  assert.equal(board.campaigns[0].key,'2027 학교 안내문\u0001email');assert.equal(board.campaigns[0].actions,1);
+  assert.deepEqual(board.sites.map(x=>x.key).sort(),['chatgpt.com','search.naver.com']);
+  // Search checks and promotions are kept, listed newest first and can be removed.
+  const check=command('adminBoardCheck',{day:'2026-12-09',category:'동래학춤',term:'동래학춤 공연',engine:'네이버',result:'1쪽 3위',memo:''});
+  assert.match(check.result.id,/^C[A-Z0-9]{12}$/);
+  assert.equal(command('adminBoardCheck',{day:'2026-12-09',term:'동래학춤',engine:'야후',result:'없음'}).ok,false,'only the listed engines');
+  command('adminBoardPromo',{day:'2026-12-08',channel:'인스타그램',text:'송년 공연 안내',campaign:'송년공연',link:'https://kim30707.github.io/busan-folk-arts/theater.html?utm_source=instagram'});
+  assert.equal(command('adminBoardPromo',{day:'2026-12-08',channel:'메일',text:'안내',link:'javascript:alert(1)'}).ok,false);
+  const after=command('adminBoard',{days:30}).result;
+  assert.equal(after.checks[0].term,'동래학춤 공연');assert.equal(after.promos[0].channel,'인스타그램');
+  assert.equal(after.google,null,'no Google figures before the Search Console copy runs');
+  // Two weekly copies of Search Console figures: the latest position is weighted by impressions over its pages.
+  f.tables.set('구글 검색 성과',[['가져온 날짜','기간 시작','기간 끝','검색어','페이지','클릭','노출','클릭률(%)','평균 순위'],
+    ['2026-12-07','2026-11-07','2026-12-04','동래학춤','/hakchum.html','1','10','10','8'],
+    ['2026-12-14','2026-11-14','2026-12-11','동래학춤','/hakchum.html','3','30','10','4'],
+    ['2026-12-14','2026-11-14','2026-12-11','동래학춤','/films.html','0','10','0','8'],
+    ['2026-12-14','2026-11-14','2026-12-11','송유당 대관','/rental.html','2','5','40','1.5']]);
+  const google=command('adminBoard',{days:30}).result.google;
+  assert.equal(google.copied,'2026-12-14');assert.equal(google.previous,'2026-12-07');
+  assert.deepEqual(google.queries[0],{query:'동래학춤',clicks:3,impressions:40,position:5,before:8,page:'/hakchum.html'});
+  assert.equal(google.queries[1].before,null);
+  command('adminBoardCheck',{remove:check.result.id});
+  assert.equal(command('adminBoard',{days:30}).result.checks.length,0);
+});
+
+test('visit rows stop at the daily cap and old rows are cleared by the daily clean-up',()=>{
+  const f=fixture();
+  const visit={action:'hit',kind:'view',page:'index',source:'direct'};
+  const rows=f.tables.get('방문 기록')??(f.post(visit),f.tables.get('방문 기록'));
+  const today=rows[1][0],cap=vm.runInContext('BOARD_DAY_CAP_',f.ctx);
+  // Pretend the day is nearly full, with the cache forgotten, so the count is read back from the sheet.
+  for(let i=rows.length-1;i<cap-1;i++)rows.push([today,'','view','index','direct','','','','desktop','ko']);
+  f.ctx.CacheService.getScriptCache().remove('board-day:'+today);
+  f.post(visit);f.post(visit);f.post(visit);
+  assert.equal(rows.length-1,cap,'no row past the cap');
+  rows.splice(1,0,['2020-01-01','','view','index','direct','','','','desktop','ko']);
+  f.ctx.expireBoard_();
+  assert.ok(rows.slice(1).every(r=>r[0]===today),'rows older than about thirteen months go');
 });

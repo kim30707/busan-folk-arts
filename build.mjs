@@ -20,6 +20,8 @@ import { briefingPage } from './src/briefing.mjs';
 import { stagePage } from './src/stage-page.mjs';
 import { ShowRender, showContent, showFile, useStage } from './src/theater.mjs';
 import { stageShows } from './scripts/stage-shows.mjs';
+import { searchTerms } from './src/search-terms.mjs';
+import { boardPage } from './src/board.mjs';
 import { manualPage } from './src/manual.mjs';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -45,6 +47,12 @@ const alternates = (slug) => [...languages, 'x-default'].map(lang => ({
   lang, url: canonical(lang === 'x-default' ? 'ko' : lang, slug),
 }));
 
+const verificationNames = {google:'google-site-verification', naver:'naver-site-verification', bing:'msvalidate.01'};
+const verificationTags = Object.entries(connection.searchVerification || {}).filter(([key, value]) => {
+  if (!value) return false;
+  if (!verificationNames[key] || !/^[A-Za-z0-9_-]{8,100}$/.test(value)) throw new Error('Check searchVerification.' + key + ' in src/content/connection.json');
+  return true;
+}).map(([key, value]) => `<meta name="${verificationNames[key]}" content="${value}">`);
 function publicMeta(c) {
   if (!base) return '<meta name="robots" content="noindex, nofollow">';
   if (c.slug === 'admin') return '<meta name="robots" content="noindex, nofollow, noarchive">';
@@ -53,7 +61,9 @@ function publicMeta(c) {
   const id = (key) => ({'@id': site + '#' + key});
   const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : ['theater','rental'].includes(c.slug) ? 'songyudang' : 'fan-close');
   const graph = [
-    { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[official, connection.youtube],
+    // Both English names in use and the hall's name, so answer engines see one association; the office has yet to confirm
+    // which English name is the official one.
+    { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:[org[1], 'Busan Folk Arts Preservation Association', '부산민속예술관'], url:official, sameAs:[official, connection.youtube, 'https://www.youtube.com/@busanminsok', 'https://www.instagram.com/busanminsok/', 'https://www.facebook.com/pusanfolkart2019'],
       foundingDate:'1965', logo:new URL('media/association.png',base).href, image:new URL('media/fan-close.jpg',base).href,
       description:c.t('부산 동래의 국가무형유산 동래야류와 부산시 무형유산 동래학춤·동래지신밟기·동래고무·동래한량춤을 전승하고 공연·체험·초청 공연을 운영하는 단체','Keeps Dongnae Yaryu (national intangible heritage) and four Busan intangible heritage traditions, and presents performances, workshops and invited shows.'),
       knowsAbout:Object.values(arts).flatMap(item => item.name), areaServed:[{'@type':'City',name:c.t('부산광역시','Busan')},{'@type':'Country',name:'KR'}],
@@ -123,6 +133,10 @@ function publicMeta(c) {
   const json = JSON.stringify({'@context':'https://schema.org', '@graph':graph}).replace(/</g, '\\u003c');
   return [
     `<link rel="canonical" href="${escape(page)}">`,
+    // Search engine ownership tags on every public page, from src/content/connection.json (searchVerification). Each stays
+    // out until the owner copies its value from Google Search Console, Naver Search Advisor or Bing Webmaster Tools.
+    ...verificationTags,
+    `<link rel="alternate" type="application/rss+xml" title="${escape(c.t('부산민속예술보존협회 공연·소식','Busan Folklore Conservation Association news'))}" href="${escape(new URL('rss.xml',base).href)}">`,
     ...alternates(c.slug).map(({lang,url}) => `<link rel="alternate" hreflang="${lang}" href="${escape(url)}">`),
     `<meta property="og:url" content="${escape(page)}">`,
     `<meta property="og:image" content="${escape(new URL(`media/${selectedImage}.jpg`,base).href)}">`,
@@ -130,6 +144,19 @@ function publicMeta(c) {
     `<meta property="og:image:width" content="${media[selectedImage].width}"><meta property="og:image:height" content="${media[selectedImage].height}">`,
     `<script type="application/ld+json">${json}</script>`,
   ].join('\n');
+}
+
+// RSS for search engines that collect new documents from a feed (Naver Search Advisor): each Songyudang show page,
+// then the main pages with the day their content last changed.
+function newsFeed() {
+  const c = context('ko', 'index'), when = day => new Date(day + 'T09:00:00+09:00').toUTCString();
+  const item = (title, link, text, day) => `  <item><title>${escape(title)}</title><link>${escape(link)}</link><guid isPermaLink="true">${escape(link)}</guid><description>${escape(text)}</description>${day ? `<pubDate>${when(day)}</pubDate>` : ''}</item>`;
+  const items = stage.shows.map(show => item(show.title + ' · 송유당 공연', absolute(showFile(show.id)), showDescription(show), ''));
+  for (const slug of ['index', ...Object.keys(arts), ...Object.keys(services), 'theater', 'rental', 'traditions', 'programs', 'films', 'visit']) {
+    const page = context('ko', slug);
+    items.push(item(slug === 'index' ? org[0] : heading(page), canonical('ko', slug), description(page), modifiedDate(slug, 'ko')));
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n  <title>${escape(org[0])} · 공연과 소식</title><link>${escape(base.href)}</link>\n  <description>${escape(description(c))}</description><language>ko</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${items.join('\n')}\n</channel></rss>\n`;
 }
 
 // A plain-text fact sheet for answer engines; every line repeats what the public pages already show.
@@ -336,6 +363,30 @@ await writeFile(join(output,'stage-app.js'),stageScript);
 await writeFile(join(output,'stage.html'),stagePage(createHash('sha256').update(stageScript).digest('hex').slice(0,10)));
 // The office's user manual: a page to read and the PDF printed from it by scripts/manual-pdf.mjs. Unlinked, noindex.
 await writeFile(join(output,'manual.html'),manualPage());
+// Where each planned search phrase (src/content/search-keywords.json) stands on its page. Search engines match words,
+// not the exact phrase, so a phrase counts when all of its words are there: in the title, in the main heading or
+// description, elsewhere in the page text, only some of its words, or none.
+function keywordCoverage() {
+  const page = file => entries.find(([name]) => name === file)?.[1] || '';
+  const unescape = text => text.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  const plain = html => unescape(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g,' ').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').toLowerCase();
+  const parts = html => ({ title: plain(html.match(/<title[^>]*>[^<]*/)?.[0] || ''),
+    head: plain((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] || '') + ' ' + (html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '')),
+    text: plain(html.match(/<main[\s\S]*<\/main>/)?.[0] || html) });
+  const words = phrase => phrase.toLowerCase().split(/[\s·]+/).filter(Boolean);
+  const place = (p, phrase) => { const w = words(phrase), all = t => w.every(x => t.includes(x));
+    return all(p.title) ? 'title' : all(p.head) ? 'head' : all(p.text) ? 'text' : w.some(x => p.text.includes(x)) ? 'part' : 'none'; };
+  return Object.fromEntries(searchTerms.map(({ page: slug, main, mainEn, ko, en }) => {
+    const k = parts(page(fileName('ko', slug))), e = parts(page(fileName('en', slug)));
+    return [slug, { main: place(k, main), mainEn: place(e, mainEn), ko: ko.map(x => place(k, x)), en: en.map(x => place(e, x)) }];
+  }));
+}
+const coverage = keywordCoverage();
+for (const { page, main } of searchTerms) {
+  if (!['title','head'].includes(coverage[page].main)) console.warn(`Main search phrase “${main}” is not in the title, heading or description of ${page}.html`);
+}
+// The office's promotion status board; noindex and left out of the sitemap.
+await writeFile(join(output,'board.html'),boardPage(base ? base.href : './', coverage));
 if(existsSync(join(source,'docs','manual.pdf')))await cp(join(source,'docs','manual.pdf'),join(output,'manual.pdf'));
 else console.warn('src/docs/manual.pdf is missing; run node scripts/manual-pdf.mjs');
 if (base) {
@@ -343,7 +394,10 @@ if (base) {
     `  <url><loc>${escape(canonical(lang,slug))}</loc>${modifiedDate(slug,lang)?`<lastmod>${modifiedDate(slug,lang)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
   for (const show of stage.shows) xml.push(`  <url><loc>${escape(absolute(showFile(show.id)))}</loc></url>`);
   await writeFile(join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml.join('\n') + '\n</urlset>\n');
+  // IndexNow key (scripts/indexnow.mjs) and the Google Search Console file of the site owner's account.
   await writeFile(join(output,'a903ee91c43c4a79a7c035fff02e0786.txt'),'a903ee91c43c4a79a7c035fff02e0786');
+  await writeFile(join(output,'googled043580853a1c793.html'),'google-site-verification: googled043580853a1c793.html');
+  await writeFile(join(output,'rss.xml'),newsFeed());
   await writeFile(join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',base).href}\n`);
   await writeFile(join(output,'llms.txt'),answerSheet(base));
 } else {

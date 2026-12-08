@@ -44,8 +44,15 @@ jobs:
           SYNC_BOARD: '1'
           SYNC_STAGE: '1'
         run: node build.mjs
+      - name: List pages to announce to IndexNow search engines
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node scripts/indexnow.mjs plan dist "$RUNNER_TEMP/indexnow.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
       - uses: actions/deploy-pages@v4
         id: deploy
+      - name: Announce new and changed pages to IndexNow search engines
+        continue-on-error: true
+        run: node scripts/indexnow.mjs send "$RUNNER_TEMP/indexnow.json"
