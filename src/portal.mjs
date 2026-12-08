@@ -32,7 +32,7 @@ export function portal(c,venueDates) {
   switch (c.slug) {
     case 'about': body=about(c);break;
     case 'traditions': body=collection(c)+`<div class="lp">${compare(c)}</div>`;break;
-    case 'programs': body=exampleLinks(c,'programs')+programmes(c)+`<div class="wrap link-aside">${button('fees.html',t('프로그램별 전체 정찰가','All programme fees'),'outline')} ${button('routes.html',t('연계 여행 코스','Local itineraries'),'outline')}</div>`;break;
+    case 'programs': body=exampleLinks(c,'programs')+programmes(c)+`<div class="wrap link-aside">${button('routes.html',t('주변 연계 여행','Nearby trips'),'outline')}</div>`;break;
     case 'news': body=`<section class="wrap section-pad"><h2>${t('공연과 교육 소식','Performance and education notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
     case 'routes': body=routeContent(c);break;
     case 'films': body=filmContent(c);break;

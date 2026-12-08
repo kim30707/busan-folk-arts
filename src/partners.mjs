@@ -32,7 +32,7 @@ export function partnerContent(c) {
     names:Object.fromEntries(fees.map(row => [row.key, v(row.name)])),
   };
   const offer = [
-    ['rate',t('여행사 전용 단가','Partner rates'),t('공개 정찰가와 별도로, 단체 상품을 만들 때 쓰는 여행사 단가를 프로그램별로 안내합니다.','Alongside the public fees, approved partners see the rates for building group packages, programme by programme.')],
+    ['rate',t('여행사 전용 단가','Partner rates'),t('단체 상품을 만들 때 쓰는 여행사 단가를 승인된 파트너에게 프로그램별로 안내합니다.','Approved partners see the rates for building group packages, programme by programme.')],
     ['kit',t('홍보자료 내려받기','Promotional material'),t('사무국이 올린 종목 소개문, 공연 사진, 영상, 팸플릿을 한곳에서 내려받습니다.','Download the tradition introductions, performance photos, films and leaflets the office provides, all in one place.')],
     ['date',t('단체 일정 문의','Group dates'),t('빈 날짜 달력에서 날짜를 고르고 인원과 일정을 사무국에 바로 문의합니다.','Pick a date on the availability calendar and send your group size and schedule to the office.')],
   ];
@@ -54,7 +54,7 @@ export function partnerContent(c) {
     <div class="partner-block"><div class="partner-block-head"><h3>${t('홍보자료','Promotional material')}</h3></div>
       <p class="small">${t('자료별 사용 조건은 설명을 확인해 주세요.','Check each item’s description for how it may be used.')}</p>
       <ul class="partner-files" data-partner-files></ul></div>
-    <div class="actions"><a class="button vermilion" href="inquire.html?program=experiences">${t('단체 일정 문의','Ask about group dates')}</a> <a class="button outline" href="fees.html">${t('공개 정찰가 보기','Public fees')}</a></div>
+    <div class="actions"><a class="button vermilion" href="inquire.html?program=experiences">${t('단체 일정 문의','Ask about group dates')}</a> <a class="button outline" href="programs.html">${t('대상별 공연·체험 안내','Programmes by audience')}</a></div>
   </section>
 
   <div class="partner-intro" data-partner-public>

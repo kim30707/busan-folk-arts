@@ -68,3 +68,35 @@ export function feeQuestions(c) {
     t(`이 페이지의 요금은 협회가 공개한 요금을 ${feeAsOf.replaceAll('-','.')}에 불러와 표시한 값입니다.`,`The fees on this page were read from the association's published prices on ${feeAsOf.replaceAll('-','.')}.`)]);
   return list;
 }
+
+// Public pages describe each format without any price. These notes replace fee-only sentences in the fee list.
+const publicNotes = {
+  'experiences.quiz': ['한 회 40분, 40명까지. 진행자와 활동지 포함. 경품 별도.', 'Up to 40 people for 40 minutes, with a facilitator and worksheets. Prizes extra.'],
+  'experiences.photo': ['하루 4시간, 기본 배경과 소품을 설치합니다.', 'A basic backdrop and props for one four-hour session.'],
+  'experiences.exhibit': ['하루 동안 기본 해설 패널을 전시·설치합니다.', 'A basic set of interpretation panels, installed for one day.'],
+  'venues.solo': ['1인 홀춤과 반주 1명, 10~15분.', 'One dancer and one accompanist, 10–15 minutes.'],
+  'venues.technical': ['전화 협의, 요청 시 기술담당 1명이 부산 1곳을 3시간까지 사전답사합니다.', 'Planning by phone, and on request a site visit by one technician, up to three hours at one Busan venue.'],
+  'groups.public-show': ['협회가 여는 공개 공연 관람. 회차별 공지를 따릅니다.', 'Attend a public performance presented by the association, as set out in each notice.'],
+};
+// Notes come from the office sheet on every deployment. A note that names an amount is held back,
+// so a price typed into the sheet never reaches a public page.
+const namesAmount = /[0-9][0-9,.]*\s*(원|만\s*원|won\b|KRW)|₩/i;
+export const formatNote = (c,row) => {
+  const text = c.v(publicNotes[row.key] ?? row.note);
+  return escape(namesAmount.test(text) ? c.t('구성과 조건은 문의 후 사무국이 안내합니다.','The office confirms the format and terms on enquiry.') : text);
+};
+// The formats of one programme as a plain list: name, what it includes and a link that opens the enquiry with it chosen.
+export function formatTable(c,group) {
+  const rows=selection(group);
+  if(!rows.length) return '';
+  const {t}=c;
+  const caption=arts[group] ? c.v(arts[group].name) : services[group] ? c.v(services[group].name) : t('전승 종목','Traditions');
+  return `<table class="fee-table format-table"><caption>${escape(caption)} · ${t('구성과 포함 사항','Formats and inclusions')}</caption>
+  <thead><tr><th scope="col">${t('구성','Format')}</th><th scope="col">${t('기본 편성·포함 사항','Line-up and inclusions')}</th></tr></thead>
+  <tbody>${rows.map(row=>`<tr><th scope="row"><a href="${escape(inquiry(feeGroup(row.key))+'&offer='+encodeURIComponent(row.key))}">${escape(c.v(row.name))}</a></th><td>${formatNote(c,row)}</td></tr>`).join('')}</tbody></table>`;
+}
+export function sectionFormats(c,group) {
+  const {t}=c;
+  return `<section id="formats" class="wrap section-pad fees-section"><p class="overline">${t('초청 구성','Formats')}</p><h2>${t('구성과 포함 사항','Formats and what they include')}</h2>${formatTable(c,group)}
+    <p class="fee-terms">${t('국내 초청은 부산 시내 한 장소·한 회를 기본으로 하며 통상 무대·음향·조명은 주최 측이 준비합니다. 편성과 비용은 행사 내용을 확인한 뒤 사무국이 회신으로 안내합니다.','Domestic bookings are based on one session at one Busan venue, with stage, sound and lighting normally supplied by the host. The office confirms the line-up and costs in its reply once it knows your event.')}</p></section>`;
+}

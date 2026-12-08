@@ -1,6 +1,6 @@
 import { arts, info, level, inquiry, media, connection } from './catalog.mjs';
 import { button, crumbs, escape, photo } from './layout.mjs';
-import { feeFor, amount, note } from './pricing.mjs';
+import { feeFor, formatNote } from './pricing.mjs';
 
 
 const programmeNotes = {
@@ -110,8 +110,7 @@ function duration(c, seconds) {
 export function artIntro(c) {
   const {slug, t, v} = c, art = arts[slug], fee = feeFor(slug);
   const otherLanguage = c.lang === 'ko' ? 'en' : 'ko';
-  const sections = [['overview',t('작품 소개','Story')], ['visual',t('관람 도해','Guide')],
-    ['gallery',t('공연 사진','Photos')], ['watch',t('공연 영상','Film')], ['fees',t('요금 안내','Fees')]];
+  const sections = [['overview',t('작품 소개','Story')], ['gallery',t('공연 사진','Photos')], ['watch',t('공연 영상','Film')]];
   const showsLabel = t('전승 종목별 공연','Browse the five performances');
   const showLinks = Object.entries(arts).map(([id,other])=>
     `<a class="work-${id}" href="${id}.html"${id===slug?' aria-current="page"':''}><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">${coverMarks[id]}</svg><span>${escape(v(other.name))}</span></a>`
@@ -130,9 +129,7 @@ export function artIntro(c) {
       <figure class="poster-image">${photo(c,art.photos[0],{high:true,sizes:'(max-width: 720px) 100vw, 57vw'})}
         <figcaption>${t('동래민속예술축제','Dongnae Folk Arts Festival')} <span aria-hidden="true">·</span> <time datetime="2022-05-07">2022.05.07</time></figcaption></figure>
     </div>
-    <div class="wrap programme-ticket"><div class="ticket-fee"><span>${t('1인 관람 기준','Standard admission')}</span><strong>${amount(c,fee,'admission')}</strong></div>
-      <div class="ticket-fee"><span>${t('초청 공연 1회','One engagement')}</span><strong>${amount(c,fee,'invitation')}</strong></div>
-      <div class="ticket-format"><span>${t('초청 기본 편성','Standard format')}</span><p>${note(c,fee)}</p></div></div></div>
+    <div class="wrap programme-ticket"><div class="ticket-format"><span>${t('초청 기본 편성','Standard format')}</span><p>${formatNote(c,fee)}</p></div></div></div>
     <nav class="programme-navigation" aria-label="${t('공연 상세 목차','Performance contents')}"><div class="wrap">${sections.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div></nav>`;
 }
 

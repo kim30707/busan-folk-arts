@@ -16,7 +16,7 @@ export const learning = {
     meaning:['말뚝이가 양반을 놀리는 재담에, 권위를 웃음으로 비틀던 동래 사람들의 시선이 담겼습니다.','Malttugi teases the aristocrats. His wit lets us hear how Dongnae audiences laughed at authority.'],
     learn:['같은 말도 탈의 표정과 몸짓에 따라 어떻게 다르게 들리는지 살펴봅니다.','Notice how the same words change with a mask, a gesture or a pause.'],
     search:['동래야류 탈놀이 공연·학교 초청','Dongnae Yaryu mask theatre for schools and festivals'],
-    desc:['부산 동래의 탈놀이 동래야류. 말뚝이와 양반의 재담으로 풍자를 배우는 학교 공연, 축제와 기업 초청 예시, 공연 영상과 정찰가를 확인하세요.','Discover Dongnae Yaryu, Busan’s satirical mask play. Explore school and festival formats, the four acts, performance footage and invitation fees.'],
+    desc:['부산 동래의 탈놀이 동래야류. 말뚝이와 양반의 재담으로 풍자를 배우는 학교 공연, 축제와 기업 초청 예시, 공연 영상을 확인하세요.','Discover Dongnae Yaryu, Busan’s satirical mask play. Explore school and festival formats, the four acts and performance footage.'],
     scenes:{
       school:[['국어 시간에 만나는 말뚝이','말뚝이와 양반의 짧은 대사를 역할을 바꿔 읽어봅니다.','누가 누구를 놀리는지 짚으며 풍자와 인물의 관점을 배웁니다.'],['Malttugi in language class','Read a short exchange, then swap the servant and aristocrat roles.','Identify who is teasing whom and how a line changes with the speaker.']],
       company:[['서로의 자리에서 듣는 재담','재담 한 대목을 본 뒤 같은 장면을 두 인물의 말로 다시 들려줍니다.','직급이 다른 사람이 같은 말을 어떻게 받아들이는지 이야기할 계기가 됩니다.'],['Two sides of a conversation','Watch a comic exchange, then retell it from each character’s position.','Discuss how the same remark can sound different across a hierarchy.']],
@@ -32,7 +32,7 @@ export const learning = {
     meaning:['검은 갓과 흰 도포를 입은 춤꾼이 학의 자태를 빌려 동래 춤의 멋을 보여줍니다.','In a black hat and white robe, the dancer draws on the crane’s poise to express Dongnae’s own dance style.'],
     learn:['소매가 펼쳐지는 순간과 발을 디디는 순간을 비교하며 춤의 호흡을 읽습니다.','Compare the opening of a sleeve with the landing of a step to read the dance’s phrasing.'],
     search:['동래학춤 공연·몸짓 교육','Dongnae Hakchum crane dance and movement workshops'],
-    desc:['부산 동래학춤의 흰 도포와 학의 날갯짓을 사진·영상으로 살펴보세요. 학교 몸짓 교육, 기업·국제교류 초청 예시와 공연·체험 요금을 안내합니다.','See how white sleeves suggest wings in Dongnae Hakchum. Find school, workplace and cultural-exchange ideas, a film and Busan performance fees.'],
+    desc:['부산 동래학춤의 흰 도포와 학의 날갯짓을 사진·영상으로 살펴보세요. 학교 몸짓 교육, 기업·국제교류 초청 예시와 체험을 안내합니다.','See how white sleeves suggest wings in Dongnae Hakchum. Find school, workplace and cultural-exchange ideas, hands-on sessions and a film.'],
     scenes:{
       school:[['학의 날개를 소매로 그리는 수업','학이 날개를 펼치는 사진과 춤꾼이 소매를 여는 순간을 비교합니다.','관찰한 동물의 특징을 사람의 몸짓으로 표현하는 법을 배웁니다.'],['From bird to movement','Compare a crane opening its wings with the dancer opening the sleeves.','Explore how an observed animal movement can become a human gesture.']],
       company:[['동료와 호흡을 맞추는 워크숍','기본 팔사위를 나란히 따라 하며 소매를 여는 시점을 맞춰봅니다.','옆 사람의 움직임을 살피며 함께 속도를 맞추는 경험을 나눕니다.'],['Finding a shared tempo','Try a simple arm phrase side by side and choose when to open the sleeves.','Notice a colleague’s timing and adjust the pace together.']],
@@ -48,7 +48,7 @@ export const learning = {
     meaning:['정초에 풍물패가 마을과 집집을 돌며 한 해의 평안과 복을 빌던 동래의 공동체 놀이입니다.','At the start of the lunar year, Dongnae musicians visited the village and its homes to wish the community peace and good fortune.'],
     learn:['꽹과리가 이끄는 행렬과 지신풀이를 보며, 이웃이 서로의 안녕을 비는 방식을 배웁니다.','Follow the lead gong and the blessing songs to discover how neighbours expressed care for one another.'],
     search:['동래지신밟기 공연·기업 시무식 초청','Dongnae Jisinbalgi for company New Year ceremonies'],
-    desc:['동래지신밟기는 부산 동래의 새해 축원 풍물놀이입니다. 기업 시무식에서 한 해의 무사안녕과 번영을 함께 비는 초청 예시, 학교 체험, 공연 영상과 요금을 확인하세요.','Dongnae Jisinbalgi is Busan’s New Year blessing procession. Explore a company opening ceremony, school rhythm activities, performance footage and invitation fees.'],
+    desc:['동래지신밟기는 부산 동래의 새해 축원 풍물놀이입니다. 기업 시무식에서 한 해의 무사안녕과 번영을 함께 비는 초청 예시, 학교 체험과 공연 영상을 확인하세요.','Dongnae Jisinbalgi is Busan’s New Year blessing procession. Explore a company opening ceremony, school rhythm activities and performance footage.'],
     scenes:{
       company:[['한 해의 안녕을 비는 시무식','풍물패의 길놀이로 새해를 열고, 지신풀이 뒤에 임직원이 서로 덕담을 건넵니다.','집집의 복을 빌던 전통을 빌려 구성원의 무사안녕과 회사의 번영을 함께 기원합니다.'],['A blessing at the company’s New Year opening','Open with a percussion procession. After the blessing song, colleagues exchange New Year wishes.','Adapt a village tradition to wish colleagues a safe year and the organisation prosperity.']],
       school:[['장단이 이끄는 마을 한 바퀴','꽹과리 신호를 듣고 손뼉으로 답한 뒤 풍물패의 이동 경로를 그립니다.','장단이 행렬을 이끌고 놀이가 마을 사람들을 이어주는 방식을 배웁니다.'],['A route drawn in rhythm','Answer the lead gong with claps, then sketch the route of the ensemble.','Learn how musical signals guide a procession and connect neighbours.']],
@@ -64,7 +64,7 @@ export const learning = {
     meaning:['궁중 무고가 동래 교방으로 전해진 북춤입니다. 원무와 협무의 서로 다른 역할이 한 무대를 이룹니다.','A drum dance passed from court tradition to Dongnae’s gyobang. Principal and supporting dancers bring different roles into one formation.'],
     learn:['가운데 북을 기준으로 네 원무와 네 협무가 자리를 바꾸는 모양을 읽습니다.','Use the central drum to trace how four principal and four supporting dancers change places.'],
     search:['동래고무 북춤 공연·축제 개막 초청','Dongnae Gomu drum dance for festival openings'],
-    desc:['부산 동래 교방의 북춤 동래고무. 여덟 무원의 대형과 큰북을 도해로 살펴보고 학교 예술 수업, 축제 개막, 기업 초청의 예시와 비용을 확인하세요.','Explore the formations of Dongnae Gomu, an eight-dancer drum dance from Busan. See school, ceremonial and festival applications, footage and fees.'],
+    desc:['부산 동래 교방의 북춤 동래고무. 큰북을 에워싼 무원들의 춤을 사진·영상으로 살펴보고 학교 예술 수업, 축제 개막, 기업 초청 예시를 확인하세요.','Explore Dongnae Gomu, a drum dance from Busan, in photographs and film. See school, ceremonial and festival applications.'],
     scenes:{
       festival:[['큰북으로 문을 여는 개막식','원무와 협무가 대형을 갖추고 북을 울리는 대목으로 행사의 시작을 알립니다.','여럿의 걸음이 한 박에 모이는 장면으로 개막의 뜻을 전합니다.'],['Opening with the great drum','Begin the festival with the formation gathering and the drum sounding.','Mark the shared beginning through the moment many steps meet on one beat.']],
       school:[['교실에서 풀어보는 여덟 무원의 대형','바닥에 북 자리를 표시하고 원무와 협무의 위치를 색으로 구분해 봅니다.','대칭과 방향 전환을 눈으로 읽으며 춤과 공간의 관계를 배웁니다.'],['Map the eight dancers','Mark the drum on a floor plan and colour-code the two groups of dancers.','Read symmetry and changes of direction as part of choreography.']],
@@ -80,7 +80,7 @@ export const learning = {
     meaning:['동래 한량들이 즐기던 홀춤에서 온 춤입니다. 부채와 도포자락으로 절제와 즉흥의 풍류를 드러냅니다.','Rooted in the solo dancing of Dongnae’s hallyang, the fan and flowing robe express restraint, improvisation and a taste for the arts.'],
     learn:['같은 장단에 부채를 펴고 거두는 시점을 보며 춤꾼이 자기 호흡을 만드는 법을 읽습니다.','Watch when the fan opens or folds against a repeating rhythm to discover the dancer’s own phrasing.'],
     search:['동래한량춤 부채 홀춤·소극장 초청','Dongnae Hallyangchum solo fan dance for intimate stages'],
-    desc:['부산 동래한량춤의 부채와 즉흥 홀춤을 사진·영상으로 만나보세요. 소극장 해설 공연, 기업 환영 행사, 학교 표현 활동과 기본 초청료를 안내합니다.','Discover Dongnae Hallyangchum, Busan’s improvised solo fan dance. Explore small-theatre, workplace and school formats, a film and hosting fees.'],
+    desc:['부산 동래한량춤의 부채와 즉흥 홀춤을 사진·영상으로 만나보세요. 소극장 해설 공연, 기업 환영 행사, 학교 표현 활동을 안내합니다.','Discover Dongnae Hallyangchum, Busan’s improvised solo fan dance. Explore small-theatre, workplace and school formats and a film.'],
     scenes:{
       venue:[['소극장에서 가까이 보는 부채 끝','부채를 펴기 전의 멈춤과 펼친 뒤의 선을 가까운 객석에서 지켜봅니다.','작은 손목 움직임과 쉼이 홀춤의 표현을 어떻게 바꾸는지 읽습니다.'],['A fan at close range','Watch the pause before the fan opens and the line it leaves in a small theatre.','Read how a slight turn of the wrist or a silence can shape a solo.']],
       school:[['부채 한 자루로 만드는 자기 표현','같은 장단에 부채를 여는 때를 달리해 서로 다른 느낌을 비교합니다.','즉흥은 동작의 크기와 타이밍을 스스로 선택하는 일임을 경험합니다.'],['One fan, many expressions','Try opening a fan at different moments in the same rhythmic phrase.','Experience improvisation through personal choices of scale and timing.']],

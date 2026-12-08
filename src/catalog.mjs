@@ -53,23 +53,37 @@ export const arts = {
   },
 };
 
+// The association asked for one order everywhere: Yaryu, Hakchum, Jisinbalgi, Gomu, Hallyangchum.
+export const artOrder = Object.keys(arts);
+const inOrder = (keys) => [...keys].sort((a, b) => artOrder.indexOf(a) - artOrder.indexOf(b));
+
+// Each programme lists its stage records newest first; a record may belong to more than one programme.
 export const services = {
-  schools: { name: ['학교·교육기관', 'Schools & educators'], title: ['학교 공연과 현장체험', 'School performances & visits'], photo: 'mask-play', related: ['yaryu', 'hakchum'], cases: ['schoolGaya', 'schoolSuan'] },
-  experiences: { name: ['여행·체험', 'Travel & workshops'], title: ['여행자를 위한 전통예술 체험', 'Folk arts for visitors'], photo: 'crane-line', related: ['hakchum', 'yaryu'], cases: ['workshops','festivalWorkshop'] },
-  outreach: { name: ['찾아가는 공연', 'Community events'], title: ['행사장으로 찾아가는 공연', 'Performances at your event'], photo: 'village-yard', related: ['jisinbalgi', 'yaryu', 'gomu'], cases: ['outdoor', 'procession'] },
-  festivals: { name: ['축제·길놀이', 'Festivals & processions'], title: ['축제 무대와 길놀이', 'Festival stages & processions'], photo: 'village-drums', related: ['yaryu', 'jisinbalgi'], cases: ['procession', 'andong'] },
-  venues: { name: ['극장·문화예술회관', 'Theatres & arts centres'], title: ['극장·문화예술회관 초청', 'Presenting Dongnae on stage'], photo: 'drum', related: ['hakchum', 'gomu', 'hallyangchum'], cases: ['stage', 'theatre'] },
-  international: { name: ['해외 초청·국제교류', 'International exchanges'], title: ['해외 초청과 국제교류', 'International invitations'], photo: 'mask', related: ['yaryu', 'hakchum'], cases: ['indonesia'] },
-  groups: { name: ['기업·단체', 'Companies & groups'], title: ['기업행사와 단체 관람', 'Company events & group visits'], photo: 'fan', related: ['hallyangchum', 'gomu'], cases: ['convention', 'joint'] },
+  schools: { name: ['학교·교육기관', 'Schools & educators'], title: ['학교 공연과 현장체험', 'School performances & visits'], photo: 'mask-play', related: ['yaryu', 'hakchum'], cases: ['schoolSuan', 'schoolGaya'] },
+  experiences: { name: ['여행·체험', 'Travel & workshops'], title: ['여행자를 위한 전통예술 체험', 'Folk arts for visitors'], photo: 'crane-line', related: ['yaryu', 'hakchum'], cases: ['gijang', 'travelmart', 'workshops', 'festivalWorkshop'] },
+  outreach: { name: ['찾아가는 공연', 'Community events'], title: ['행사장으로 찾아가는 공연', 'Performances at your event'], photo: 'village-yard', related: ['yaryu', 'jisinbalgi', 'gomu'], cases: ['urinadri', 'gijang', 'procession', 'outdoor'] },
+  festivals: { name: ['축제·길놀이', 'Festivals & processions'], title: ['축제 무대와 길놀이', 'Festival stages & processions'], photo: 'village-drums', related: ['yaryu', 'jisinbalgi'], cases: ['urinadri', 'festival2026', 'procession', 'andong'] },
+  venues: { name: ['극장·문화예술회관', 'Theatres & arts centres'], title: ['극장·문화예술회관 초청', 'Presenting Dongnae on stage'], photo: 'drum', related: ['hakchum', 'gomu', 'hallyangchum'], cases: ['stage', 'joint', 'theatre'] },
+  international: { name: ['해외 초청·국제교류', 'International exchanges'], title: ['해외 초청과 국제교류', 'International invitations'], photo: 'mask', related: ['yaryu', 'hakchum'], cases: ['bexco', 'quantum', 'indonesia'] },
+  groups: { name: ['기업·단체', 'Companies & groups'], title: ['기업행사와 단체 관람', 'Company events & group visits'], photo: 'fan', related: ['gomu', 'hallyangchum'], cases: ['travelmart', 'quantum', 'joint', 'convention'] },
 };
+for (const item of Object.values(services)) item.related = inOrder(item.related);
 
 const year = (y) => `${history}&sca=${y}`;
+// [date, title, link to the association's own notice or history page, photo]. The 2026 records came
+// from the association office with photographs; they have no separate notice page, so they carry no link.
 export const cases = {
+  festival2026: ['2026.09.19–20', ['동래민속예술축제', 'Dongnae Folk Arts Festival'], board('performance', 68), 'festival-2026-yard'],
+  urinadri: ['2026.10.31–11.01', ['부산시민공원 「우리 유산 나들이」 무형유산 공연', 'Heritage day “Uri Yusan Nadeuri” at Busan Citizens Park'], '', 'urinadri-2026'],
+  gijang: ['2026.09.25–26', ['부산 프리미엄 아울렛(기장) 추석 「무형유산 한마당」 동래야류·동래학춤 공연과 체험', 'Chuseok heritage day with Dongnae Yaryu and Hakchum at Busan Premium Outlets, Gijang'], '', 'gijang-2026'],
+  bexco: ['2026.07.23–29', ['벡스코 국제 무형유산 박람회 공연', 'International intangible heritage fair at BEXCO'], '', 'bexco-2026'],
+  travelmart: ['2026.07.01', ['2026 부산트래블마트 in 서울 동래학춤', 'Dongnae Hakchum at Busan Travel Mart in Seoul 2026'], '', 'travelmart-2026'],
+  quantum: ['2026.05.20', ['제12회 양자점 국제학술대회(QD 2026) 동래야류·동래학춤', 'Dongnae Yaryu and Hakchum at the 12th International Conference on Quantum Dots'], '', 'quantum-2026'],
   schoolGaya: ['2025.07.11', ['가야여자중학교 동래야류 방문공연', 'Dongnae Yaryu at Gaya Girls’ Middle School'], year(2025)],
   schoolSuan: ['2025.10.29', ['수안초등학교 학예발표 동래야류', 'Dongnae Yaryu at Suan Elementary School'], year(2025)],
   workshops: ['2025.10.25–26', ['부산종합예술제 동래학춤 체험부스', 'Crane dance activity booth at the Busan arts festival'], year(2025)],
   festivalWorkshop: ['2023', ['제58주년 동래민속예술축제 의상·악기·탈 체험 안내', 'Costumes, instruments and mask activities in the 2023 festival programme'], board('notice',95)],
-  outdoor: ['2025.06.28', ['용두산공원 동래고무·동래지신밟기', 'Drum dance and village ritual at Yongdusan Park'], year(2025)],
+  outdoor: ['2025.06.28', ['용두산공원 동래지신밟기·동래고무', 'Village ritual and drum dance at Yongdusan Park'], year(2025)],
   procession: ['2025.10.24', ['동래읍성역사축제 길놀이', 'Dongnae Eupseong History Festival procession'], year(2025)],
   andong: ['2025.10.03', ['안동국제탈춤페스티벌 동래야류', 'Dongnae Yaryu at the Andong Maskdance Festival'], year(2025)],
   stage: ['2026.11.25', ['국립부산국악원 연악당, 동래학춤 창작공연 「몽·몽·몽」 공연안내', 'Programme notice for Dongnae Hakchum at Yeonakdang, Busan National Gugak Center'], board('performance', 69)],
@@ -86,11 +100,11 @@ export const booklets = [
 ];
 
 export const slides = [
-  { art: 'hallyangchum', image: 'fan-close', intro: ['부채와 도포자락으로 그리는 동래의 풍류.', 'A folding fan traces the rhythm of a solo dance.'] },
-  { art: 'gomu', image: 'drum-yard', intro: ['큰북을 에워싼 여덟 무원의 북춤.', 'Eight dancers circle a great drum.'] },
-  { art: 'hakchum', image: 'crane', intro: ['흰 도포의 소매로 펼치는 학의 날갯짓.', 'White sleeves unfold like a crane’s wings.'] },
   { art: 'yaryu', image: 'mask', intro: ['춤과 재담으로 양반을 풍자하는 탈놀이.', 'Masked dancers poke fun at the gentry with jokes and dance.'] },
+  { art: 'hakchum', image: 'crane', intro: ['흰 도포의 소매로 펼치는 학의 날갯짓.', 'White sleeves unfold like a crane’s wings.'] },
   { art: 'jisinbalgi', image: 'village', intro: ['풍물패가 집집을 돌며 한 해의 복을 빕니다.', 'A percussion troupe goes door to door offering New Year blessings.'] },
+  { art: 'gomu', image: 'drum-yard', intro: ['큰북을 에워싼 여덟 무원의 북춤.', 'Eight dancers circle a great drum.'] },
+  { art: 'hallyangchum', image: 'fan-close', intro: ['부채와 도포자락으로 그리는 동래의 풍류.', 'A folding fan traces the rhythm of a solo dance.'] },
 ];
 export const sections = readContent('sections');
 export const pages = ['index', ...Object.keys(arts), ...Object.keys(services), ...Object.keys(sections), 'visit', 'inquire'];

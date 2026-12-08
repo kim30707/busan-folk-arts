@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { learning } from './learning.mjs';
 import { readFileSync } from 'node:fs';
-import { fees } from './pricing.mjs';
 import { address, arts, board, cases, connection, content, email, hall, history, inquiry, map, media, notices, official, org, phone, sections, services, tel, tr } from './catalog.mjs';
 
 export const browserAssetNames = ['site.css','portal.css','performance.css','performance.js','calendar.css','calendar.js','site.js','connection.js','site-content.js','editorial.css','editorial.js','frame.css','home.css','home.js','fees.css','partners.css','partners.js'];
@@ -61,18 +60,15 @@ export function description(c) {
   if (sections[c.slug]) return c.v(sections[c.slug].desc);
   if (c.slug === 'visit') return c.t('부산 동래구 부산민속예술관의 주소, 온천장역에서 오는 길, 주차와 공연 관람 방법을 확인하세요.', 'Find the Busan Folk Arts Center in Dongnae, with directions from Oncheonjang Station, parking information and performance notices.');
   if (c.slug === 'inquire') return c.t('달력에서 부산 동래 전통공연·체험의 문의 가능일, 시간 협의일, 마감일을 확인하고 희망일과 프로그램을 사무국에 보내세요.', 'Check available dates for Dongnae folk performances and workshops, then send your preferred date and programme to the association.');
-  const from = Math.min(...Object.keys(arts).map(key => fees.find(row => row.key === key).invitation).filter(Number.isFinite));
-  if(!Number.isFinite(from))return c.t('동래 다섯 전통공연의 초청 내용과 빈 날짜를 확인하고 협회에 문의하세요.','Explore five Dongnae traditions, check availability and enquire with the association.');
-  return c.t(`국가무형유산 동래야류와 동래학춤·지신밟기·고무·한량춤. 학교·축제·기업·극장·해외 행사 초청 정찰가(${(from/10000).toLocaleString('ko-KR')}만원부터)와 빈 날짜를 확인하고 부산민속예술보존협회에 바로 문의하세요.`, `Dongnae Yaryu mask theatre and four Busan heritage traditions. See fixed booking fees from ₩${from.toLocaleString('en-US')} for schools, festivals, companies, theatres and overseas events, check open dates and enquire.`);
+  return c.t('국가무형유산 동래야류와 동래학춤·동래지신밟기·동래고무·동래한량춤. 학교·축제·기업·극장·해외 행사에 맞는 공연 구성과 빈 날짜를 확인하고 부산민속예술보존협회에 바로 문의하세요.', 'Dongnae Yaryu mask theatre and four Busan heritage traditions. See formats for schools, festivals, companies, theatres and overseas events, check open dates and enquire.');
 }
 
 function header(c) {
   const { t, v, slug, asset } = c;
-  // Ordered by what a presenter needs before writing: what, for whom, how much, proof, then who and where.
+  // Ordered by what a presenter needs before writing: what, for whom, proof, then who and where.
   const navItems = [
     ['traditions.html', t('전승 종목', 'Traditions')],
     ['programs.html', t('대상별 초청', 'Book for events')],
-    ['fees.html', t('정찰가', 'Fees')],
     ['films.html', t('영상', 'Films')],
     ['news.html', t('소식·일정', 'News')],
     ['about.html', t('협회 소개', 'About')],
@@ -84,10 +80,11 @@ function header(c) {
       <a class="brand" href="index.html" aria-label="${escape(v(org))} · ${t('홈', 'Home')}">
         <img src="${asset('media/association.png')}" alt="${escape(v(org))}" width="870" height="156"></a>
       <nav id="main-nav" class="main-nav" aria-label="${t('주 메뉴', 'Main navigation')}">${navLinks}
-        <a class="nav-extra" href="routes.html">${t('동래 여행', 'Explore')}</a><a class="mobile-contact" href="inquire.html">${t('공연 문의', 'Enquiries')}</a><a class="mobile-contact trade-contact" href="partners.html">${t('여행사 문의', 'Travel trade')}</a></nav>
+        <a class="nav-extra" href="routes.html"${slug === 'routes' ? ' aria-current="page"' : ''}>${t('주변 연계 여행', 'Nearby trips')}</a><a class="mobile-contact" href="inquire.html">${t('공연 문의', 'Enquiries')}</a><a class="mobile-contact trade-contact" href="partners.html">${t('여행사 문의', 'Travel trade')}</a></nav>
       <div class="mast-actions">
         <a class="language" data-language href="${c.lang === 'ko' ? 'en/' : '../'}${slug}.html"
           hreflang="${t('en','ko')}" lang="${t('en','ko')}" aria-label="${t('View this page in English', '이 페이지를 한국어로 보기')}"><span class="globe" aria-hidden="true"></span>${t('EN', '한국어')}</a>
+        <a class="top-contact trip-contact" href="routes.html"${slug === 'routes' ? ' aria-current="page"' : ''}>${t('주변 연계 여행', 'Nearby trips')}</a>
         <a class="top-contact" href="inquire.html"${slug === 'inquire' ? ' aria-current="page"' : ''}>${t('공연 문의', 'Enquiries')}</a>
         <a class="top-contact trade-contact" href="partners.html"${slug === 'partners' ? ' aria-current="page"' : ''}>${t('여행사 문의', 'Travel trade')}</a>
         <button type="button" class="menu-button" aria-expanded="false" aria-controls="main-nav" aria-label="${t('메뉴', 'Menu')}"><i></i><i></i><i></i></button>
@@ -107,7 +104,7 @@ export function questions(c, pairs) {
 export function records(c, keys) {
   return `<ul class="records">${keys.map((key) => {
     const [date, title, url] = cases[key];
-    return `<li><span class="record-date">${date}</span><a href="${escape(url)}">${escape(c.v(title))}</a></li>`;
+    return `<li><span class="record-date">${date}</span>${url ? `<a href="${escape(url)}">${escape(c.v(title))}</a>` : `<span>${escape(c.v(title))}</span>`}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -125,7 +122,7 @@ function footer(c) {
     <nav aria-label="${t('관련 사이트', 'Official resources')}">
       <a href="${official}">${t('협회 공식 홈페이지', 'Association website')}</a><a href="${escape(notices)}">${t('공식 공연 일정', 'Performance notices')}</a>
       <a href="${escape(history)}">${t('협회 연혁', 'Association history')}</a><a href="${escape(map)}">${t('오시는 길', 'Official directions')}</a></nav>
-    </div><div class="wrap footer-utility"><a href="films.html">${t('영상관','Films')}</a><a href="fees.html">${t('공연·체험 정찰가','Fees')}</a><a href="routes.html">${t('연계 여행 코스','Local itineraries')}</a><a href="partners.html">${t('여행사 파트너','Travel trade partners')}</a><a href="privacy.html">${t('문의 개인정보 안내','Enquiry privacy')}</a><a href="admin.html">${t('관리자','Administration')}</a></div><div class="wrap footer-line"><span>${t('부산 동래 전통예술 · 공연 및 관람 안내', 'Dongnae folk arts · Performance and visitor guide')}</span>
+    </div><div class="wrap footer-utility"><a href="films.html">${t('영상관','Films')}</a><a href="routes.html">${t('주변 연계 여행','Nearby trips')}</a><a href="partners.html">${t('여행사 파트너','Travel trade partners')}</a><a href="privacy.html">${t('문의 개인정보 안내','Enquiry privacy')}</a><a href="admin.html">${t('관리자','Administration')}</a></div><div class="wrap footer-line"><span>${t('부산 동래 전통예술 · 공연 및 관람 안내', 'Dongnae folk arts · Performance and visitor guide')}</span>
     <a href="#top">${t('맨 위로', 'Back to top')}</a></div></footer>`;
 }
 
@@ -138,12 +135,12 @@ const fontLinks = '<link rel="preconnect" href="https://cdn.jsdelivr.net" crosso
   fontSheets.map(href => `<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`).join('') +
   `<noscript>${fontSheets.map(href => `<link rel="stylesheet" href="${href}">`).join('')}</noscript>`;
 
-// A thumb-reach bar on phones: call, compare fees or open the enquiry calendar from any page.
+// A thumb-reach bar on phones: call, plan a nearby trip or open the enquiry calendar from any page.
 function actionBar(c) {
   if (['inquire','admin'].includes(c.slug)) return '';
   const {t} = c;
   return `<nav class="action-bar" aria-label="${t('빠른 문의','Quick contact')}"><a href="${tel}"><span class="ab-icon ab-call" aria-hidden="true"></span>${t('전화','Call')}</a>
-    <a href="fees.html"><span class="ab-icon ab-fee" aria-hidden="true"></span>${t('정찰가','Fees')}</a>
+    <a href="routes.html"><span class="ab-icon ab-trip" aria-hidden="true"></span>${t('연계 여행','Trips')}</a>
     <a class="ab-primary" href="inquire.html#calendar">${t('빈 날짜 보고 문의','Check dates & enquire')}<span aria-hidden="true">→</span></a></nav>`;
 }
 
@@ -159,7 +156,7 @@ export function documentShell(c, body, metadata, editorial = false) {
 <meta property="og:locale" content="${c.t('ko_KR','en_US')}"><meta property="og:locale:alternate" content="${c.t('en_US','ko_KR')}">
 <meta name="association-api" content="${escape(connection.publicApi)}">${metadata}<link rel="icon" href="${c.asset('media/symbol.png')}" type="image/png">
 ${fontLinks}
-<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${['fees','inquire'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
+<link rel="stylesheet" href="${c.asset('site.css')}"><link rel="stylesheet" href="${c.asset('portal.css')}"><link rel="stylesheet" href="${c.asset('frame.css')}">${['index','traditions','about'].includes(c.slug) ? `<link rel="stylesheet" href="${c.asset('home.css')}"><script defer src="${c.asset('home.js')}"></script>` : ''}${arts[c.slug] ? `<link rel="stylesheet" href="${c.asset('performance.css')}"><script defer src="${c.asset('performance.js')}"></script>` : ''}${c.slug === 'inquire' ? `<link rel="stylesheet" href="${c.asset('fees.css')}">` : ''}${['inquire','admin'].includes(c.slug) ? `${calendarTools}<link rel="stylesheet" href="${c.asset('calendar.css')}"><script defer src="${c.asset('calendar.js')}"></script>` : ''}${c.slug === 'partners' ? `<link rel="stylesheet" href="${c.asset('partners.css')}"><script defer src="${c.asset('partners.js')}"></script>` : ''}<script src="${c.asset('site.js')}" defer></script><script defer src="${c.asset('site-content.js')}"></script><script src="${c.asset('connection.js')}" defer></script>
 ${editorial ? `<link rel="stylesheet" href="${c.asset('editorial.css')}"><script defer src="${c.asset('editorial.js')}"></script>` : ''}
 </head><body class="page-${c.slug}">${header(c)}<main id="main" tabindex="-1">${body}</main>${footer(c)}${actionBar(c)}</body></html>
 `;

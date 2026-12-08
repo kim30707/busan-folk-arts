@@ -62,6 +62,8 @@ function setUpAudienceExamples() {
 
 function animateGuide() {
   const figure = programme.querySelector('.stage-diagram');
+  // Tradition pages no longer carry the stage drawing.
+  if (!figure) return;
   const replay = figure.querySelector('[data-guide-replay]');
   function trace() {
     if (!motion.matches) return;

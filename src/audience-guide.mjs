@@ -1,7 +1,6 @@
 import { arts, info, level, media } from './catalog.mjs';
 import { escape, photo, questions } from './layout.mjs';
-import { feeFor, amount, note, policy, terms, costQuestion } from './pricing.mjs';
-import { artGallery, artGuide, artFilm } from './spotlight.mjs';
+import { artGallery, artFilm } from './spotlight.mjs';
 import { audiences, learning, artQuestions } from './learning.mjs';
 import { showSheet, showTags, showStory } from './show-sheet.mjs';
 
@@ -14,13 +13,6 @@ const icons = {
   international:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>',
   meaning:'<path d="M12 20S3 14 3 8a4.6 4.6 0 0 1 9-1 4.6 4.6 0 0 1 9 1c0 6-9 12-9 12Z"/>',
   action:'<path d="m4 18 4-8 4 4 3-9 5 3m-5-3 1 5"/>',
-};
-const relatedFees = {
-  yaryu:['experiences.mask-story','experiences.paper-mask','festivals.opening'],
-  hakchum:['experiences.crane','schools.narrated','venues.double'],
-  jisinbalgi:['outreach.procession','festivals.parade','experiences.rhythm'],
-  gomu:['experiences.drum-costume','venues.double','groups.company'],
-  hallyangchum:['venues.solo','groups.company','international.delegation'],
 };
 function icon(key) {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>';
@@ -37,7 +29,8 @@ const programmeExamples = {
   programs:[['yaryu','school'],['jisinbalgi','company'],['gomu','festival'],['hallyangchum','venue'],['hakchum','family'],['jisinbalgi','international']],
 };
 export function exampleLinks(c, group) {
-  const options=programmeExamples[group];
+  // Ideas follow the association's order of the five traditions.
+  const order=Object.keys(arts), options=programmeExamples[group] && [...programmeExamples[group]].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
   if (!options) return '';
   return '<section class="example-links wrap"><h2>'+c.t('이런 초청은 어떨까요?','Ideas for your invitation')+'</h2><div>'+options.map(([slug,audience])=>{
     const entry=learning[slug], [title]=c.v(entry.scenes[audience]);
@@ -78,26 +71,14 @@ function groupExamples(c) {
     best+'<div class="board-cards">'+cards+'</div>'+
     '<p class="learn-footnote">'+t('초청 구성 예시입니다. 편성은 단체의 연령, 공간, 일정에 맞춰 사무국과 조율합니다.','Suggested formats. Staging is agreed with the office for your audience, venue and date.')+'</p></div></section>';
 }
-function feeGuide(c) {
-  const {slug,t,v}=c, row=feeFor(slug);
-  const priceRow=key=>{
-    const item=feeFor(key);
-    return '<tr><th scope="row">'+escape(v(item.name))+'</th><td>'+amount(c,item,'admission')+'</td><td>'+amount(c,item,'invitation')+'</td><td><button type="button" class="learn-add" data-quote-btn="'+key+'">'+t('+ 견적함 담기','+ Add to estimate')+'</button></td></tr>';
-  };
-  return '<section class="learn-fees" id="sec-fees"><div class="learn-wrap" id="fees"><h2>'+t('공연 초청·관람 요금','Hosting and admission')+'</h2><div class="learn-prices"><div><small>'+t('1인 관람 기준','Per person')+'</small><strong>'+amount(c,row,'admission')+'</strong></div><div><small>'+t('단체 초청 1회','One group engagement')+'</small><strong>'+amount(c,row,'invitation')+'</strong></div></div>'+
-    '<p>'+note(c,row)+'</p><div class="learn-actions"><a class="learn-primary" href="'+artLink(slug)+'">'+t('빈 일정 확인·공연 문의','Check dates and enquire')+' →</a><button class="learn-add" type="button" data-quote-btn="'+slug+'">'+t('+ 견적함 담기','+ Add to estimate')+'</button></div>'+
-    '<details class="learn-disclosure"><summary>'+t('연계 프로그램 요금과 정찰제 기준','Related fees and pricing policy')+'</summary>'+policy(c)+'<div class="edition-table-wrap"><table class="editorial-table"><thead><tr>'+
-    [t('연계 프로그램','Related option'),t('1인','Per person'),t('단체 1회','Per group'),t('견적','Estimate')].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+relatedFees[slug].map(priceRow).join('')+
-    '</tbody></table></div>'+terms(c)+'<a class="guide-link" href="fees.html">'+t('전체 요금표','All fees')+' →</a></details></div></section>';
-}
-export function audienceGuide(c, drawings, dialogs) {
+// The client asked for the illustrated guide and the drawings to come off these pages, and for no prices.
+export function audienceGuide(c, dialogs) {
   const {slug,t}=c, entry=learning[slug];
-  const guideLinks=[['points',t('특징','Highlights')],['learn',t('배움·체험','Learn & try')],['compare',t('비교','Compare')],['audiences',t('단체별 예시','Group ideas')],['visual',t('관람 도해','Visual guide')],['gallery',t('사진','Photos')],['watch',t('영상','Film')],['fees',t('초청료','Fees')]];
+  const guideLinks=[['points',t('특징','Highlights')],['try',t('체험','Try it')],['compare',t('비교','Compare')],['audiences',t('단체별 예시','Group ideas')],['gallery',t('사진','Photos')],['watch',t('영상','Film')],['faq',t('자주 묻는 질문','Questions')]];
   const poster=c.asset('media/editorial/'+entry.poster+'.webp');
-  const detail=drawings ? '<div class="learn-diagrams learn-wrap">'+drawings+'</div>' : '';
   return '<article class="editorial learning-page performance-page edition-'+slug+' work-'+slug+'">'+hero(c)+
     '<nav class="learning-nav" aria-label="'+t('공연 안내 목차','Performance guide navigation')+'"><div class="learn-wrap">'+guideLinks.map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('')+'</div></nav>'+
-    showStory(c)+groupExamples(c)+artGuide(c)+detail+'<div id="sec-gallery">'+artGallery(c)+'</div><div class="learn-wrap learn-credits"><a class="guide-link" href="'+escape(info(arts[slug].intro))+'">'+t('협회 종목 해설','Association heritage notes')+' ↗</a>'+
+    showStory(c)+groupExamples(c)+'<div id="sec-gallery">'+artGallery(c)+'</div><div class="learn-wrap learn-credits"><a class="guide-link" href="'+escape(info(arts[slug].intro))+'">'+t('협회 종목 해설','Association heritage notes')+' ↗</a>'+
     '<a class="guide-link" href="'+poster+'" data-enlarge="'+poster+'" data-caption="'+escape(c.v(arts[slug].name)+t(' · 공연 안내 포스터',' · editorial poster'))+'">'+t('공연 포스터 확대','Enlarge poster')+' ↗</a></div>'+
-    artFilm(c)+feeGuide(c)+questions(c,[...artQuestions(c),...costQuestion(c,slug),...c.data.heritage[slug].facts])+dialogs+'</article>';
+    artFilm(c)+'<div id="faq">'+questions(c,[...artQuestions(c),...c.data.heritage[slug].facts])+'</div>'+dialogs+'</article>';
 }

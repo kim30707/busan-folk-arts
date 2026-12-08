@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Build with public prices and the official venue schedule
+      - name: Build with the office sheet and the official venue schedule
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           SYNC_FEES: '1'

@@ -1,9 +1,9 @@
 // What a presenter or parent looks for on a performance page: the facts at a glance,
 // what makes the work special, what it teaches, how to try it and how it differs from the others.
-// Every line restates the association's programme notes, fee notes or the heritage descriptions.
+// Every line restates the association's programme notes or the heritage descriptions. Prices are never shown.
 import { arts, level } from './catalog.mjs';
 import { escape } from './layout.mjs';
-import { feeFor, amount, note } from './pricing.mjs';
+import { feeFor, formatNote } from './pricing.mjs';
 import { audiences, learning } from './learning.mjs';
 
 const order = ['yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
@@ -51,7 +51,7 @@ export const sheets = {
   },
   jisinbalgi: {
     tags:[['풍물','percussion'],['지신풀이','blessing song'],['길놀이','procession'],['새해 축원','New Year blessing']],
-    cast:10, crew:['이동 편성','travelling ensemble'], space:['행렬 이동 · 한 장소 기준','Procession, priced for one site'], prop:['풍물 악기','Percussion'],
+    cast:10, crew:['이동 편성','travelling ensemble'], space:['행렬 이동 · 한 장소 기준','Procession at one site'], prop:['풍물 악기','Percussion'],
     points:[
       [['꽹과리·징·장구·북과 태평소','Gongs, drums and the taepyeongso'],['장단이 행렬을 이끌고 마을을 하나로 잇습니다.','The rhythm leads the procession and links the village.']],
       [['복을 비는 지신풀이와 소고춤','Blessing songs and hand-drum dance'],['집집마다 한 해의 복을 비는 소리와 춤이 이어집니다.','At each house, song and dance call in a good year.']],
@@ -86,7 +86,7 @@ export const sheets = {
     try:['experiences.drum-costume','experiences.rhythm'],
     differ:[
       ['vs',['궁중 무고','Court drum dance'],['궁중에서 추던 북춤','A drum dance of the royal court'],['동래고무','Dongnae Gomu'],['동래관아 교방에 전해진 계통','The line handed down at the Dongnae office school']],
-      ['only',['무대 한가운데 큰북을 설치하는 공연','The one with a great drum on stage'],['부산 시내는 북 운반·설치가 초청료에 포함됩니다.','Drum transport and setup in Busan are included.']],
+      ['only',['무대 한가운데 큰북을 설치하는 공연','The one with a great drum on stage'],['부산 시내 공연은 협회가 북을 옮기고 설치합니다.','For performances in Busan the association brings and sets up the drum.']],
     ],
   },
   hallyangchum: {
@@ -124,9 +124,9 @@ const glyph = {
 };
 const svg = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyph[key]+'</svg>';
 
-// The kids-show "공연정보" table, with the presenter's fields (cast, space) beside the family's (time, audience, price).
+// The kids-show "공연정보" table, with the presenter's fields (cast, space) beside the family's (time, audience).
 export function showSheet(c) {
-  const {slug,t,v}=c, s=sheets[slug], entry=learning[slug], row=feeFor(slug);
+  const {slug,t,v}=c, s=sheets[slug], entry=learning[slug];
   const cells=[
     ['genre',t('장르','Genre'),escape(v(arts[slug].kind))],
     ['badge',t('지정','Designation'),escape(v(level(slug)))],
@@ -134,7 +134,6 @@ export function showSheet(c) {
     ['people',t('기본 편성','Company'),s.cast+t('명',' performers')+' <small>'+escape(v(s.crew))+'</small>'],
     ['space',t('공연 공간','Space'),escape(v(s.space))],
     ['heart',t('추천 관객','Best for'),escape(v(audiences[entry.first]))],
-    ['won',t('초청 1회','Group fee'),amount(c,row,'invitation')],
   ];
   return '<dl class="show-sheet" id="sheet">'+cells.map(([k,label,value])=>'<div><dt>'+svg(k)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 }
@@ -151,22 +150,18 @@ function points(c) {
     '<ol class="point-cards">'+sheets[slug].points.map(([title,line],i)=>'<li style="--i:'+i+'"><span class="point-no">'+String(i+1).padStart(2,'0')+'</span><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></li>').join('')+'</ol></div></section>';
 }
 
-// Learning outcomes beside the real hands-on programmes, each with its live fee.
-function learnAndTry(c) {
+// The hands-on programmes for this tradition. The client asked to drop the "watch, learn and try" heading
+// and the learning outcomes, and keep only these activity cards, without prices.
+function tryIt(c) {
   const {t,v,slug}=c, s=sheets[slug];
-  const outcomes=s.learn.map(([area,line])=>'<li><span class="learn-area">'+escape(v(area))+'</span><p>'+escape(v(line))+'</p></li>').join('');
   const cards=s.try.map(key=>{
-    const row=feeFor(key);
-    return '<article class="try-card"><span class="try-icon">'+svg('hand')+'</span><div><h4>'+escape(v(row.name))+'</h4><p>'+note(c,row)+'</p>'+
-      '<p class="try-price"><span>'+t('1인','Per person')+' <b>'+amount(c,row,'admission')+'</b></span><span>'+t('단체 1회','Per group')+' <b>'+amount(c,row,'invitation')+'</b></span></p></div>'+
-      '<button type="button" class="learn-add" data-quote-btn="'+key+'">'+t('+ 견적함','+ Estimate')+'</button></article>';
+    const row=feeFor(key), href='inquire.html?program='+key.split('.')[0]+'&amp;offer='+encodeURIComponent(key)+'#calendar';
+    return '<article class="try-card"><span class="try-icon">'+svg('hand')+'</span><div><h4>'+escape(v(row.name))+'</h4><p>'+formatNote(c,row)+'</p></div>'+
+      '<a class="learn-add" href="'+href+'">'+t('체험 문의','Enquire')+' →</a></article>';
   }).join('');
-  return '<section class="show-learn" id="learn" aria-labelledby="learn-title"><div class="learn-wrap">'+
-    '<div class="show-head"><p class="show-eyebrow">LEARN &amp; TRY</p><h2 id="learn-title">'+t('보고, 배우고, 직접 해 봐요','Watch, learn and try it')+'</h2><p class="show-lead">'+escape(v(learning[slug].learn))+'</p></div>'+
-    '<div class="learn-try"><div class="learn-col"><h3>'+t('이런 걸 배워요','What you learn')+'</h3><ul class="learn-list">'+outcomes+'</ul>'+
-    '<p class="learn-footnote">'+t('수업 연계는 구성 예시이며 학년과 시간에 맞춰 협의합니다.','Subject links are suggestions, adjusted to age and time.')+'</p></div>'+
-    '<div class="learn-col try-col"><h3>'+t('이렇게 체험해요','Hands-on options')+'</h3>'+cards+
-    (s.tryNote?'<p class="learn-footnote">'+escape(v(s.tryNote))+'</p>':'')+'</div></div></div></section>';
+  return '<section class="show-learn show-try" id="try" aria-labelledby="try-title"><div class="learn-wrap">'+
+    '<div class="show-head"><p class="show-eyebrow">TRY IT</p><h2 id="try-title">'+t('이렇게 체험해요','Hands-on options')+'</h2></div>'+
+    '<div class="try-col try-only">'+cards+(s.tryNote?'<p class="learn-footnote">'+escape(v(s.tryNote))+'</p>':'')+'</div></div></section>';
 }
 
 // How it differs: a contrast or a "only one" fact, then where it sits among the five.
@@ -180,20 +175,19 @@ function differences(c) {
     const [kind,title,line]=item;
     return '<div class="differ-card differ-'+kind+'"><b>'+(kind==='only'?'ONLY':'KEY')+'</b><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></div>';
   }).join('');
-  const most=Math.max(...order.map(k=>sheets[k].cast));
   const rows=order.map(key=>{
     const here=key===slug, m=learning[key].minutes, tag=here?'div':'a';
     return '<'+tag+' class="five-row'+(here?' is-here':'')+'"'+(here?' aria-current="page"':' href="'+key+'.html"')+'>'+
       '<span class="five-name">'+escape(v(arts[key].name))+'</span><span class="five-prop">'+escape(v(sheets[key].prop))+'</span>'+
-      '<span class="five-bar" style="--w:'+(sheets[key].cast/most).toFixed(2)+'"><i></i><em>'+sheets[key].cast+t('명','')+'</em></span>'+
       '<span class="five-time">'+m.join('~')+t('분',' min')+'</span></'+tag+'>';
   }).join('');
   return '<section class="show-differ" id="compare" aria-labelledby="compare-title"><div class="learn-wrap">'+
     '<div class="show-head"><p class="show-eyebrow">DIFFERENCE</p><h2 id="compare-title">'+t('무엇이 다를까요?','How is it different?')+'</h2></div>'+
     '<div class="differ-grid"><div class="differ-cards">'+cards+'</div>'+
-    '<div class="five-board"><h3>'+t('동래 다섯 마당 한눈에','The five side by side')+'</h3><div class="five-key" aria-hidden="true"><span>'+t('종목','Tradition')+'</span><span>'+t('대표 도구','Signature')+'</span><span>'+t('기본 편성','Company')+'</span><span>'+t('시간','Time')+'</span></div>'+rows+'</div></div></div></section>';
+    '<div class="five-board"><h3>'+t('동래 다섯 마당 한눈에','The five side by side')+'</h3><div class="five-key" aria-hidden="true"><span>'+t('종목','Tradition')+'</span><span>'+t('대표 도구','Signature')+'</span><span>'+t('시간','Time')+'</span></div>'+rows+
+    '<p class="five-note">'+t('※공연 시간 및 편성은 행사 성격과 구성에 따라 달라질 수 있습니다.','※ Running times and line-ups vary with the nature and format of each event.')+'</p></div></div></div></section>';
 }
 
 export function showStory(c) {
-  return points(c)+learnAndTry(c)+differences(c);
+  return points(c)+tryIt(c)+differences(c);
 }

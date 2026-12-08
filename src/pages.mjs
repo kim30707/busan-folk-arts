@@ -1,6 +1,6 @@
 import { address, arts, email, hall, info, inquiry, level, map, media, notices, org, phone, services, tel } from './catalog.mjs';
-import { artFilm, artGallery, artGuide, artIntro, artOverview } from './spotlight.mjs';
-import { sectionFees } from './pricing.mjs';
+import { artFilm, artGallery, artIntro, artOverview } from './spotlight.mjs';
+import { sectionFormats } from './pricing.mjs';
 import { exampleLinks } from './audience-guide.mjs';
 import { button, contactBand, crumbs, escape, heading, photo, photoCredit, questions, records } from './layout.mjs';
 
@@ -31,7 +31,7 @@ function video(c, key) {
 export function tradition(c) {
   const {slug} = c, item = c.data.heritage[slug];
   return '<article class="performance-page work-' + slug + '">' +
-    artIntro(c) + artOverview(c) + artGuide(c) + artGallery(c) + artFilm(c) + sectionFees(c,slug) +
+    artIntro(c) + artOverview(c) + artGallery(c) + artFilm(c) +
     questions(c,item.facts) + related(c,arts[slug].related,'services') + contactBand(c,slug) + '</article>';
 }
 
@@ -42,7 +42,7 @@ function presenterSheet(c) {
     <p>${t('행사 성격과 공간에 맞춰 아래 내용을 사무국과 협의할 수 있습니다.', 'Use these notes to discuss your stage, audience and programme with the association.')}</p>
     <div class="brief-columns"><div><h3>${t('전승 레퍼토리', 'Repertoire')}</h3>${list(Object.values(arts).map(a => `${v(a.name)} · ${v(a.kind)}`))}</div>
     <div><h3>${t('초청 협의 항목', 'Production questions')}</h3>${list(c.data.services.venues.prep)}
-    <p>${t('일정과 무대 조건을 먼저 확인하고 종목별 정찰가를 적용합니다.', 'Confirm dates and staging conditions, then apply the published rate for the chosen format.')}</p></div></div>
+    <p>${t('일정과 무대 조건을 먼저 확인한 뒤 편성과 비용을 회신으로 안내합니다.', 'We confirm dates and staging conditions first, then reply with the line-up and costs.')}</p></div></div>
     <p class="brief-contact">${escape(v(org))} · ${t(phone, '+82 51 555 0092')} · ${email}</p>
     <button type="button" class="button outline js-feature" hidden data-print>${t('한 장 인쇄 / PDF 저장', 'Print or save as PDF')}</button></div></section>`;
 }
@@ -62,9 +62,9 @@ export function programme(c) {
     <h2>${t('지난 공연과 활동', 'Past performances & activities')}</h2>${records(c, entry.cases)}
     <a class="text-link" href="${escape(notices)}">${t('공식 공연 안내', 'Official performance notices')}</a></div>
     <aside class="note-panel"><h3>${t('문의 전 준비할 내용', 'Before you enquire')}</h3>${list(item.prep)}
-    <p>${t('기본 편성의 비용은 정찰가 표에서 확인하고 희망 일정과 장소는 사무국에 알려주세요.', 'See the fixed fees for the standard format, then contact the office about your dates and venue.')}</p></aside></div></section>`;
+    <p>${t('희망 일정과 장소, 관객 규모를 알려주시면 사무국이 편성과 비용을 안내합니다.', 'Send your dates, venue and audience size, and the office will reply with a line-up and costs.')}</p></aside></div></section>`;
   const supplement = slug === 'venues' ? presenterSheet(c) : slug === 'international' ? `<div class="wrap film-note">${video(c,'yaryu')}</div>` : '';
-  return first + exampleLinks(c,slug) + format + sectionFees(c,slug) + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts) + related(c,entry.related,'arts') + contactBand(c,slug);
+  return first + exampleLinks(c,slug) + format + sectionFormats(c,slug) + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts) + related(c,entry.related,'arts') + contactBand(c,slug);
 }
 
 export function visit(c) {

@@ -227,5 +227,125 @@
     ],
     "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=gomugallery&wr_id=1",
     "original": "https://www.busanminsok.or.kr/data/editor/2205/21f11e92b16bc01f5b26e04f5e10024e_1652591917_3364.JPG"
+  },
+  "mask-2026": {
+    "width": 1760,
+    "height": 1174,
+    "widths": [
+      576,
+      1040,
+      1760
+    ],
+    "alt": [
+      "2026 동래민속예술축제에서 탈을 쓴 동래야류 연희자들이 숲속 놀이마당을 누비는 장면",
+      "Masked Dongnae Yaryu players cross the wooded courtyard at the 2026 Dongnae Folk Arts Festival."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=performance&wr_id=68"
+  },
+  "village-2026": {
+    "width": 1760,
+    "height": 1174,
+    "widths": [
+      576,
+      1040,
+      1760
+    ],
+    "alt": [
+      "東萊地神 깃발을 앞세운 동래지신밟기 행렬이 길을 나서는 장면",
+      "The Dongnae Jisinbalgi procession sets off behind its banner at the 2026 festival."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=performance&wr_id=68"
+  },
+  "drum-2026": {
+    "width": 1760,
+    "height": 1174,
+    "widths": [
+      576,
+      1040,
+      1760
+    ],
+    "alt": [
+      "초록 저고리와 붉은 치마의 무원들이 큰북을 에워싸고 춤추는 동래고무",
+      "Drum dancers in green jackets and red skirts circle the great drum at the 2026 festival."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=performance&wr_id=68"
+  },
+  "festival-2026-yard": {
+    "width": 1040,
+    "height": 742,
+    "widths": [
+      576,
+      1040
+    ],
+    "alt": [
+      "오색 등이 걸린 놀이마당에서 흰 도포와 갓 차림의 춤꾼들이 함께 춤추는 장면",
+      "Dancers in white robes and black hats fill the lantern-lit courtyard at the 2026 festival."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=performance&wr_id=68"
+  },
+  "gijang-2026": {
+    "width": 1040,
+    "height": 780,
+    "widths": [
+      576,
+      1040
+    ],
+    "alt": [
+      "부산 프리미엄 아울렛 잔디 광장에서 흰 도포 차림의 춤꾼들이 춤추는 추석 무형유산 한마당",
+      "Dancers in white robes on the lawn at Busan Premium Outlets during the Chuseok heritage day."
+    ],
+    "post": ""
+  },
+  "urinadri-2026": {
+    "width": 1040,
+    "height": 780,
+    "widths": [
+      576,
+      1040
+    ],
+    "alt": [
+      "단풍 든 부산시민공원에서 고깔을 쓴 연희자들이 관객 앞에서 공연하는 장면",
+      "Performers in pompom headdresses play to an audience among autumn trees in Busan Citizens Park."
+    ],
+    "post": ""
+  },
+  "bexco-2026": {
+    "width": 1040,
+    "height": 780,
+    "widths": [
+      576,
+      1040
+    ],
+    "alt": [
+      "벡스코 국제 무형유산 박람회 무대에서 흰 도포의 춤꾼과 고깔을 쓴 풍물패가 공연하는 장면",
+      "Dancers in white robes and drummers in pompom headdresses on the stage of the international heritage fair at BEXCO."
+    ],
+    "post": ""
+  },
+  "travelmart-2026": {
+    "width": 1040,
+    "height": 484,
+    "widths": [
+      576,
+      1040
+    ],
+    "alt": [
+      "부산트래블마트 in 서울 무대에서 흰 도포의 동래학춤 춤꾼 셋이 팔을 펼친 장면",
+      "Three Dongnae Hakchum dancers in white robes open their arms on stage at Busan Travel Mart in Seoul."
+    ],
+    "post": ""
+  },
+  "quantum-2026": {
+    "width": 1040,
+    "height": 780,
+    "widths": [
+      576,
+      1040
+    ],
+    "alt": [
+      "양자점 국제학술대회 연회장 무대에서 동래야류와 동래학춤을 공연하는 장면",
+      "Dongnae Yaryu and Dongnae Hakchum on stage at the International Conference on Quantum Dots."
+    ],
+    "post": ""
   }
 }

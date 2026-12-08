@@ -79,3 +79,7 @@
 }
 .art-detail-link {display:inline-flex;gap:.45rem;align-items:center;margin-top:.6rem;font-weight:700;font-size:.83rem;color:var(--jade);text-decoration:underline;text-underline-offset:.18em}
 .admin-entry details {margin-top:1.2rem}.admin-entry summary {cursor:pointer;font-weight:650}
+/* 2026 footage: the festival film leads across the row, the three event clips sit beneath it. */
+.screening.screening-recent{grid-template-columns:repeat(3,minmax(0,1fr))}.screening-recent article:first-child{grid-column:1/-1}
+.films > .overline:not(:first-child){margin-top:clamp(2rem,5vw,3.5rem)}
+@media(max-width:760px){.screening.screening-recent{grid-template-columns:1fr}}

@@ -472,3 +472,32 @@ a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2e
   .five-prop {display:none}
 }
 @media (prefers-reduced-motion:reduce) {.point-cards li,.try-card {transition:none}.point-cards li:hover,.try-card:hover {transform:none}}
+
+/* The fee cell left the information table: six cells now, none of them highlighted. */
+.show-sheet {grid-template-columns:repeat(6,minmax(0,1fr))}
+.show-sheet>div:last-child {background:transparent}
+.show-sheet>div:last-child dd {color:var(--learn-ink)}
+/* Hands-on cards on their own, side by side, with an enquiry link in place of the estimate button. */
+.try-only {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.try-only .try-card {margin:0}
+.try-only .learn-footnote {grid-column:1/-1}
+.learning-page .try-card a.learn-add {text-decoration:none;white-space:nowrap}
+/* The five side by side without the company column. */
+.five-key,.five-row {grid-template-columns:7.6rem minmax(0,1fr) 4.4rem}
+.five-note {margin:.9rem .8rem 0;font-size:.82rem;line-height:1.55;color:#4b5a6e}
+@media (max-width:1050px) {
+  .show-sheet {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .show-sheet>div:nth-child(5) {border-left:1px solid #e1e7ef}
+  .show-sheet>div:nth-child(4) {border-left:0}
+  .show-sheet>div:nth-child(n+4) {border-top:1px solid #e1e7ef}
+}
+@media (max-width:760px) {
+  .show-sheet {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .show-sheet>div:nth-child(n) {border-left:0;border-top:1px solid #e1e7ef}
+  .show-sheet>div:nth-child(-n+2) {border-top:0}
+  .show-sheet>div:nth-child(even) {border-left:1px solid #e1e7ef}
+  .show-sheet>div:last-child {grid-column:auto}
+  .try-only {grid-template-columns:1fr}
+  .five-row {grid-template-columns:minmax(0,1fr) 5.6rem 3.8rem}
+  .five-prop {display:block}
+}

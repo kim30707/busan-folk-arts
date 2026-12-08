@@ -111,6 +111,39 @@
     });
   }
 
+  /* Recent records roll upward one line at a time in each finder panel.
+     They stop while hovered or focused, while the page motion is paused and when the panel is hidden. */
+  if (motion) document.querySelectorAll('[data-roll]').forEach(roll => {
+    const list = roll.querySelector('.lp-roll-list');
+    const items = [...list.children];
+    if (items.length < 2) return;
+    const clone = items[0].cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelector('a')?.setAttribute('tabindex', '-1');
+    list.append(clone);
+    roll.classList.add('is-rolling');
+    let index = 0, held = false;
+    const hold = value => () => { held = value; };
+    roll.addEventListener('mouseenter', hold(true));
+    roll.addEventListener('mouseleave', hold(false));
+    roll.addEventListener('focusin', () => {
+      held = true;
+      const i = items.indexOf(document.activeElement.closest('li'));
+      if (i >= 0) { index = i; list.style.transform = `translateY(${-index * 1.6}em)`; }
+    });
+    roll.addEventListener('focusout', hold(false));
+    list.addEventListener('transitionend', () => {
+      if (index !== items.length) return;
+      list.style.transition = 'none';
+      index = 0; list.style.transform = 'translateY(0)';
+      void list.offsetWidth; list.style.transition = '';
+    });
+    setInterval(() => {
+      if (held || paused || document.hidden || roll.closest('[hidden]')) return;
+      index += 1; list.style.transform = `translateY(${-index * 1.6}em)`;
+    }, 3200);
+  });
+
   /* Films load only when someone presses play. */
   document.querySelectorAll('[data-film]').forEach(button => button.addEventListener('click', () => {
     const poster = button.querySelector('img');
@@ -119,7 +152,7 @@
     video.controls = true; video.playsInline = true; video.preload = 'auto'; video.poster = poster.src;
     video.setAttribute('aria-label', button.dataset.title);
     video.src = base + '.mp4';
-    for (const lang of ['ko', 'en']) {
+    if (button.dataset.captions !== 'none') for (const lang of ['ko', 'en']) {
       const track = document.createElement('track');
       track.kind = 'captions'; track.srclang = lang; track.label = lang === 'ko' ? '한국어' : 'English';
       track.src = base + '-' + lang + '.vtt';
