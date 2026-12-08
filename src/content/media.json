@@ -347,5 +347,136 @@
       "Dongnae Yaryu and Dongnae Hakchum on stage at the International Conference on Quantum Dots."
     ],
     "post": ""
+  },
+  "songyudang": {
+    "width": 1440,
+    "height": 960,
+    "widths": [
+      576,
+      1040,
+      1440
+    ],
+    "alt": [
+      "붉은 객석 너머로 검은 댄스플로어를 깐 무대와 조명이 보이는 송유당 공연장",
+      "Songyudang from the seats: red rows, a black dance floor on the stage and the lighting rig."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "songyudang-stage": {
+    "width": 960,
+    "height": 640,
+    "widths": [
+      576,
+      960
+    ],
+    "alt": [
+      "나무 무대 바닥이 드러난 송유당 무대와 붉은 객석",
+      "The Songyudang stage with its wooden floor, seen over the red seats."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "songyudang-seats": {
+    "width": 1440,
+    "height": 960,
+    "widths": [
+      576,
+      1040,
+      1440
+    ],
+    "alt": [
+      "송유당 무대에서 바라본 세 구역의 붉은 객석과 가운데 계단",
+      "The view from the Songyudang stage: three blocks of red seats and the centre stairs."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "songyudang-lobby": {
+    "width": 960,
+    "height": 640,
+    "widths": [
+      576,
+      960
+    ],
+    "alt": [
+      "창가에 의자가 놓인 송유당 로비 복도",
+      "The Songyudang lobby corridor with chairs along the windows."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "dressing-room": {
+    "width": 1440,
+    "height": 960,
+    "widths": [
+      576,
+      1040,
+      1440
+    ],
+    "alt": [
+      "거울과 분장대, 의자가 놓인 부산민속예술관 1층 분장실",
+      "The ground-floor dressing room with mirrors, make-up tables and chairs."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "waiting-room": {
+    "width": 1440,
+    "height": 960,
+    "widths": [
+      576,
+      1040,
+      1440
+    ],
+    "alt": [
+      "긴 의자와 텔레비전이 있는 송유당 옆 대기실",
+      "The waiting room beside Songyudang, with a long bench and a television."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "changing-room": {
+    "width": 1440,
+    "height": 960,
+    "widths": [
+      576,
+      1040,
+      1440
+    ],
+    "alt": [
+      "분장실 옆 남자 탈의실 입구와 커튼",
+      "The men’s changing room beside the dressing room."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "rehearsal-small": {
+    "width": 960,
+    "height": 640,
+    "widths": [
+      576,
+      960
+    ],
+    "alt": [
+      "거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실",
+      "A small rehearsal room with a mirror wall and wooden floor."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "rehearsal-large": {
+    "width": 960,
+    "height": 640,
+    "widths": [
+      576,
+      960
+    ],
+    "alt": [
+      "거울 벽과 나무 바닥이 넓게 깔린 부산민속예술관 대연습실",
+      "The large rehearsal room with a long mirror wall and wooden floor."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
   }
 }

@@ -51,7 +51,7 @@ function publicMeta(c) {
   const site = base.href;
   const page = canonical(c.lang, c.slug);
   const id = (key) => ({'@id': site + '#' + key});
-  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (['visit','theater','rental'].includes(c.slug) ? 'hall' : 'fan-close');
+  const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : ['theater','rental'].includes(c.slug) ? 'songyudang' : 'fan-close');
   const graph = [
     { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:org[1], url:official, sameAs:[official, connection.youtube],
       foundingDate:'1965', logo:new URL('media/association.png',base).href, image:new URL('media/fan-close.jpg',base).href,
@@ -275,7 +275,7 @@ function stageTextFor(lang) { return JSON.parse(showContent(context(lang,'show')
 const addressOf = place => /송유당|민속예술관/.test(place || '') ? {'@type':'PostalAddress', streetAddress:'우장춘로 195-46', addressLocality:'동래구', addressRegion:'부산광역시', addressCountry:'KR'} : place;
 function showMeta(c, show, file) {
   if (!base) return '<meta name="robots" content="noindex, nofollow">';
-  const page = absolute(file), image = show.poster && stageFiles[show.poster] ? absolute(stageFiles[show.poster].src) : absolute('media/hall.jpg');
+  const page = absolute(file), image = show.poster && stageFiles[show.poster] ? absolute(stageFiles[show.poster].src) : absolute('media/songyudang.jpg');
   const sessions = ShowRender.sessions(show), live = sessions.filter(x => !x.started);
   const zone = '+09:00', end = (date, time) => {
     if (!show.runtime) return null;

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { board, email, hall, phone, tel } from './catalog.mjs';
+import { board, email, phone, tel } from './catalog.mjs';
 import { escape, photo } from './layout.mjs';
 
 // The card and show-page renderer the browser also runs (src/show-render.js), loaded here for the static pages.
@@ -141,7 +141,7 @@ export function rentalContent(c, venueDates) {
     [t('대관 신청','How to apply'),t('대관신청서와 부대시설 사용 신청서를 작성해 이메일 또는 우편으로 접수합니다. 신청서에는 사용할 장소와 시간, 부대시설의 시간과 개수를 정확히 적어 주세요.','Fill in the hire form and the facilities form and send them by email or post, with the exact rooms, hours and equipment you need.')],
     [t('승인 뒤','After approval'),t('공연장 사용이 승인되면 대관료를 내고, 정해진 기간 안에 출연자의 공연장 안전교육 수료증을 제출합니다.','Once approved, pay the hire fee and send the performers’ venue-safety training certificates in time.')],
     [t('정기점검','Maintenance day'),t('매월 첫째 주 월요일은 공연장 정기점검으로 대관하지 않습니다.','The theatre is closed for hire on the first Monday of each month for maintenance.')],
-    [t('대기실·연습실','Dressing rooms'),t('분장실과 송유당 옆 대기실이 있습니다. 인원이 많으면 대연습실·소연습실을 함께 대관해 주세요. 평일에는 동래전통문화대학 수업으로 연습실 사용이 어려울 수 있습니다.','There is a dressing room and a waiting room beside the hall. Large casts can also hire the large or small rehearsal room; on weekdays these may be taken by classes.')],
+    [t('대기실·연습실','Dressing rooms'),t('1층에 남·여 분장실과 따로 쓰는 탈의실, 2층 송유당 옆에 대기실이 있습니다. 인원이 많으면 대연습실(10~30명 권장)·소연습실(5~15명 권장)을 함께 대관해 주세요. 평일에는 동래전통문화대학 수업으로 연습실 사용이 어려울 수 있습니다.','Men’s and women’s dressing rooms and separate changing rooms are on the ground floor, with a waiting room beside the hall upstairs. Large casts can also hire the large rehearsal room (10–30 people) or a small one (5–15); on weekdays these may be taken by classes.')],
     [t('차량·장비','Vehicles and equipment'),t('금강공원 안은 차량이 들어올 수 없어 금강공원 공영주차장을 이용합니다. 음향기기 등 장비 반입은 미리 등록해 주세요.','Cars cannot enter Geumgang Park; use the park’s public car park. Register sound and other equipment before bringing it in.')],
     [t('음식물','Food'),t('공연장 안에는 음식물을 가져올 수 없고, 쓰레기는 대관 단체가 직접 수거합니다.','No food or drink in the theatre; hiring groups take their own rubbish away.')],
   ];
@@ -150,6 +150,17 @@ export function rentalContent(c, venueDates) {
     [t('대관 문의','Ask the office'),t('희망일과 공연 내용을 보내면 사무국이 일정을 확인해 회신합니다.','Send your date and plans; the office checks and replies.')],
     [t('신청서 제출','Send the forms'),t('협회 서식자료실의 대관신청서를 내려받아 작성해 보냅니다.','Download the hire forms from the association’s form library and send them in.')],
     [t('승인·예매 열기','Approval and bookings'),t('승인 뒤 사무국이 공연 단체 아이디를 드리면 공연과 포스터를 올리고 예매를 받습니다. 무료·유료, 선착순·지정석을 고를 수 있습니다.','After approval the office gives you a group login to post the show and take bookings, free or paid, first come or by seat.')],
+  ];
+  // Room names and suggested sizes as the association's photo sheet gives them.
+  const rooms = [
+    ['songyudang-stage', t('송유당 · 댄스플로어 없이 나무 무대','Songyudang with the bare wooden stage')],
+    ['songyudang-seats', t('무대에서 바라본 객석','The seats seen from the stage')],
+    ['songyudang-lobby', t('송유당 로비','The lobby')],
+    ['waiting-room', t('2층 송유당 옆 대기실','Waiting room beside the hall, upstairs')],
+    ['dressing-room', t('1층 남·여 분장실','Dressing rooms, ground floor')],
+    ['changing-room', t('1층 분장실 옆 탈의실 (남·여 따로)','Changing rooms by the dressing rooms, separate for men and women')],
+    ['rehearsal-small', t('소연습실 (5~10명 권장)','Small rehearsal room (5–10 people)')],
+    ['rehearsal-large', t('대연습실 (10~30명 권장)','Large rehearsal room (10–30 people)')],
   ];
   const calendar = JSON.stringify({checked:venueDates.checked, ranges:venueDates.ranges}).replace(/</g,'\\u003c');
   return `<div class="stage-page stage-page-hire" data-stage-page>
@@ -160,9 +171,14 @@ export function rentalContent(c, venueDates) {
       <div><p class="overline">${t('부산민속예술관 송유당','Songyudang, Busan Folk Arts Center')}</p><h2 id="rental-title">${t('송유당 대관 안내','Hiring Songyudang')}</h2>
         <p>${t('송유당은 금강공원 안 부산민속예술관의 공연장입니다. 비어 있는 날을 확인하고 대관을 문의하세요. 승인된 공연은 홈페이지 공연 예매 페이지에서 무료 또는 유료 예매를 받을 수 있습니다.','Songyudang is the theatre of the Busan Folk Arts Center in Geumgang Park. Check the free days and ask about hiring; approved shows can take free or paid bookings on the tickets page.')}</p>
         <div class="actions"><a class="button vermilion" href="#hire-form">${t('대관 문의하기','Ask about hiring')}</a><a class="button outline" href="${escape(hireForms)}">${t('대관신청서 내려받기 (협회 서식자료실)','Hire forms (association form library)')} ↗</a></div></div>
-      <figure class="stage-hire-photo">${photo(c,'hall',{sizes:'(max-width: 860px) 92vw, 40vw'})}<figcaption>${escape(v(hall))}</figcaption></figure>
+      <figure class="stage-hire-photo">${photo(c,'songyudang',{sizes:'(max-width: 860px) 92vw, 40vw',high:true})}<figcaption>${t('송유당 공연장 · 무대에 댄스플로어를 깐 모습','Songyudang with the dance floor laid on the stage')}</figcaption></figure>
     </div>
     <ol class="stage-steps">${steps.map(([title,line]) => `<li><h3>${title}</h3><p>${line}</p></li>`).join('')}</ol>
+    <section class="stage-rooms" aria-labelledby="rooms-title">
+      <div class="stage-rooms-head"><h3 id="rooms-title">${t('송유당과 부대시설','The hall and its rooms')}</h3>
+        <p class="small">${t('사진은 협회 서식자료실의','Photos from the association’s')} <a href="${escape(hireForms)}">${t('‘부산민속예술관 송유당 관련 사진’','Songyudang photo sheet')} ↗</a>${t('에서 옮겼습니다.',' in its form library.')}</p></div>
+      <ul class="stage-rooms-grid">${rooms.map(([key,label]) => `<li><figure>${photo(c,key,{sizes:'(max-width: 620px) 46vw, (max-width: 1100px) 30vw, 300px'})}<figcaption>${label}</figcaption></figure></li>`).join('')}</ul>
+    </section>
     <div class="stage-hire-grid">
       <div class="stage-calendar" data-stage-calendar>
         <div class="stage-cal-head"><button type="button" class="stage-cal-step" data-cal-step="-1" aria-label="${t('이전 달','Previous month')}">‹</button><h3 data-cal-title aria-live="polite"></h3><button type="button" class="stage-cal-step" data-cal-step="1" aria-label="${t('다음 달','Next month')}">›</button></div>
