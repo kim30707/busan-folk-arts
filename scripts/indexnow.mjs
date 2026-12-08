@@ -13,6 +13,7 @@ const urls = xml => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].repl
 if (mode === 'plan') {
   const [dist, list] = rest;
   const site = new URL(process.env.SITE_URL);
+  if (!site.pathname.endsWith('/')) site.pathname += '/';
   const next = urls(await readFile(join(dist, 'sitemap.xml'), 'utf8'));
   let live = [];
   try {
@@ -31,9 +32,11 @@ if (mode === 'plan') {
     body: JSON.stringify({ host: plan.host, key, keyLocation: plan.keyLocation, urlList: plan.urls.slice(0, 10000) }),
     signal: AbortSignal.timeout(30000),
   });
-  // 200 and 202 both mean the notice was taken; anything else is reported but does not fail the deployment.
-  console.log(`IndexNow: ${plan.urls.length} page(s) sent, answer ${response.status}`);
-  if (![200, 202].includes(response.status)) console.warn(await response.text().catch(() => ''));
+  if (![200,202].includes(response.status)) {
+    throw new Error(`IndexNow rejected the notice (HTTP ${response.status}): ${await response.text()}`);
+  }
+  const status=response.status===202?'received, key validation pending':'submitted successfully';
+  console.log(`IndexNow: ${plan.urls.length} URL(s) ${status} (HTTP ${response.status})`);
 } else {
   throw new Error('Usage: node scripts/indexnow.mjs plan <dist> <list> | send <list>');
 }
