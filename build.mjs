@@ -390,10 +390,22 @@ await writeFile(join(output,'board.html'),boardPage(base ? base.href : './', cov
 if(existsSync(join(source,'docs','manual.pdf')))await cp(join(source,'docs','manual.pdf'),join(output,'manual.pdf'));
 else console.warn('src/docs/manual.pdf is missing; run node scripts/manual-pdf.mjs');
 if (base) {
-  const xml = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees').map(slug =>
-    `  <url><loc>${escape(canonical(lang,slug))}</loc>${modifiedDate(slug,lang)?`<lastmod>${modifiedDate(slug,lang)}</lastmod>`:''}${alternates(slug).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escape(a.url)}"/>`).join('')}</url>`));
-  for (const show of stage.shows) xml.push(`  <url><loc>${escape(absolute(showFile(show.id)))}</loc></url>`);
+  const sitemapEntries = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees').map(slug => ({
+    location: canonical(lang, slug),
+    modified: modifiedDate(slug, lang),
+    translations: alternates(slug),
+  })));
+  for (const show of stage.shows) {
+    sitemapEntries.push({ location: absolute(showFile(show.id)), translations: [] });
+  }
+  const xml = sitemapEntries.map(({ location, modified, translations }) => {
+    const lastmod = modified ? `<lastmod>${escape(modified)}</lastmod>` : '';
+    const links = translations.map(link =>
+      `<xhtml:link rel="alternate" hreflang="${link.lang}" href="${escape(link.url)}"/>`).join('');
+    return `  <url><loc>${escape(location)}</loc>${lastmod}${links}</url>`;
+  });
   await writeFile(join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml.join('\n') + '\n</urlset>\n');
+  await writeFile(join(output, 'sitemap.txt'), sitemapEntries.map(entry => entry.location).join('\n') + '\n');
   // IndexNow key (scripts/indexnow.mjs) and the Google Search Console file of the site owner's account.
   await writeFile(join(output,'a903ee91c43c4a79a7c035fff02e0786.txt'),'a903ee91c43c4a79a7c035fff02e0786');
   await writeFile(join(output,'googled043580853a1c793.html'),'google-site-verification: googled043580853a1c793.html');
@@ -402,6 +414,7 @@ if (base) {
   await writeFile(join(output,'llms.txt'),answerSheet(base));
 } else {
   await rm(join(output,'sitemap.xml'),{force:true});
+  await rm(join(output,'sitemap.txt'),{force:true});
   await writeFile(join(output,'robots.txt'),'User-agent: *\nDisallow: /\n');
 }
 console.log(`${entries.length} pages · ${base ? base.href : 'local preview'} · ${output}`);
