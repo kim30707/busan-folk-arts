@@ -26,6 +26,11 @@ export function filmContent(c) {
   const {t,v}=c;
   const tabs=[['video',t('영상','Films')],['photos',t('사진','Photos')],['activities',t('활동','Activities')],['press',t('언론보도','Press')]];
   const festival=recentFilms[0];
+  // The association's own vertical short from the 2026 festival is the main film, opening in place like the official films.
+  const shortId='JKyXhcw_uY0', shortTitle=t('2026 동래민속예술축제 쇼츠','Dongnae Folk Arts Festival 2026 short');
+  const short=`<article class="hall-short"><div class="film-stage" data-film-stage><img src="${c.asset('media/films/festival-2026-poster.jpg')}" alt="" loading="lazy" decoding="async" width="1280" height="720">
+      <button class="film-start" type="button" hidden data-video="${shortId}" data-title="${escape(shortTitle)}" aria-label="${escape(shortTitle+' · '+t('재생','Play'))}"><span aria-hidden="true">▶</span></button></div>
+      <h3>${shortTitle}</h3><p><a href="https://youtube.com/shorts/${shortId}">${t('YouTube에서 보기','Watch on YouTube')} ↗</a></p></article>`;
   // The five official films from the association's YouTube channel, each opening in place when played.
   const official=Object.entries(arts).map(([key,art])=>{
     const title=v(art.name)+' · '+t('공식 영상','official film');
@@ -44,7 +49,7 @@ export function filmContent(c) {
   const slides=strip.map(name=>`<figure><a href="${c.asset('media/'+name+'.jpg')}" data-hall-photo aria-label="${escape(t('사진 크게 보기','Enlarge photograph')+' · '+v(media[name].alt))}">${photo(c,name,{sizes:'(max-width: 700px) 80vw, 34vw'})}</a><figcaption>${escape(v(media[name].alt))}</figcaption></figure>`).join('');
   return `<nav class="hall-tabs" aria-label="${t('홍보관 메뉴','Media room sections')}"><div class="wrap">${tabs.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div></nav>
   <section id="video" class="wrap section-pad hall-section"><p class="overline">${t('영상','Films')}</p><h2>${t('2026 동래민속예술축제','Dongnae Folk Arts Festival 2026')}</h2>
-    ${localFilm(c,festival[0],festival[1],festival[2],true)}
+    <div class="hall-main">${short}${localFilm(c,festival[0],festival[1],festival[2],true)}</div>
     <div class="hall-head"><h2>${t('협회 공식 영상','Official films')}</h2><a class="text-link" href="${escape(connection.youtube)}">${t('협회 YouTube 채널','Association YouTube channel')} ↗</a></div>
     <p class="section-intro">${t('무형문화재와 함께하는 「판타지 부산」 다섯 종목 편입니다. 재생 버튼을 누르면 YouTube 플레이어가 열립니다.','“Fantasy Busan”, one film for each of the five traditions. The YouTube player opens when you press play.')}</p>
     <div class="hall-official-grid">${official}</div>

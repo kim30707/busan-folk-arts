@@ -20,6 +20,14 @@
 .hall-film h3 { font-size: 1.05rem; margin-top: .7rem; }
 .hall-film p { color: var(--subtle); font-size: .9rem; }
 .hall-film-lead { max-width: 64rem; }
+/* The festival short (9:16) stands beside the horizontal festival film; they stack on narrow screens. */
+.hall-main { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.hall-main .hall-film { margin-top: 1.2rem; }
+.hall-short { margin-top: 1.2rem; }
+.hall-short .film-stage { aspect-ratio: 9 / 16; border-radius: 6px; }
+.hall-short h3 { font-size: 1.05rem; margin-top: .7rem; }
+.hall-short p { color: var(--subtle); font-size: .9rem; }
+@media (max-width: 700px) { .hall-main { grid-template-columns: minmax(0, 1fr); } .hall-short { width: min(100%, 19rem); justify-self: center; } }
 .hall-official-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; }
 .hall-official .film-stage { border-radius: 6px; }
 .hall-official h3 { font-size: 1.1rem; margin-top: .7rem; }
@@ -28,10 +36,10 @@
 .film-stage { position: relative; aspect-ratio: 16 / 9; background: #111; overflow: hidden; }
 .film-stage picture, .film-stage img, .film-stage .film-frame { display: block; width: 100%; height: 100%; margin: 0; max-width: none; border: 0; }
 .film-stage img { object-fit: cover; }
-:is(.hall-official, .lp-film-official) .film-start { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(0deg, #12192678, transparent 70%); border: 0; cursor: pointer; }
-:is(.hall-official, .lp-film-official) .film-start > span { display: grid; place-items: center; width: clamp(3rem, 5vw, 4.4rem); aspect-ratio: 1; border-radius: 50%; background: #c0261d; color: #fff; border: 2px solid #fcfdff; box-shadow: 0 4px 18px #0005; padding-left: .2em; transition: transform .22s ease; }
-:is(.hall-official, .lp-film-official) .film-start:is(:hover, :focus-visible) > span { transform: scale(1.08); }
-:is(.hall-official, .lp-film-official) .film-start:focus-visible { outline: .22rem solid #fff; outline-offset: -.3rem; }
+:is(.hall-official, .lp-film-official, .hall-short) .film-start { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(0deg, #12192678, transparent 70%); border: 0; cursor: pointer; }
+:is(.hall-official, .lp-film-official, .hall-short) .film-start > span { display: grid; place-items: center; width: clamp(3rem, 5vw, 4.4rem); aspect-ratio: 1; border-radius: 50%; background: #c0261d; color: #fff; border: 2px solid #fcfdff; box-shadow: 0 4px 18px #0005; padding-left: .2em; transition: transform .22s ease; }
+:is(.hall-official, .lp-film-official, .hall-short) .film-start:is(:hover, :focus-visible) > span { transform: scale(1.08); }
+:is(.hall-official, .lp-film-official, .hall-short) .film-start:focus-visible { outline: .22rem solid #fff; outline-offset: -.3rem; }
 
 /* Photos */
 .hall-photo-set + .hall-photo-set { margin-top: 2.2rem; }
