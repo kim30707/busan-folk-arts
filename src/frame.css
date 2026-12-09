@@ -6,23 +6,44 @@
 html[lang="en"] { --sans: "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif; }
 
 .top-contact { background: #c0261d; transition: background-color .25s, transform .15s; }
-.top-contact:hover { background: #971014; color: #fff; }
+.top-contact:hover, .top-contact[aria-current="page"] { background: #971014; color: #fff; }
 .top-contact:active { transform: translateY(1px); }
 .main-nav .nav-extra { display: none; }
+/* Heritage and the promotion hall open a short list of their own pages: below the item on wide screens, as a row of
+   small links in the phone menu. */
+.nav-group { position: relative; display: inline-flex; align-items: center; }
+.nav-sub { display: none; }
+@media (min-width: 961px) {
+  .nav-sub { position: absolute; z-index: 30; top: 100%; left: 50%; transform: translateX(-50%); min-width: 10.5rem; padding: .4rem; flex-direction: column;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 18px 40px -22px rgba(14,23,51,.45); }
+  .nav-group:hover .nav-sub, .nav-group:focus-within .nav-sub { display: flex; }
+  .main-nav .nav-sub a { padding: .5rem .75rem; border-radius: 5px; font-size: .92rem; font-weight: 600; text-decoration: none; }
+  .main-nav .nav-sub a:hover { background: #f3f6f9; color: var(--action); }
+}
+@media (max-width: 960px) {
+  .nav-group { display: flex; flex-direction: column; align-items: flex-start; }
+  .menu-open .nav-sub { display: flex; flex-wrap: wrap; gap: 0 .9rem; padding-bottom: .35rem; }
+  .main-nav .nav-sub a { padding-block: .3rem; font-size: .86rem; font-weight: 550; color: #4f5866; }
+  .main-nav .nav-extra { display: inline-block; }
+  .trip-link { display: none; }
+}
+@media (max-width: 650px) { .menu-ready.menu-open .main-nav .nav-group { grid-column: 1 / -1; } }
+/* Nearby trips: a small text link after the two enquiry buttons. */
+.trip-link { padding-left: .9rem; border-left: 1px solid var(--line); color: #126469; font-size: .84rem; font-weight: 650; line-height: 1.3; white-space: nowrap; text-decoration: none; }
+.trip-link:hover, .trip-link[aria-current="page"] { text-decoration: underline; }
 @media (min-width: 961px) and (max-width: 1180px) {
   .main-nav { gap: 1.05rem; }
   .main-nav a, .language, .top-contact { font-size: .9rem; }
   .mast-actions { gap: .9rem; }
   .brand img { width: clamp(160px, 15vw, 210px); }
 }
-/* Eight menu items since tickets and theatre hire got their own pages (December 2026), and the tickets item reads
-   "공연안내·예매" since every show got its own page. Below 1480px the menu takes its own row under the logo and
-   buttons; wider, the gaps tighten so everything still fits on one row. */
+/* Five menu items, two enquiry buttons and the trips link (December 2026). Below 1480px the menu takes its own row
+   under the logo and buttons; wider, everything fits on one row. */
 @media (min-width: 961px) and (max-width: 1479px) {
   .mast-inner { flex-wrap: wrap; gap: 0 1rem; min-height: 0; padding-top: .5rem; }
   .brand img { width: clamp(170px, 17vw, 220px); }
   .mast-actions { margin-left: auto; gap: .9rem; }
-  .main-nav { order: 3; width: 100%; margin: .5rem 0 0; justify-content: space-between; gap: .8rem; border-top: 1px solid var(--line); }
+  .main-nav { order: 3; width: 100%; margin: .5rem 0 0; justify-content: flex-start; gap: 2.4rem; border-top: 1px solid var(--line); }
   .main-nav a, .language, .top-contact { font-size: .93rem; }
 }
 /* The page content stops at 1280px, so the one-row gaps stay fixed rather than growing with the window. English
@@ -34,11 +55,7 @@ html[lang="en"] { --sans: "Pretendard Variable", Pretendard, "Helvetica Neue", A
   .brand img { width: clamp(200px, 15.5vw, 250px); }
   html[lang="en"] .mast-inner { flex-wrap: wrap; gap: 0 1rem; min-height: 0; padding-top: .5rem; }
   html[lang="en"] .mast-actions { margin-left: auto; }
-  html[lang="en"] .main-nav { order: 3; width: 100%; margin: .5rem 0 0; justify-content: space-between; gap: .8rem; border-top: 1px solid var(--line); }
-}
-/* Phones hide the masthead buttons, so the trip link moves into the menu (and the bottom bar). */
-@media (max-width: 650px) {
-  .main-nav .nav-extra { display: inline-block; }
+  html[lang="en"] .main-nav { order: 3; width: 100%; margin: .5rem 0 0; justify-content: flex-start; gap: 2.4rem; border-top: 1px solid var(--line); }
 }
 
 .action-bar { display: none; }
@@ -65,9 +82,6 @@ html[lang="en"] { --sans: "Pretendard Variable", Pretendard, "Helvetica Neue", A
 }
 @media print { .action-bar { display: none !important; } }
 
-/* Nearby trips get their own button in the masthead, in the crane-dance green so it reads apart from the red enquiry buttons. */
-.top-contact.trip-contact { background: #126469; color: #fff; }
-.top-contact.trip-contact:hover, .top-contact.trip-contact[aria-current="page"] { background: #0c4b4f; color: #fff; }
 /* The travel-trade entry sits beside the enquiry button as a quieter outline button. */
 .top-contact.trade-contact { background: transparent; color: #8f1a14; box-shadow: inset 0 0 0 1.5px #c0261d; }
 .top-contact.trade-contact:hover { background: #fdf1ef; color: #8f1a14; }

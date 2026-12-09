@@ -9,7 +9,9 @@ import { audienceGuide, exampleLinks } from './audience-guide.mjs';
 import { destinations } from './routes.mjs';
 
 // The five tradition templates held the drawings the client asked to remove; they are no longer read.
-const pages = ['index', 'about', 'news', 'traditions', 'programs', 'schools', 'routes', 'home-en'];
+// The programme guide and the schools page are now built in code (src/programs.mjs, src/pages.mjs).
+// The performance calendar (news) is built in code too (src/events.mjs via src/portal.mjs), the same in both languages.
+const pages = ['index', 'about', 'traditions', 'routes', 'home-en'];
 const templates = new Map(pages.map(page => [page, readFileSync(new URL('./editorial/' + page + '.html', import.meta.url), 'utf8')]));
 const noticeLinks = [board('education',29),board('performance',69),board('performance',68),board('performance',67),board('performance',59),history + '&sca=2025'];
 
@@ -51,8 +53,6 @@ function programmeLinks(c, keys) {
 function supplementary(c) {
   const {slug} = c;
   if (slug === 'index') return (c.lang === 'en' ? quickBoard(c) + programmes(c) + archive(c) : '') + contactBand(c);
-  if (slug === 'programs') return programmeLinks(c,Object.keys(services)) + contactBand(c);
-  if (slug === 'schools') return exampleLinks(c,slug) + questions(c,c.data.services.schools.facts) + contactBand(c,slug);
   if (slug === 'news') return archive(c);
   // The comparison table and the stage record moved here from the home page.
   if (slug === 'traditions') return '<div class="lp">' + compare(c) + '</div>';

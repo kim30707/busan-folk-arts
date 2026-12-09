@@ -52,10 +52,16 @@ main{padding-inline:clamp(10px,3vw,24px)}nav button{border-color:#afbed0;color:#
 <section id="posts" hidden><h2>소식·공연·교육 관리</h2><p>공개한 글은 홈페이지 게시판에 표시됩니다. <b>첫 화면 배너에 올리기</b>를 함께 고르면 저장하는 즉시 홈페이지 첫 화면 배너 맨 앞에 나옵니다(최근 글 3개까지). 공연·교육 글은 그 일자가 지나면 배너에서 저절로 내려가고, 공지는 선택을 끌 때까지 남습니다. 공연 일자는 해당 공연일을 입력하세요.</p>
 <button id="new" class="primary">새 글 작성</button>
 <form id="postForm" class="editor" hidden><h3 id="editTitle">글 작성</h3><div class="grid">
-<label>분류<select name="kind"><option>공지</option><option>공연</option><option>교육</option></select></label>
+<label>분류<select name="kind"><option>공지</option><option>공연</option><option>교육</option><option>언론보도</option></select></label>
 <label>공개 상태<select name="state"><option>비공개</option><option>공개</option></select></label>
 <label>한글 제목<input name="ko" required maxlength="160"></label><label>영문 제목<input name="en" maxlength="160"></label>
 <label>일자<input name="date" required type="date"></label><label>장소<input name="place" maxlength="160"></label></div>
+<fieldset class="banner-pick"><legend>공연·행사 일정 카드</legend><p class="muted">일정 분류를 고르면 공연·행사 일정 달력에 이 날짜로 표시됩니다. 언론보도는 기사 링크만 적어 주세요.</p><div class="grid">
+<label>일정 분류<select name="category"><option value="">달력에 넣지 않음</option><option>송유당 공연</option><option>협회 일정</option><option>보존회 기획공연</option><option>외부 행사</option></select></label>
+<label>끝나는 날 <small>(여러 날일 때)</small><input name="end" type="date"></label>
+<label>시각<input name="time" maxlength="40" placeholder="오후 7시 30분"></label><label>관람 연령<input name="age" maxlength="40" placeholder="전체 관람가"></label>
+<label>관람료<input name="fee" maxlength="60" placeholder="무료"></label><label>예매·기사 링크<input name="link" type="url" maxlength="300" placeholder="https://"></label>
+<label>문의<input name="contact" maxlength="60" placeholder="051-555-0092"></label></div></fieldset>
 <label>한글 본문<textarea name="bodyKo" required maxlength="4500"></textarea></label><label>영문 본문<textarea name="bodyEn" maxlength="4500"></textarea></label>
 <fieldset class="banner-pick"><legend>첫 화면 배너</legend><label class="checkline"><input name="banner" type="checkbox" value="예">첫 화면 배너에 올리기 (공개 상태일 때만 보입니다)</label>
 <label>배너 사진<select name="photo"><option value="">분류에 맞는 기본 사진</option></select></label><img id="postPhotoPreview" class="edit-photo" alt="" hidden><div class="poster-row"><img id="postPosterPreview" class="edit-poster" alt="포스터 미리 보기" hidden><div><label>공연·축제 포스터 <small>(선택 · 올리면 배너에 사진 대신 포스터가 함께 나옵니다)</small><input id="postPosterFile" type="file" accept="image/jpeg,image/png,image/webp"></label><input type="hidden" name="poster"><button id="postPosterClear" type="button" hidden>포스터 빼기</button></div></div></fieldset>
@@ -132,7 +138,7 @@ function draw(){
  drawOfficeEditors();
  drawCalendar();
  const posts=$('postList');posts.replaceChildren();if(!state.posts.length)posts.append(element('p','새로 등록한 게시물이 없습니다.','muted'));
- for(const x of state.posts){const card=element('article'),edit=element('button','수정');edit.onclick=()=>editPost(x);card.append(element('small',[x.kind,x.state,x.date,x.banner==='예'?'첫 화면 배너':''].filter(Boolean).join(' · ')),element('h3',x.ko),edit);posts.append(card)}
+ for(const x of state.posts){const card=element('article'),edit=element('button','수정');edit.onclick=()=>editPost(x);card.append(element('small',[x.kind,x.category,x.state,x.date,x.banner==='예'?'첫 화면 배너':''].filter(Boolean).join(' · ')),element('h3',x.ko),edit);posts.append(card)}
  drawPartners();
  drawStage();
 }
@@ -253,7 +259,7 @@ async function postPhotoChoices(value){
  try{await loadSiteCatalog()}catch{pick.value='';draw();return}
  setChoices(pick,[['','분류에 맞는 기본 사진'],...Object.entries(siteCatalog.photos).map(([id,m])=>[id,m.alt[0]])],value);draw();
 }
-$('postForm').onsubmit=async e=>{e.preventDefault();if(posterUploading)return;const form=e.currentTarget,d=Object.fromEntries(new FormData(form));d.id=editing?.id||'';d.version=editing?.version||'';await change(form.querySelector('button[type=submit]'),async()=>{await call('adminPost',d);form.hidden=true;editing=null})};
+$('postForm').onsubmit=async e=>{e.preventDefault();if(posterUploading)return;const form=e.currentTarget,d=Object.fromEntries(new FormData(form));d.id=editing?.id||'';d.version=editing?.version||'';await change(form.querySelector('button[type=submit]'),async()=>{await call('adminPost',d);form.reset();form.hidden=true;editing=null})};
 $('new').onclick=()=>editPost(null);$('cancel').onclick=()=>{$('postForm').hidden=true;editing=null};$('filter').onchange=draw;
 function tab(active){for(const [key,id] of [['inquiries','inqTab'],['schedule','calTab'],['prices','priceTab'],['posts','postTab'],['partners','partnerTab'],['stage','stageTab'],['siteEdit','contentTab']]){$(key).hidden=active!==key;$(id).setAttribute('aria-pressed',String(active===key))}if(active==='siteEdit')loadContentCatalog().catch(showError)}
 $('calTab').onclick=()=>tab('schedule');$('inqTab').onclick=()=>tab('inquiries');$('postTab').onclick=()=>tab('posts');$('priceTab').onclick=()=>tab('prices');$('partnerTab').onclick=()=>tab('partners');$('partnerFilter').onchange=drawPartners;$('refresh').onclick=async()=>{

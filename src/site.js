@@ -151,6 +151,25 @@ if (controls) setUpCover(controls);
 const filters = document.querySelector('[data-filters]');
 if (filters) setUpFilters(filters);
 document.querySelectorAll('[data-video]').forEach(setUpFilm);
+// The media room (홍보관): photographs open larger in a dialog, and the activity strip scrolls with its arrows.
+const hallViewer = document.querySelector('.hall-viewer');
+if (hallViewer && typeof hallViewer.showModal === 'function') {
+  const image = hallViewer.querySelector('[data-viewer-image]'), title = hallViewer.querySelector('[data-viewer-title]');
+  document.querySelectorAll('[data-hall-photo]').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    const picture = link.querySelector('img');
+    image.src = link.href; image.alt = picture ? picture.alt : '';
+    title.textContent = picture ? picture.alt : '';
+    hallViewer.showModal();
+  }));
+  hallViewer.querySelector('[data-viewer-close]').addEventListener('click', () => hallViewer.close());
+  hallViewer.addEventListener('click', event => { if (event.target === hallViewer) hallViewer.close(); });
+}
+const hallStrip = document.querySelector('[data-hall-strip]');
+if (hallStrip) document.querySelectorAll('[data-strip]').forEach(button => {
+  button.hidden = false;
+  button.addEventListener('click', () => hallStrip.scrollBy({ left: Number(button.dataset.strip) * hallStrip.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+});
 const printButton = document.querySelector('[data-print]');
 if (printButton) {
   printButton.hidden = false;

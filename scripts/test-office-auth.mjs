@@ -139,6 +139,35 @@ test('a post marked for the home banner reaches the public feed with its photo; 
   assert.equal(f.ctx.doGet({parameter:{}}).posts.find(x=>x.ko==='송년 기획공연').banner,false);
 });
 
+test('calendar-card fields: press posts save, bad values are rejected, a full show round-trips, old rows read empty',()=>{
+  const head=['ID','분류','제목','영문 제목','일자','장소','본문','영문 본문','상태','수정','첫 화면','배너 사진','포스터'];
+  const old=['old-1','공지','옛 글','','2026-01-05','','본문','','공개','v1','','','',];
+  const f=fixture({'소식과 일정':[head,old]});
+  const auth=f.post({action:'office-web-login',password:f.password});
+  const command=(operation,data)=>f.post({action:'office-web-command',session:auth.session,operation,data});
+  const base={kind:'공연',state:'공개',ko:'정월 대보름 공연',en:'',date:'2026-12-20',place:'송유당',bodyKo:'본문',bodyEn:''};
+  const full={category:'송유당 공연',end:'2026-12-21',time:'14:00, 19:00',age:'전체 관람가',fee:'무료',link:'https://tickets.example.test/show?id=1',contact:'051-555-0092'};
+  // an old 13-column row reads with empty new fields
+  const oldFeed=f.ctx.doGet({parameter:{}}).posts[0];
+  assert.equal(oldFeed.ko,'옛 글');
+  for(const k of Object.keys(full))assert.equal(oldFeed[k],'');
+  assert.equal(command('adminLoad').result.posts[0].contact,'');
+  // press coverage saves with just a link
+  const press={...base,kind:'언론보도',ko:'기사 제목',link:'https://news.example.test/a/1'};
+  assert.equal(command('adminPost',press).ok,true);
+  // invalid values
+  for(const bad of [{category:'없는 분류'},{end:'2026-12-19'},{end:'2026-13-40'},{link:'http://insecure.example.test'},{link:'https://a.test/ x'},{link:'https://a.test/"x'},{link:'javascript:alert(1)'},{time:'가'.repeat(41)},{age:'가'.repeat(41)},{fee:'가'.repeat(61)},{contact:'가'.repeat(61)},{link:'https://a.test/'+'x'.repeat(300)}])
+    assert.equal(command('adminPost',{...base,...full,...bad}).code,'INVALID',JSON.stringify(bad).slice(0,60));
+  // valid show with all seven fields round-trips
+  assert.equal(command('adminPost',{...base,...full}).ok,true);
+  const feed=f.ctx.doGet({parameter:{}}).posts;
+  const show=feed.find(x=>x.ko==='정월 대보름 공연');
+  for(const [k,v] of Object.entries(full))assert.equal(show[k],v);
+  assert.equal(feed.find(x=>x.ko==='기사 제목').kind,'언론보도');
+  assert.equal(command('adminLoad').result.posts.find(x=>x.ko==='정월 대보름 공연').link,full.link);
+  assert.equal(f.tables.get('소식과 일정')[0].slice(10).join('|'),'첫 화면|배너 사진|포스터|일정 분류|끝나는 날|시각|관람 연령|관람료|링크|문의');
+});
+
 test('the office saves rates privately and publishes only the edited page copy',()=>{
   const f=fixture({'공연요금':[[],['yaryu','동래야류','20000','2400000','조건','Terms','first']]});
   const auth=f.post({action:'office-web-login',password:f.password});

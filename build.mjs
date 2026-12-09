@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arts, connection, email, hall, map, media, official, org, pages, sections, services } from './src/catalog.mjs';
+import { arts, connection, email, hall, map, media, official, org, pages, retiredServices, sections, services } from './src/catalog.mjs';
 import { browserAssetNames, context, description, documentShell, escape, heading } from './src/layout.mjs';
 import { landing, homeQuestions } from './src/landing.mjs';
 import { programme, tradition, visit } from './src/pages.mjs';
@@ -20,6 +20,7 @@ import { briefingPage } from './src/briefing.mjs';
 import { stagePage } from './src/stage-page.mjs';
 import { ShowRender, showContent, showFile, useStage } from './src/theater.mjs';
 import { stageShows } from './scripts/stage-shows.mjs';
+import { activities, lessonFor, targetOrder, targets } from './src/offer.mjs';
 import { searchTerms } from './src/search-terms.mjs';
 import { boardPage } from './src/board.mjs';
 import { manualPage } from './src/manual.mjs';
@@ -165,28 +166,35 @@ function answerSheet(site) {
   const lines = [
     '# 부산민속예술보존협회 (Busan Folklore Conservation Association)',
     '',
-    '> 부산 동래의 무형유산 다섯 종목을 전승하는 단체입니다. 학교·축제·기업·극장·해외 행사 초청 공연과 체험을 운영합니다. 편성과 비용은 문의 후 사무국이 안내합니다. 부산민속예술관(부산광역시 동래구 우장춘로 195-46, 금강공원)을 거점으로 합니다. 1965년 창립.',
+    '> 부산 동래의 무형유산 다섯 종목을 보존·전승하는 단체입니다. 학교·교육기관, 기업·단체, 관광·여행, 축제·행사, 해외초청·국제교류 자리에 공연·체험·교육을 운영합니다. 시간과 인원, 비용은 사무국과 협의합니다. 부산민속예술관(부산광역시 동래구 우장춘로 195-46, 금강공원)을 거점으로 합니다. 1965년 창립.',
     '',
     '## 연락처',
     `- 전화: ${siteContent.find(x=>x.page==='global'&&x.field==='phone')?.value||'051-555-0092'}`,
     `- 이메일: ${siteContent.find(x=>x.page==='global'&&x.field==='email')?.value||email}`,
-    `- 온라인 문의·빈 날짜 달력: ${url('inquire')}`,
+    `- 공연·교육·체험 문의(골라 담아 한 번에 문의): ${url('inquire')}`,
     `- 협회 공식 홈페이지: ${official}`,
     '',
     '## 전승 종목',
     ...Object.entries(arts).map(([key,item]) => `- [${item.name[0]} ${item.name[1]}](${url(key)}): ${item.kind[0]} · ${key === 'yaryu' ? '국가무형유산' : '부산광역시 무형유산'}`),
     '',
     '## 대상별 초청',
-    ...Object.entries(services).map(([key,item]) => `- [${item.title[0]}](${url(key)}): ` + fees.filter(r => r.key.startsWith(key + '.')).slice(0,3).map(r => r.name[0]).join(', ')),
+    ...targetOrder.map(key => `- [${targets[key].name[0]}](${url(key)}): ` + targets[key].formats.map(f => f[1][0]).join(', ')),
+    '',
+    '## 체험 프로그램 (*유아추천)',
+    ...activities.map(item => `- ${item.name[0]}${item.kids ? ' *유아추천' : ''}`),
+    '',
+    '## 교육 프로그램',
+    ...Object.entries(arts).map(([key,item]) => `- ${lessonFor(key,item.name).name[0]}`),
     '',
     '## 자주 쓰는 페이지',
-    `- 대상별 공연·체험 안내: ${url('programs')}`,
+    `- 공연·교육·체험 프로그램 안내: ${url('programs')}`,
     `- 주변 연계 여행: ${url('routes')}`,
     `- 송유당 공연안내 및 예매(공연별 상세 페이지, 무료·유료, 선착순·지정석): ${url('theater')}`,
-    `- 송유당 대관 문의: ${url('rental')}`,
+    `- 대관 안내(송유당·연습실·야외 놀이마당, 대관 캘린더): ${url('rental')}`,
     `- 오시는 길·주차: ${url('visit')}`,
-    `- 공연 영상: ${url('films')}`,
-    `- 소식·일정: ${url('news')}`,
+    `- 홍보관(공식 영상·사진·활동·언론보도): ${url('films')}`,
+    `- 공연·행사 일정(달력): ${url('news')}`,
+    `- 협회소개: ${url('about')}`,
     `- English: ${url('index','en')}`,
     '',
     ...(stage.shows.length ? ['', '## 송유당 공연 (이 파일을 만든 날 기준)', ...stage.shows.map(show => `- [${show.title}](${new URL(showFile(show.id), site).href}): ` +
@@ -194,14 +202,14 @@ function answerSheet(site) {
     '',
     '## 참고',
     '- 문의만으로 날짜가 예약되지 않으며 사무국 회신 후 확정됩니다.',
-    '- 공연 시간과 편성은 행사 성격과 구성에 따라 달라질 수 있습니다.',
+    '- 시간과 인원은 사무국과 협의하여 진행 가능합니다.',
     '',
   ];
   return lines.join('\n');
 }
 
 function render(c) {
-  if (c.slug === 'index') return landing(c);
+  if (c.slug === 'index') return landing(c,venueDates);
   if (arts[c.slug]) return tradition(c);
   if (services[c.slug]) return programme(c);
   if (sections[c.slug]) return portal(c,venueDates);
@@ -259,21 +267,23 @@ function officePage(lang){
   });
   return html.replace('data-office-mode="web"',`data-office-mode="web" data-site-root="${lang==='en'?'../':'./'}"`);
 }
-// The public price table is retired. Old links and bookmarks land on the programme guide instead.
-function retiredFees(lang){
+// Retired pages: the public price table, and the community-event and theatre audiences the association folded into
+// festivals and events (December 2026). Old links and bookmarks land on the page that replaced them.
+function retiredPage(lang,target,koTitle,enTitle){
   const ko=lang==='ko';
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=programs.html">
-${base?`<link rel="canonical" href="${escape(canonical(lang,'programs'))}">`:''}
-<title>${ko?'대상별 공연·체험 안내로 이동합니다':'Moving to the programme guide'}</title></head>
-<body><p><a href="programs.html">${ko?'대상별 공연·체험 안내로 이동':'Go to the programme guide'}</a></p></body></html>
+<meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${target}.html">
+${base?`<link rel="canonical" href="${escape(canonical(lang,target))}">`:''}
+<title>${ko?koTitle+'(으)로 이동합니다':'Moving to '+enTitle}</title></head>
+<body><p><a href="${target}.html">${ko?koTitle+'(으)로 이동':'Go to '+enTitle}</a></p></body></html>
 `;
 }
 const catalog=[commonPage];
 const entries = languages.flatMap(lang => pages.map(slug => {
   if(slug==='admin')return [fileName(lang,slug),officePage(lang)];
-  if(slug==='fees')return [fileName(lang,slug),retiredFees(lang)];
+  if(slug==='fees')return [fileName(lang,slug),retiredPage(lang,'programs','공연·교육·체험 프로그램 안내','the programme guide')];
+  if(retiredServices[slug])return [fileName(lang,slug),retiredPage(lang,retiredServices[slug],services[retiredServices[slug]].title[0],services[retiredServices[slug]].title[1])];
   const c = context(lang,slug);
   const editorial = editorialPage(c);
   const title=slug==='index'?c.t('홈 첫 화면','Home'):heading(c);
@@ -376,21 +386,21 @@ function keywordCoverage() {
   const words = phrase => phrase.toLowerCase().split(/[\s·]+/).filter(Boolean);
   const place = (p, phrase) => { const w = words(phrase), all = t => w.every(x => t.includes(x));
     return all(p.title) ? 'title' : all(p.head) ? 'head' : all(p.text) ? 'text' : w.some(x => p.text.includes(x)) ? 'part' : 'none'; };
-  return Object.fromEntries(searchTerms.map(({ page: slug, main, mainEn, ko, en }) => {
+  return Object.fromEntries(searchTerms.map(({ key, page: slug, main, mainEn, ko, en }) => {
     const k = parts(page(fileName('ko', slug))), e = parts(page(fileName('en', slug)));
-    return [slug, { main: place(k, main), mainEn: place(e, mainEn), ko: ko.map(x => place(k, x)), en: en.map(x => place(e, x)) }];
+    return [key, { main: place(k, main), mainEn: place(e, mainEn), ko: ko.map(x => place(k, x)), en: en.map(x => place(e, x)) }];
   }));
 }
 const coverage = keywordCoverage();
-for (const { page, main } of searchTerms) {
-  if (!['title','head'].includes(coverage[page].main)) console.warn(`Main search phrase “${main}” is not in the title, heading or description of ${page}.html`);
+for (const { key, page, main } of searchTerms) {
+  if (!['title','head'].includes(coverage[key].main)) console.warn(`Main search phrase “${main}” is not in the title, heading or description of ${page}.html`);
 }
 // The office's promotion status board; noindex and left out of the sitemap.
 await writeFile(join(output,'board.html'),boardPage(base ? base.href : './', coverage));
 if(existsSync(join(source,'docs','manual.pdf')))await cp(join(source,'docs','manual.pdf'),join(output,'manual.pdf'));
 else console.warn('src/docs/manual.pdf is missing; run node scripts/manual-pdf.mjs');
 if (base) {
-  const sitemapEntries = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees').map(slug => ({
+  const sitemapEntries = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees'&&!retiredServices[slug]).map(slug => ({
     location: canonical(lang, slug),
     modified: modifiedDate(slug, lang),
     translations: alternates(slug),

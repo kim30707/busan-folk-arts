@@ -28,7 +28,7 @@
     const meta=document.createElement('small'), body=document.createElement('p');
     title.textContent=(ko?x.ko:x.en||x.ko);
     if(!ko&&!x.en) title.lang='ko';
-    const kinds={'공지':'Notice','교육':'Education','공연':'Performance'};
+    const kinds={'공지':'Notice','교육':'Education','공연':'Performance','언론보도':'Press'};
     meta.textContent=[ko?x.kind:kinds[x.kind]||x.kind,x.date,x.place].filter(Boolean).join(' · ');
     body.textContent=(ko?x.bodyKo:x.bodyEn||x.bodyKo);
     if(!ko&&!x.bodyEn) body.lang='ko';
@@ -42,6 +42,19 @@
       });
     }
   }
+  // Press coverage (홍보관 > 언론보도): the outlet, the date and the headline, linking to the article.
+  function renderPress(container,x){
+    const item=document.createElement('article'), meta=document.createElement('small');
+    meta.textContent=[x.place,x.date].filter(Boolean).join(' · ');
+    const head=document.createElement('h3'), title=ko?x.ko:x.en||x.ko;
+    if(/^https:\/\/[^\s"'<>`]+$/.test(x.link||'')){const a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener';a.textContent=title+' ↗';head.append(a);}
+    else head.textContent=title;
+    if(!ko&&!x.en)head.lang='ko';
+    item.append(meta,head);
+    const text=ko?x.bodyKo:x.bodyEn||x.bodyKo;
+    if(text){const p=document.createElement('p');p.textContent=text;if(!ko&&!x.bodyEn)p.lang='ko';item.append(p);}
+    container.append(item);
+  }
   async function refresh() {
     try {
       const url=new URL(api),page=document.getElementById('office-page');
@@ -52,9 +65,18 @@
       if(data.service!=='busan-folk-arts'||!data.ok||!Array.isArray(data.posts)) throw Error();
       document.dispatchEvent(new CustomEvent('association-content',{detail:data.content}));
       for(const holder of feeds) {
+        const list=Array.isArray(data.posts)?data.posts:[], mode=holder.dataset.livePosts;
+        if(mode==='press'){
+          const press=list.filter(x=>x.kind==='언론보도');
+          holder.replaceChildren();holder.className='press-list';
+          if(!press.length){const p=document.createElement('p');p.className='small';p.textContent=t('등록된 언론보도가 아직 없습니다.','No press coverage has been posted yet.');holder.append(p);}
+          for(const row of press)renderPress(holder,row);
+          continue;
+        }
         holder.replaceChildren();holder.className='live-posts';
-        const list=Array.isArray(data.posts)?data.posts:[];
-        for(const row of holder.dataset.livePosts==='compact'?list.slice(0,2):list)renderPost(holder,row);
+        // The home box shows performance notices only, like the performance calendar; press items live in the media room.
+        const shown=mode==='compact'?list.filter(x=>x.kind==='공연').slice(0,2):list.filter(x=>x.kind!=='언론보도');
+        for(const row of shown)renderPost(holder,row);
       }
       document.dispatchEvent(new CustomEvent('association-posts',{detail:Array.isArray(data.posts)?data.posts:[]}));
       document.dispatchEvent(new CustomEvent('association-stage',{detail:Array.isArray(data.stage)?data.stage:[]}));
@@ -62,59 +84,90 @@
       if(wanted){jumped=true;wanted.querySelector('details').open=true;wanted.scrollIntoView({block:'start'});}
     } catch {
       for(const el of statuses) el.textContent=t('최신 소식을 불러오지 못했습니다.','The latest notices could not be loaded.');
+      for(const el of document.querySelectorAll('[data-press-empty]')) el.textContent=t('언론보도를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.','Press coverage could not be loaded. Try again shortly.');
     }
   }
   if(form) {
-    const query=new URLSearchParams(location.search), options=[...fields.offer.options];
-    function choose(select,value) {if([...select.options].some(o=>o.value===value)) select.value=value;}
-    choose(fields.program,query.get('program'));choose(fields.route,query.get('route'));
-    function filterOffers() {
-      for(const option of options) option.hidden=!!option.value&&option.dataset.group!==fields.program.value;
-      if(fields.offer.selectedOptions[0]?.hidden) fields.offer.value='';
-      const choices=options.filter(o=>o.value&&!o.hidden);
-      if(choices.length===1) fields.offer.value=choices[0].value;
+    // The basket (공연·교육·체험 문의): links across the site add programmes with ?items=, a target with ?target=.
+    const query=new URLSearchParams(location.search);
+    const catalogue=JSON.parse(document.getElementById('basket-catalogue')?.textContent||'{"items":{},"targets":{}}');
+    const boxes=[...form.querySelectorAll('[data-basket-item]')], list=document.querySelector('[data-basket-list]');
+    const store='busan-folk-basket';
+    let basket=[];
+    try{basket=JSON.parse(sessionStorage.getItem(store)||'[]').filter(k=>catalogue.items[k]);}catch{}
+    for(const key of (query.get('items')||'').split(','))if(catalogue.items[key]&&!basket.includes(key))basket.push(key);
+    // Older links named a programme: a tradition puts its performance in the basket, an audience picks the target.
+    const legacy={school:'schools',company:'groups',family:'experiences',festival:'festivals',international:'international',outreach:'festivals',venues:'festivals'};
+    const program=query.get('program'), target=query.get('target')||legacy[query.get('audience')]||'';
+    if(program&&catalogue.items['show.'+program]&&!basket.includes('show.'+program))basket.push('show.'+program);
+    function choose(name,value){const input=[...form.querySelectorAll(`[name="${name}"]`)].find(x=>x.value===value);if(input)input.checked=true;}
+    choose('program',catalogue.targets[target]?target:catalogue.targets[legacy[program]||program]?legacy[program]||program:'');
+    if(fields.route&&[...fields.route.options].some(o=>o.value===query.get('route')))fields.route.value=query.get('route');
+    const chosenTarget=()=>form.querySelector('[name="program"]:checked')?.value||'';
+    function showFormats(){
+      const key=chosenTarget();
+      for(const set of form.querySelectorAll('[data-format-for]')){
+        set.hidden=set.dataset.formatFor!==key;
+        if(set.hidden)for(const r of set.querySelectorAll('input'))r.checked=false;
+      }
     }
-    filterOffers();
-    const prefill=options.find(o=>o.value===query.get('offer')&&!o.hidden);if(prefill)fields.offer.value=prefill.value;
-    const requested = new Set((query.get('items') || '').split(','));
-    const estimate = options.filter(option => option.value && requested.has(option.value));
-    if (estimate.length && !fields.details.value.trim()) {
-      fields.details.value = t('견적함 선택 항목','Selected programmes') + '\n' +
-        estimate.map(option => '• ' + option.textContent.trim()).join('\n');
+    function draw(){
+      for(const b of boxes)b.checked=basket.includes(b.value);
+      list.replaceChildren();
+      for(const key of basket){
+        const li=document.createElement('li'), name=document.createElement('span'), remove=document.createElement('button');
+        li.dataset.kind=catalogue.items[key].kind;name.textContent=catalogue.items[key].name;
+        remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',t('빼기: ','Remove: ')+catalogue.items[key].name);
+        remove.addEventListener('click',()=>{basket=basket.filter(k=>k!==key);save();});
+        li.append(name,remove);list.append(li);
+      }
+      document.querySelector('[data-basket-count]').textContent=basket.length;
+      document.querySelector('[data-basket-empty]').hidden=basket.length>0;
+      const key=chosenTarget(), format=form.querySelector('[name="format"]:checked');
+      document.querySelector('[data-basket-target]').textContent=key&&catalogue.targets[key]?catalogue.targets[key].name+(format?' · '+catalogue.targets[key].formats[format.value]:''):key==='general'?t('기타·일반 문의','Other'):t('대상을 골라 주세요.','Choose an audience.');
+      syncLanguage();
     }
-    const audience=query.get('audience'), initialProgram=fields.program.value;
-    const scenarios=JSON.parse(document.getElementById('inquiry-scenarios')?.textContent || '{}');
-    const scene=Object.hasOwn(scenarios,initialProgram) && Object.hasOwn(scenarios[initialProgram],audience) ? scenarios[initialProgram][audience] : '';
-    if (scene && !fields.details.value.trim()) fields.details.value=t('초청 구성 문의','Enquiry about this format')+' · '+scene;
+    function save(){try{sessionStorage.setItem(store,JSON.stringify(basket))}catch{}draw();}
+    for(const b of boxes)b.addEventListener('change',()=>{
+      basket=b.checked?[...basket.filter(k=>k!==b.value),b.value]:basket.filter(k=>k!==b.value);
+      // A whole Yaryu performance and its single acts are alternatives: choosing one clears the other.
+      if(b.checked&&b.value==='show.yaryu')basket=basket.filter(k=>!k.startsWith('show.yaryu.'));
+      if(b.checked&&b.value.startsWith('show.yaryu.'))basket=basket.filter(k=>k!=='show.yaryu');
+      save();
+    });
     const language=document.querySelector('[data-language]'), other=language.getAttribute('href');
-    function syncLanguage() {
+    function syncLanguage(){
       const q=new URLSearchParams();
-      for(const k of ['program','offer','route','date']) if(fields[k].value)q.set(k,fields[k].value);
-      if(estimate.length)q.set('items',estimate.map(option=>option.value).join(','));
-      if(scene && initialProgram===fields.program.value)q.set('audience',audience);
-      language.href=other+'?'+q.toString();
+      if(chosenTarget())q.set('target',chosenTarget());
+      if(basket.length)q.set('items',basket.join(','));
+      if(fields.route.value)q.set('route',fields.route.value);
+      if(fields.date.value)q.set('date',fields.date.value);
+      language.href=other+(q.toString()?'?'+q.toString():'');
     }
-    syncLanguage();fields.program.addEventListener('change',filterOffers);
-    form.addEventListener('change',syncLanguage);
+    form.addEventListener('change',e=>{if(e.target.name==='program')showFormats();draw();});
+    showFormats();draw();
     let requestId;
     try {requestId=sessionStorage.getItem('busan-folk-inquiry-id')} catch {}
     if(!requestId)requestId=crypto.randomUUID();
     try{sessionStorage.setItem('busan-folk-inquiry-id',requestId)}catch{}
     const result=document.getElementById('submit-result'), send=form.querySelector('[type=submit]');
+    const line=(label,value)=>value?label+': '+value:'';
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(send.disabled||!form.reportValidity())return;
-      const payload=Object.fromEntries(new FormData(form));
-      const extra=['offer','route'].filter(k=>fields[k].value).map(k=>fields[k].selectedOptions[0].textContent);
-      // Region and equipment also travel as lines of the message, like the budget.
-      if(fields.region.value)extra.push(t('공연 지역: ','Region: ')+fields.region.selectedOptions[0].textContent);
-      delete payload.region;delete payload.gear;
-      if(fields.gear.checked)extra.push(t('장비 필요: 무대·음향·조명 등','Equipment needed: stage, sound or lighting'));
-      // The budget travels as a line of the message, so the enquiry sheet needs no new column.
-      const budget=(payload.budget||'').trim();delete payload.budget;
-      if(budget)extra.push(t('예상 예산','Budget')+': '+budget);
-      payload.details=[...extra,payload.details.trim()].filter(Boolean).join('\n');
-      if(!fields.details.value.trim()) {fields.details.focus();return;}
-      payload.consent='2026-12-06';payload.action='inquiry';payload.requestId=requestId;
+      const key=chosenTarget(), format=form.querySelector('[name="format"]:checked'), other=fields.details.value.trim();
+      if(!basket.length&&!other){result.textContent=t('담은 프로그램이 없습니다. 공연·체험·교육을 담거나 기타 요청 사항을 적어 주세요.','Your basket is empty. Add a programme or tell us what you have in mind.');document.getElementById('basket').scrollIntoView({block:'start'});return;}
+      // The basket and the conditions travel as lines of the message, so the enquiry sheet needs no new column.
+      const details=[
+        line(t('대상','Audience'),key&&catalogue.targets[key]?catalogue.targets[key].name+(format?' · '+catalogue.targets[key].formats[format.value]:''):''),
+        basket.length?t('담은 프로그램','Selected')+'\n'+basket.map(k=>'• '+catalogue.items[k].name).join('\n'):'',
+        line(t('진행 시간','Time'),fields.duration.value.trim()),line(t('예산','Budget'),fields.budget.value.trim()),
+        fields.region.value?line(t('공연 지역','Region'),fields.region.selectedOptions[0].textContent):'',
+        fields.gear.checked?t('장비 필요: 무대·음향·조명 등','Equipment needed: stage, sound or lighting'):'',
+        fields.route.value?line(t('연계 코스','Itinerary'),fields.route.selectedOptions[0].textContent):'',
+        line(t('기타','Other'),other)
+      ].filter(Boolean).join('\n').slice(0,900);
+      const payload={action:'inquiry',program:key&&key!=='general'?key:'general',organization:fields.organization.value.trim(),date:fields.date.value,place:fields.place.value.trim(),
+        attendees:fields.attendees.value.trim(),reply:fields.reply.value.trim(),details,website:fields.website.value,consent:'2026-12-06',requestId};
       send.disabled=true;result.textContent=t('접수 중입니다…','Sending…');
       try{
         const response=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(35000)});
@@ -123,7 +176,7 @@
         if(!data.ok||!/^DA-[A-F0-9-]+$/.test(data.receipt||'')) throw Error(data.code||'');
         result.textContent=t('접수되었습니다. 접수번호 ','Enquiry received. Reference ')+data.receipt;
         document.dispatchEvent(new CustomEvent('association-done',{detail:'inquiry'}));
-        form.reset();filterOffers();syncLanguage();requestId=crypto.randomUUID();
+        form.reset();basket=[];save();showFormats();requestId=crypto.randomUUID();
         try {sessionStorage.setItem('busan-folk-inquiry-id',requestId)}catch{}
       }catch(e){
         if(['DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE'].includes(e.message)) {
@@ -136,7 +189,7 @@
     });
     form.hidden=false;
   }
-  if(elements.length||feeds.length||form||document.getElementById('estimate-data')||document.getElementById('office-page')) {
+  if(feeds.length||form||document.querySelector('[data-calendar]')||document.getElementById('estimate-data')||document.getElementById('office-page')) {
     refresh();
     window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

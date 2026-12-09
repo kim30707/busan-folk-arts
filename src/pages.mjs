@@ -1,6 +1,7 @@
 import { address, arts, email, hall, info, inquiry, level, map, media, notices, org, phone, services, tel } from './catalog.mjs';
 import { artFilm, artGallery, artIntro, artOverview } from './spotlight.mjs';
-import { sectionFormats } from './pricing.mjs';
+import { activities, targets } from './offer.mjs';
+import { agreedLine } from './programs.mjs';
 import { exampleLinks } from './audience-guide.mjs';
 import { button, contactBand, crumbs, escape, heading, photo, photoCredit, questions, records } from './layout.mjs';
 
@@ -22,7 +23,7 @@ function video(c, key) {
   const {t,v} = c;
   const item = arts[key];
   return `<div class="video-block"><h3>${escape(v(item.name))} ${t('공연 영상', 'on film')}</h3>
-    <p class="small">${t('협회가 연결한 영상', 'Video linked by the association')} · Smile In-Mind · ${item.seconds}${t('초', ' sec')}</p>
+    <p class="small">${t('부산민속예술보존협회 공식 영상', 'Official association film')}</p>
     <div class="video-host"><button type="button" class="button ink video-button js-feature" hidden data-video="${item.video}"
       data-title="${escape(v(item.name))} · ${t('공연 영상','Performance video')}"><i class="play-icon" aria-hidden="true"></i>${t('영상 보기', 'Load video')}</button>
     <a href="https://www.youtube.com/watch?v=${item.video}" class="text-link">${t('YouTube에서 보기', 'Watch on YouTube')}</a> <a class="text-link" href="https://www.youtube.com/channel/UC_QlcAEfTslMxWMeBpiaFKA/videos">${t('협회 유튜브에서 더 보기','More on the association’s channel')}</a> <a class="text-link" href="films.html">${t('쇼츠·하이라이트·초청 영상','Shorts, highlights & promotional film')}</a></div></div>`;
@@ -35,36 +36,30 @@ export function tradition(c) {
     questions(c,item.facts) + related(c,arts[slug].related,'services') + contactBand(c,slug) + '</article>';
 }
 
-function presenterSheet(c) {
-  const {t,v} = c;
-  return `<section class="wrap brief-section" id="brief"><div class="presenter-sheet">
-    <p class="overline">${t('기획자용 한 장 자료', 'One-page presenter notes')}</p><h2>${t('공연 초청 기획 메모', 'Dongnae presenter brief')}</h2>
-    <p>${t('행사 성격과 공간에 맞춰 아래 내용을 사무국과 협의할 수 있습니다.', 'Use these notes to discuss your stage, audience and programme with the association.')}</p>
-    <div class="brief-columns"><div><h3>${t('전승 레퍼토리', 'Repertoire')}</h3>${list(Object.values(arts).map(a => `${v(a.name)} · ${v(a.kind)}`))}</div>
-    <div><h3>${t('초청 협의 항목', 'Production questions')}</h3>${list(c.data.services.venues.prep)}
-    <p>${t('일정과 무대 조건을 먼저 확인한 뒤 편성과 비용을 회신으로 안내합니다.', 'We confirm dates and staging conditions first, then reply with the line-up and costs.')}</p></div></div>
-    <p class="brief-contact">${escape(v(org))} · ${t(phone, '+82 51 555 0092')} · ${email}</p>
-    <button type="button" class="button outline js-feature" hidden data-print>${t('한 장 인쇄 / PDF 저장', 'Print or save as PDF')}</button></div></section>`;
-}
 
+// The five audience pages (December 2026): the association's formats for each audience, then what can go in the
+// basket. Time and group size are agreed with the office, so no running times or headcounts are given here.
 export function programme(c) {
   const {data,slug,t,v} = c;
-  const entry = services[slug], item = data.services[slug];
-  const first = intro(c, {eyebrow:v(entry.name), lead:item.lead, image:entry.photo,
-    actions:button(inquiry(slug),t('이 프로그램 문의','Enquire about this programme'),'vermilion') +
-      (slug === 'venues' ? button('#brief',t('한 장 기획자료','Presenter brief'),'outline') : '') +
-      (slug === 'experiences' ? button(notices,t('개인 관람 일정','Public performance notices'),'outline') : '') +
+  const entry = services[slug], item = data.services[slug], target = targets[slug], ask = `inquire.html?target=${slug}#basket`;
+  const first = intro(c, {eyebrow:v(target.name), lead:item.lead, image:entry.photo,
+    actions:button(ask,t('이 대상으로 문의','Enquire for this audience'),'vermilion') + button('programs.html',t('공연·체험·교육 프로그램','Performances, activities and classes'),'outline') +
+      (slug === 'experiences' ? button('news.html',t('공연·행사 일정','Performance calendar'),'outline') : '') +
       (slug === 'groups' ? button('visit.html',t('예술관 방문 안내','Visitor information'),'outline') : '')});
-  const format = `<section class="wrap section-pad"><div class="section-heading"><div><p class="overline">${escape(item.who)}</p>
-    <h2>${t('함께 정할 수 있는 구성', 'Formats to discuss')}</h2></div></div><p class="section-intro">${escape(item.desc)}</p>
-    <div class="format-grid">${item.formats.map(([a,b]) => `<article><h3>${escape(a)}</h3><p>${escape(b)}</p></article>`).join('')}</div></section>`;
+  const format = `<section class="wrap section-pad"><div class="section-heading"><div><p class="overline">${escape(v(target.name))}</p>
+    <h2>${t('진행 형태', 'Formats')}</h2></div></div><p class="section-intro">${escape(item.desc)} ${escape(v(agreedLine))}</p>
+    <div class="format-grid">${target.formats.map(([fk,name,line]) => `<article><h3>${escape(v(name))}</h3><p>${escape(v(line))}</p><a class="text-link" href="${ask}">${t('이 형태로 문의','Enquire about this')}</a></article>`).join('')}</div></section>`;
+  const kids = activities.filter(x => x.kids).length;
+  const basket = `<section class="pg-band"><div class="wrap section-pad pg-section"><p class="overline">${t('골라 담기','Build your programme')}</p><h2>${t('공연·체험·교육을 함께 담아 문의하세요','Combine performances, activities and classes')}</h2>
+    <p class="section-intro">${t(`다섯 종목 공연과 체험 ${activities.length}가지(유아추천 ${kids}가지), 종목별 배워보기를 골라 담아 한 번에 문의할 수 있습니다. 예: 동래야류 양반과장 + 학춤 의상체험 + 장구 교육.`,`Choose from the five performances, ${activities.length} activities and a class for each tradition, and send them in one enquiry. For example: the Yangban act of Dongnae Yaryu, crane-dance costumes and a janggu class.`)}</p>
+    <div class="actions"><a class="button vermilion" href="${ask}">${t('문의 장바구니 열기','Open the enquiry basket')}</a><a class="button outline" href="programs.html#activities">${t('체험 프로그램 보기','See the activities')}</a></div></div></section>`;
   const prep = `<section class="program-notes"><div class="wrap story-grid section-pad"><div><p class="overline">${t('협회 연혁·공연 자료', 'From the association archive')}</p>
     <h2>${t('지난 공연과 활동', 'Past performances & activities')}</h2>${records(c, entry.cases)}
-    <a class="text-link" href="${escape(notices)}">${t('공식 공연 안내', 'Official performance notices')}</a></div>
+    <a class="text-link" href="films.html#activities">${t('홍보관 · 활동', 'Media room · activities')}</a></div>
     <aside class="note-panel"><h3>${t('문의 전 준비할 내용', 'Before you enquire')}</h3>${list(item.prep)}
-    <p>${t('희망 일정과 장소, 관객 규모를 알려주시면 사무국이 편성과 비용을 안내합니다.', 'Send your dates, venue and audience size, and the office will reply with a line-up and costs.')}</p></aside></div></section>`;
-  const supplement = slug === 'venues' ? presenterSheet(c) : slug === 'international' ? `<div class="wrap film-note">${video(c,'yaryu')}</div>` : '';
-  return first + exampleLinks(c,slug) + format + sectionFormats(c,slug) + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts) + related(c,entry.related,'arts') + contactBand(c,slug);
+    <p>${t('희망 일정과 장소를 알려주시면 사무국이 구성과 비용을 안내합니다. 시간과 인원은 사무국과 협의하여 진행 가능합니다.', 'Send your dates and venue, and the office will reply with a programme and costs. Time and group size are agreed with the office.')}</p></aside></div></section>`;
+  const supplement = slug === 'international' ? `<div class="wrap film-note">${video(c,'yaryu')}</div>` : '';
+  return first + exampleLinks(c,slug) + format + basket + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts)
 }
 
 export function visit(c) {

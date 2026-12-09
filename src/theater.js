@@ -471,8 +471,9 @@
 
   /* Hire calendar: days with an event on the arts centre's own schedule, and the first Monday of each month. */
   const hire = document.getElementById('stage-hire-form');
-  if (hire) {
-    const venue = JSON.parse(document.getElementById('stage-venue').textContent);
+  const venueData = document.getElementById('stage-venue');
+  if (hire && venueData) {
+    const venue = JSON.parse(venueData.textContent);
     const grid = page.querySelector('[data-cal-grid]'), title = page.querySelector('[data-cal-title]'), note = page.querySelector('[data-cal-note]');
     let month = todayKst().slice(0, 7);
     const busy = day => venue.ranges.some(([a, b]) => day >= a && day <= b);
@@ -510,7 +511,8 @@
       document.getElementById('hire-form').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     drawMonth();
-
+  }
+  if (hire) {
     /* Hire enquiry: the same private enquiry desk as performance bookings, marked as a theatre hire. */
     const hireResult = hire.querySelector('[data-hire-result]'), hireSend = hire.querySelector('[type=submit]');
     let hireId = crypto.randomUUID();

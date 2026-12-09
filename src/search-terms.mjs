@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs';
 // The Korean title and description of each page carry its main phrase (the build warns if not), and the status board
 // (board.html) lists every phrase with its place on the page and links to check it on each search engine and AI.
 const plan = JSON.parse(readFileSync(new URL('./content/search-keywords.json', import.meta.url), 'utf8'));
-export const searchTerms = plan.map(entry => ({ key: entry.slug, page: entry.slug, label: entry.audience, priority: entry.priority,
+// The visiting-performance and arts-centre pages were folded into festivals and events (December 2026); their phrases
+// are still tracked, on the page that now answers them.
+const movedTo = { outreach: 'festivals', venues: 'festivals' };
+export const searchTerms = plan.map(entry => ({ key: entry.slug, page: movedTo[entry.slug] || entry.slug, label: entry.audience, priority: entry.priority,
   added: entry.added || '', main: entry.main, mainEn: entry.mainEn, ko: entry.ko, en: entry.en, focus: entry.focus, question: entry.question }));
 
 // Korean search titles for pages whose on-page heading is written for people already on the site.
@@ -14,24 +17,26 @@ export const searchTerms = plan.map(entry => ({ key: entry.slug, page: entry.slu
 export const searchTitles = {
   index: '부산 동래 전통예술 공연 초청·체험',
   schools: '부산 학교 전통문화 체험·전통공연 초청',
-  experiences: '부산 전통문화 체험 · 여행자·외국인 단체',
-  outreach: '부산 찾아가는 전통공연 · 행사 전통공연 섭외',
-  festivals: '축제 전통공연 섭외 · 길놀이·개막 무대',
-  venues: '문화예술회관 전통공연 초청 · 극장 기획공연',
+  experiences: '부산 전통문화 체험 · 관광·여행 단체',
+  festivals: '축제 전통공연 섭외 · 부산 찾아가는 전통공연',
   international: '해외 문화원 한국 전통공연 초청 · 국제교류',
   groups: '기업행사 전통공연 · 부산 단체 전통문화 체험·관람',
   theater: '송유당 공연 · 부산민속예술관 공연안내·예매',
-  rental: '송유당 대관 · 부산민속예술관 공연장',
+  rental: '송유당 대관 · 부산민속예술관 공연장·연습실·야외마당',
+  news: '공연·행사 일정 · 송유당 공연과 협회 행사 달력',
+  programs: '공연·교육·체험 프로그램 · 부산 전통문화 체험 8가지',
+  about: '협회소개 · 부산민속예술보존협회와 부산민속예술관',
   visit: '부산민속예술관 오시는 길·주차 (금강공원)',
-  films: '동래학춤 영상 · 동래야류 외 다섯 마당 공연 영상',
-  traditions: '동래 전승 종목 · 동래야류·동래학춤 외 3종',
-  inquire: '공연 초청·체험 문의 · 빈 날짜 달력',
+  films: '동래학춤 영상 · 홍보관 공식 영상·사진·언론보도',
+  traditions: '동래 무형유산 안내 · 동래야류·동래학춤 외 3종',
+  inquire: '공연·교육·체험 문의 · 골라 담아 한 번에 문의',
 };
 
 // Longer Korean descriptions where the page's own lead is too short for a search result.
 export const searchDescriptions = {
-  about: '1965년 창립한 부산민속예술보존협회는 국가무형유산 동래야류와 동래학춤·동래지신밟기·동래고무·동래한량춤을 전승합니다. 협회 활동, 공연 기록과 부산민속예술관(금강공원)을 소개합니다.',
-  news: '부산민속예술보존협회의 공연 공지, 교육·체험 모집, 송유당 공연과 지난 공연 기록을 날짜순으로 확인하세요. 협회 공식 게시판의 새 글도 함께 모았습니다.',
+  about: '사단법인 부산민속예술보존협회는 국가무형유산 동래야류와 부산광역시 무형유산 동래학춤·동래지신밟기·동래고무·동래한량춤을 보존·전승합니다. 무형유산 전수교육과 전통예술문화대학, 동래민속예술축제, 송유당 대관 운영을 소개합니다.',
+  news: '송유당 대관 공연과 협회 일정, 보존회 기획공연, 외부 초청 행사를 한 달력에서 확인하세요. 일정을 누르면 공연일시·시각·장소·관람연령·관람료·예매·문의가 나옵니다.',
+  festivals: '지역축제 초청공연, 개·폐막 공연, 기념행사와 문화행사까지. 부산 찾아가는 전통공연과 문화예술회관 전통공연 초청, 축제 전통공연 섭외를 부산민속예술보존협회에 문의하세요.',
   privacy: '공연 문의, 송유당 예매·대관 문의를 받을 때 모으는 정보 항목과 이용 목적, 보관 기간, 열람·삭제 요청 방법과 문의처를 안내합니다.',
 };
 

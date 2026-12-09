@@ -121,15 +121,19 @@
       if (art) slide.append(art);
       return slide;
     }
-    // A poster fills its frame on the card the first time that card is shown.
+    // Every card has a poster box (the association asked for one, December 2026): the show's own poster when the office
+    // or the group uploaded one, otherwise a photograph of the kind of post. It fills the first time the card is shown.
     async function posterOn(card) {
       const frame = card.querySelector('.lp-news-poster');
       if (!frame || frame.dataset.done) return;
       frame.dataset.done = '1';
-      const src = await window.associationPoster?.(frame.dataset.poster);
-      if (!src) { card.classList.remove('has-poster'); frame.remove(); return; }
-      const img = element('img'); img.src = src; img.alt = frame.dataset.alt; img.decoding = 'async';
-      frame.append(img);
+      const src = frame.dataset.poster ? await window.associationPoster?.(frame.dataset.poster) : '';
+      if (src) {
+        const img = element('img'); img.src = src; img.alt = frame.dataset.alt; img.decoding = 'async';
+        frame.append(img); return;
+      }
+      const art = picture(frame.dataset.photo);
+      if (art) { frame.classList.add('is-photo'); frame.append(art); } else { card.classList.remove('has-poster'); frame.remove(); }
     }
     function cardFor(post, i, count) {
       const card = element('a', 'lp-news-card');
@@ -143,11 +147,11 @@
       if (!ko && !post.en) title.lang = 'ko';
       const when = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date.replaceAll('-', '.') : '';
       const meta = [when, post.place].filter(Boolean).join(' · ');
-      if (/^P[A-F0-9]{12}$/.test(post.poster || '')) {
-        const frame = element('span', 'lp-news-poster');
-        frame.dataset.poster = post.poster; frame.dataset.alt = (ko ? post.ko : post.en || post.ko) + t(' 포스터', ' poster');
-        card.classList.add('has-poster'); card.append(frame);
-      }
+      const frame = element('span', 'lp-news-poster');
+      if (/^P[A-F0-9]{12}$/.test(post.poster || '')) frame.dataset.poster = post.poster;
+      frame.dataset.photo = config.photos?.[post.photo] ? post.photo : fallback[post.kind] || fallback['공지'];
+      frame.dataset.alt = (ko ? post.ko : post.en || post.ko) + t(' 포스터', ' poster');
+      card.classList.add('has-poster'); card.append(frame);
       card.append(top, title);
       if (meta) card.append(element('span', 'lp-news-meta', meta));
       const more = element('span', 'lp-news-more', post.more || (post.external ? t('협회 홈페이지 원문 보기', 'Read on the association website') : t('자세히 보기', 'Read more')));
@@ -175,8 +179,20 @@
           const ids = closedIds(); for (const card of cards) ids.add(card.dataset.post);
           try { sessionStorage.setItem(closedKey, JSON.stringify([...ids].slice(-60))); } catch {}
         });
-        stack.append(close); news.append(stack);
+        // With more than one post, arrows step through them; the count on the card says where you are.
+        const nav = element('div', 'lp-news-nav');
+        for (const [step, label, mark] of [[-1, t('이전 소식', 'Previous'), '‹'], [1, t('다음 소식', 'Next'), '›']]) {
+          const button = element('button', null, mark); button.type = 'button'; button.setAttribute('aria-label', label);
+          button.addEventListener('click', () => {
+            const n = lead.length; if (n < 2) return;
+            const base = current >= 0 && current < n ? current : pinned;
+            show((base + step + n) % n);
+          });
+          nav.append(button);
+        }
+        stack.append(close, nav); news.append(stack);
       }
+      stack.querySelector('.lp-news-nav').hidden = list.length < 2;
       const closed = closedIds();
       dismissed = list.length > 0 && list.every(post => closed.has(post.id));
       pinned = 0;

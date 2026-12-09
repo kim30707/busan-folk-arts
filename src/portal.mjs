@@ -8,13 +8,23 @@ import { filmContent } from './films.mjs';
 import { exampleLinks } from './audience-guide.mjs';
 import { partnerContent } from './partners.mjs';
 import { rentalContent, theaterContent } from './theater.mjs';
+import { eventsBlock } from './events.mjs';
+import { programmeGuide } from './programs.mjs';
 
 function banner(c) {
   return `<header class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(c.v(org))}</p><h1>${escape(heading(c))}</h1><p>${escape(c.v(sections[c.slug].desc))}</p></div></header>`;
 }
+// The association's own introduction and fact table (December 2026), in both languages.
 function about(c) {
   const {t,v}=c;
-  return `<div class="wrap section-pad"><div class="about-grid"><figure>${photo(c,'hall',{high:true})}<figcaption>${escape(v(hall))}</figcaption></figure><div><p class="overline">${t('부산 동래 · 금강공원','Geumgang Park, Dongnae')}</p><h2>${t('동래의 마당을 이어 온 사람들','Keeping Dongnae’s traditions alive')}</h2><p>${t('부산민속예술보존협회는 동래에서 전해 내려온 탈놀이와 풍물, 춤을 보존하고 전승합니다. 부산민속예술관을 중심으로 공개 공연과 전수교육, 학교와 지역축제를 찾아가는 활동을 이어 왔습니다.','The association preserves the mask theatre, ritual music and dance passed down in Dongnae. Its work at the Busan Folk Arts Center extends to public performances, teaching, schools and local festivals.')}</p><p>${t('2025년 9월 27일에는 창립 60주년을 맞아 다섯 전승 종목을 금강공원과 예술관 놀이마당에서 선보였습니다.','On 27 September 2025, it celebrated its 60th anniversary by presenting all five traditions in the arts centre courtyard and Geumgang Park.')}</p><a class="text-link" href="${escape(history+'&sca=2025')}">${t('협회 연혁 원문','Association history')}</a></div></div>
+  const work=[['무형유산 전수교육','Intangible heritage training'],['부산동래 전국전통예술경연대회','Busan Dongnae National Traditional Arts Competition'],['동래민속예술축제','Dongnae Folk Arts Festival'],['정기 공개 행사','Annual public presentations'],['부산동래 전통예술문화대학','Busan Dongnae Traditional Arts College'],['전수관 활성화 사업 PLAY 동래','PLAY Dongnae, the training centre programme'],['공연장 운영 (전통 문화 예술 관련 대관 운영)','Running the theatre (hire for traditional arts)']];
+  const rows=[[t('기관명','Organisation'),escape(v(org))],[t('주소','Address'),escape(v(address))],[t('대표 연락처','Contact'),`<a href="${tel}">${t(phone,'+82 51 555 0092')}</a> / <a href="mailto:${email}">${email}</a>`],
+    [t('주요 사업','Main work'),`<ul class="about-work">${work.map(x=>`<li>${escape(v(x))}</li>`).join('')}</ul>`]];
+  return `<div class="wrap section-pad"><div class="about-grid"><figure>${photo(c,'hall',{high:true})}<figcaption>${escape(v(hall))}</figcaption></figure><div><p class="overline">${t('부산 동래 · 금강공원','Geumgang Park, Dongnae')}</p><h2>${t('금강공원 숲속에 열린 전통예술의 마당','A ground for traditional arts in the woods of Geumgang Park')}</h2>
+    <p>${t('부산민속예술관은 국가무형유산인 동래야류와 부산광역시 무형유산인 동래학춤, 동래지신밟기, 동래고무, 동래한량춤 등 다섯 종목의 보존과 전승이 이루어지는 살아 있는 문화 공간입니다.','The Busan Folk Arts Center is a living home for five traditions: Dongnae Yaryu, a national intangible heritage, and Dongnae Hakchum, Dongnae Jisinbalgi, Dongnae Gomu and Dongnae Hallyangchum, intangible heritage of Busan.')}</p>
+    <p>${t('무형유산 전수교육과 시민 대상 전통예술문화대학을 운영하며, 매년 정기 공개공연과 부산동래 전국전통예술경연대회, 동래민속예술축제를 개최하고 있습니다.','It runs heritage training and a traditional arts college for citizens, and every year holds public presentations, the Busan Dongnae National Traditional Arts Competition and the Dongnae Folk Arts Festival.')}</p>
+    <p>${t('또한 전수관 활성화 사업인 ‘PLAY동래’를 통해 시민과 외국인이 부산의 무형유산을 가까이에서 만나고 경험할 수 있는 기회를 마련하고 있습니다.','Through PLAY Dongnae, its training-centre programme, residents and visitors from abroad can meet Busan’s intangible heritage up close.')}</p>
+    <table class="about-facts"><tbody>${rows.map(([k,val])=>`<tr><th scope="row">${k}</th><td>${val}</td></tr>`).join('')}</tbody></table></div></div>
     ${button('visit.html',t('예술관 방문 안내','Visit the centre'),'outline')}</div><div class="lp">${trackRecord(c)}</div>`;
 }
 function privacy(c) {
@@ -35,8 +45,8 @@ export function portal(c,venueDates) {
   switch (c.slug) {
     case 'about': body=about(c);break;
     case 'traditions': body=collection(c)+`<div class="lp">${compare(c)}</div>`;break;
-    case 'programs': body=exampleLinks(c,'programs')+programmes(c)+`<div class="wrap link-aside">${button('routes.html',t('주변 연계 여행','Nearby trips'),'outline')}</div>`;break;
-    case 'news': body=`<section class="wrap section-pad"><h2>${t('공연과 교육 소식','Performance and education notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
+    case 'programs': body=programmeGuide(c);break;
+    case 'news': body=eventsBlock(c,venueDates)+`<section class="wrap section-pad office-notices"><h2>${t('사무국 공지','Office notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
     case 'routes': body=routeContent(c);break;
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;

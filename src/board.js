@@ -227,7 +227,7 @@
     const strongPlace = p => ['title', 'head', 'text'].includes(p);
     let total = 0, strong = 0, ranked = 0;
     const groups = data.terms.map(g => {
-      const cov = data.coverage[g.page] || { ko: [], en: [] }, ko = g.ko.map((t, i) => [t, cov.ko[i]]).filter(([t]) => t !== g.main);
+      const cov = data.coverage[g.key] || { ko: [], en: [] }, ko = g.ko.map((t, i) => [t, cov.ko[i]]).filter(([t]) => t !== g.main);
       const en = g.en.map((t, i) => [t, cov.en[i]]).filter(([t]) => t !== g.mainEn);
       const here = [cov.main, ...ko.map(x => x[1])].filter(strongPlace).length, count = ko.length + 1;
       total += count; strong += here; ranked += [g.main, ...ko.map(x => x[0])].filter(t => googleFor(t)).length;
@@ -241,12 +241,12 @@
           el('ul', null, phraseRow(g.mainEn, cov.mainEn, g.label, true), ...en.map(([t, place]) => phraseRow(t, place, g.label)))));
     });
     $('termSummary').textContent = `한국어 검색어 ${number(total)}개 중 ${number(strong)}개가 해당 페이지의 제목·설명·본문에 모두 들어 있습니다.` +
-      (board.google ? ` 구글 서치 콘솔에 나온 검색어 ${number(ranked)}개 (${board.google.from}~${board.google.to}, ${board.google.copied} 가져옴).` : ' 구글 순위는 서치 콘솔 연결 후 매주 자동으로 들어옵니다.');
+      (board.google ? ` 구글 서치 콘솔에 나온 검색어 ${number(ranked)}개 (${board.google.from}~${board.google.to}, ${board.google.copied} 가져옴).` : ' 구글 순위: 검색 콘솔에서 직접 확인.');
     $('termGroups').replaceChildren(...groups);
     const g = board.google;
     table($('googleTable'), ['구글 검색어', '평균 순위', '지난주', '노출', '클릭', '페이지'], g ? g.queries.slice(0, 40).map(q =>
       [q.query, q.position, q.before == null ? '-' : q.before, q.impressions, q.clicks, pageLabel(q.page.replace(/^\//, '').replace(/\.html$/, '') || 'index')]) : [],
-      g ? '서치 콘솔에 아직 검색어가 없습니다. 새 홈페이지는 색인 후 몇 주가 걸립니다.' : '구글 서치 콘솔 연결 전입니다.');
+      g ? '서치 콘솔에 아직 검색어가 없습니다. 새 홈페이지는 색인 후 몇 주가 걸립니다.' : '검색 콘솔에서 직접 확인 (구글 서치 콘솔 → 실적 → 검색어)');
   }
   function fillTerms() {
     const form = $('checkForm'), group = data.terms.find(g => g.label === form.category.value) || data.terms[0];

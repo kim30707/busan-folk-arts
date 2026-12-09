@@ -74,7 +74,7 @@ export function boardPage(site, coverage) {
   <p class="board-note">처음 홈페이지를 만들 때 정한 카테고리별 검색어(1·2순위)와 그 뒤에 생긴 페이지의 검색어입니다. "페이지 반영"은 검색어의 단어가 그 페이지 제목·설명·본문에 모두 들어 있는지입니다. 검색 엔진 이름을 누르면 그 검색어로 검색한 화면이 새 창으로 열리고, AI는 대표 질문을 복사해 두고 열리니 입력창에 붙여 넣어 보내세요. 확인한 결과를 "기록"으로 남기면 날짜별로 비교할 수 있습니다. 검색 순위는 지역·기기·시점에 따라 달라 상위 노출을 보장할 수 없습니다.</p>
   <p id="termSummary" class="board-summary"></p>
   <div id="termGroups" class="terms"></div>
-  <div class="board-card"><h3>구글에서 실제로 검색된 말 (서치 콘솔)</h3><p class="board-note">지난 28일 동안 구글 검색 결과에 이 홈페이지가 나온 검색어와 평균 순위입니다. 매주 월요일 아침에 새로 가져옵니다.</p><div class="table-wrap"><table id="googleTable"></table></div></div>
+  <div class="board-card"><h3>구글에서 실제로 검색된 말 (서치 콘솔)</h3><p class="board-note">구글 순위는 <b>검색 콘솔에서 직접 확인</b>합니다. <a href="https://search.google.com/search-console" target="_blank" rel="noopener">구글 서치 콘솔</a> → 실적 → 검색어에서 검색어별 평균 게재순위·노출·클릭을 봅니다. 확인한 순위는 아래 "점검 결과 기록"에 적어 두면 추적됩니다.</p><div class="table-wrap"><table id="googleTable"></table></div></div>
   <form id="checkForm" class="board-card form-grid">
     <h3>점검 결과 기록</h3>
     <label>확인 날짜<input name="day" type="date" required></label>

@@ -24,32 +24,32 @@ export const arts = {
   yaryu: {
     name: ['동래야류', 'Dongnae Yaryu'], kind: ['탈놀이', 'Mask theatre'], filter: 'mask',
     line: ['탈을 쓴 말뚝이가 춤과 재담으로 양반을 놀립니다.', 'A masked servant takes the upper classes to task with wit and dance.'],
-    photos: ['mask', 'mask-play', 'mask-yard'], intro: 'yaintro', video: '7KE5X_Nx_44', seconds: 89,
+    photos: ['mask', 'mask-play', 'mask-yard'], intro: 'yaintro', video: 'xu9RrKtU5oc',
     related: ['schools', 'festivals', 'international'],
   },
   hakchum: {
     name: ['동래학춤', 'Dongnae Hakchum'], kind: ['학춤', 'Crane dance'], filter: 'dance',
     line: ['흰 도포의 너른 소매가 학의 두 날개처럼 펼쳐집니다.', 'Wide white sleeves open and fold like the wings of a crane.'],
-    photos: ['crane', 'crane-above', 'crane-line'], intro: 'hakintro', video: 'nCm5zue2MqM', seconds: 66,
-    related: ['experiences', 'venues', 'schools'],
+    photos: ['crane', 'crane-above', 'crane-line'], intro: 'hakintro', video: 'GEYz2HQqwhc',
+    related: ['experiences', 'festivals', 'schools'],
   },
   jisinbalgi: {
     name: ['동래지신밟기', 'Dongnae Jisinbalgi'], kind: ['풍물·민속의례', 'Village ritual'], filter: 'ritual',
     line: ['풍물패가 집집을 돌며 장단과 소리로 한 해의 안녕을 빕니다.', 'A travelling ensemble offers New Year blessings through music and ritual.'],
-    photos: ['village', 'village-drums', 'village-yard'], intro: 'jiintro', video: 'uoBjZq4iJ1s', seconds: 64,
-    related: ['festivals', 'outreach', 'groups'],
+    photos: ['village', 'village-drums', 'village-yard'], intro: 'jiintro', video: '1Jw1FJcWmus',
+    related: ['festivals', 'groups', 'experiences'],
   },
   gomu: {
     name: ['동래고무', 'Dongnae Gomu'], kind: ['북춤', 'Drum dance'], filter: 'dance',
     line: ['큰 북을 에워싼 무원들의 섬세한 손짓이 북소리로 이어집니다.', 'Dancers circle a large drum, their delicate gestures giving way to strong beats.'],
-    photos: ['drum', 'drum-yard', 'musicians'], intro: 'gomuintro', video: 'wRsMG6iLU1k', seconds: 66,
-    related: ['venues', 'outreach', 'festivals'],
+    photos: ['drum', 'drum-yard', 'musicians'], intro: 'gomuintro', video: 'UkrMYl5Sr-o',
+    related: ['festivals', 'groups', 'schools'],
   },
   hallyangchum: {
     name: ['동래한량춤', 'Dongnae Hallyangchum'], kind: ['부채를 든 홀춤', 'Improvised solo dance'], filter: 'dance',
     line: ['부채를 펴고 도포자락을 놀리며 춤꾼의 호흡대로 장단을 탑니다.', 'A fan and a flowing robe follow the dancer’s own phrasing of the rhythm.'],
-    photos: ['fan', 'fan-close', 'fan-above'], intro: 'hanintro', video: 'GKEtTOM4p4Y', seconds: 63,
-    related: ['venues', 'groups', 'outreach'],
+    photos: ['fan', 'fan-close', 'fan-above'], intro: 'hanintro', video: 'DWriHCqTkJI',
+    related: ['groups', 'festivals', 'international'],
   },
 };
 
@@ -60,15 +60,16 @@ const inOrder = (keys) => [...keys].sort((a, b) => artOrder.indexOf(a) - artOrde
 // Each programme lists its stage records newest first; a record may belong to more than one programme.
 // The office said in December 2026 that every tradition suits every kind of event, so each lists all five.
 const everyArt = ['yaryu', 'hakchum', 'jisinbalgi', 'gomu', 'hallyangchum'];
+// The association's five audiences (December 2026), in its order. The former community-event and theatre pages
+// now redirect to festivals and events.
 export const services = {
-  schools: { name: ['학교·교육기관', 'Schools & educators'], title: ['학교 공연과 현장체험', 'School performances & visits'], photo: 'mask-play', related: everyArt, cases: ['schoolSuan', 'schoolGaya'] },
-  experiences: { name: ['여행·체험', 'Travel & workshops'], title: ['여행자를 위한 전통예술 체험', 'Folk arts for visitors'], photo: 'crane-line', related: everyArt, cases: ['gijang', 'travelmart', 'workshops', 'festivalWorkshop'] },
-  outreach: { name: ['찾아가는 공연', 'Community events'], title: ['행사장으로 찾아가는 공연', 'Performances at your event'], photo: 'village-yard', related: everyArt, cases: ['urinadri', 'gijang', 'procession', 'outdoor'] },
-  festivals: { name: ['축제·길놀이', 'Festivals & processions'], title: ['축제 무대와 길놀이', 'Festival stages & processions'], photo: 'village-drums', related: everyArt, cases: ['urinadri', 'festival2026', 'procession', 'andong'] },
-  venues: { name: ['극장·문화예술회관', 'Theatres & arts centres'], title: ['극장·문화예술회관 초청', 'Presenting Dongnae on stage'], photo: 'drum', related: everyArt, cases: ['stage', 'joint', 'theatre'] },
-  international: { name: ['해외 초청·국제교류', 'International exchanges'], title: ['해외 초청과 국제교류', 'International invitations'], photo: 'mask', related: everyArt, cases: ['bexco', 'quantum', 'indonesia'] },
-  groups: { name: ['기업·단체', 'Companies & groups'], title: ['기업행사와 단체 관람', 'Company events & group visits'], photo: 'fan', related: everyArt, cases: ['travelmart', 'quantum', 'joint', 'convention'] },
+  schools: { name: ['학교·교육기관', 'Schools & educators'], title: ['학교·교육기관 전통공연과 단체 방문', 'School performances & group visits'], photo: 'mask-play', related: everyArt, cases: ['schoolSuan', 'schoolGaya'] },
+  groups: { name: ['기업·단체', 'Companies & organisations'], title: ['기업·단체 행사 공연과 단체 방문', 'Company events & group visits'], photo: 'fan', related: everyArt, cases: ['travelmart', 'quantum', 'joint', 'convention'] },
+  experiences: { name: ['관광·여행', 'Tourism & travel'], title: ['관광·여행 단체 전통공연과 체험', 'Folk arts for tour groups'], photo: 'crane-line', related: everyArt, cases: ['gijang', 'travelmart', 'workshops', 'festivalWorkshop'] },
+  festivals: { name: ['축제·행사', 'Festivals & events'], title: ['축제·행사 초청공연', 'Festival & event performances'], photo: 'village-drums', related: everyArt, cases: ['urinadri', 'festival2026', 'procession', 'andong', 'outdoor', 'stage', 'theatre'] },
+  international: { name: ['해외초청·국제교류', 'Overseas & exchanges'], title: ['해외 초청공연과 국제교류', 'Overseas invitations & exchanges'], photo: 'mask', related: everyArt, cases: ['bexco', 'quantum', 'indonesia'] },
 };
+export const retiredServices = { outreach: 'festivals', venues: 'festivals' };
 for (const item of Object.values(services)) item.related = inOrder(item.related);
 
 const year = (y) => `${history}&sca=${y}`;
@@ -109,7 +110,7 @@ export const slides = [
   { art: 'hallyangchum', image: 'fan-close', intro: ['부채와 도포자락으로 그리는 동래의 풍류.', 'A folding fan traces the rhythm of a solo dance.'] },
 ];
 export const sections = readContent('sections');
-export const pages = ['index', ...Object.keys(arts), ...Object.keys(services), ...Object.keys(sections), 'visit', 'inquire'];
+export const pages = ['index', ...Object.keys(arts), ...Object.keys(services), ...Object.keys(retiredServices), ...Object.keys(sections), 'visit', 'inquire'];
 export const inquiry = (key = 'general') => `inquire.html?program=${encodeURIComponent(key)}`;
 export const level = (key) => key === 'yaryu' ? ['국가무형유산', 'National intangible heritage'] : ['부산광역시 무형유산', 'Busan intangible heritage'];
 export const tr = (lang, values) => values[lang === 'ko' ? 0 : 1];

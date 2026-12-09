@@ -3,8 +3,8 @@
 // Every line restates the association's programme notes or the heritage descriptions. Prices are never shown.
 import { arts, level } from './catalog.mjs';
 import { escape } from './layout.mjs';
-import { feeFor, formatNote } from './pricing.mjs';
-import { audiences, learning } from './learning.mjs';
+import { learning } from './learning.mjs';
+import { activities, compositions, lessonFor } from './offer.mjs';
 
 const order = ['yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
 
@@ -124,19 +124,6 @@ const glyph = {
 };
 const svg = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyph[key]+'</svg>';
 
-// The kids-show "공연정보" table, with the presenter's fields (cast, space) beside the family's (time, audience).
-export function showSheet(c) {
-  const {slug,t,v}=c, s=sheets[slug], entry=learning[slug];
-  const cells=[
-    ['genre',t('장르','Genre'),escape(v(arts[slug].kind))],
-    ['badge',t('지정','Designation'),escape(v(level(slug)))],
-    ['clock',t('공연 시간','Running time'),entry.minutes.join('~')+t('분',' min')],
-    ['people',t('기본 편성','Company'),s.cast+t('명',' performers')+' <small>'+escape(v(s.crew))+'</small>'],
-    ['space',t('공연 공간','Space'),escape(v(s.space))],
-    ['heart',t('관객','Audiences'),t('학교·기업·축제·극장·가족·해외 모두','Schools, companies, festivals, theatres, families and visitors')],
-  ];
-  return '<dl class="show-sheet" id="sheet">'+cells.map(([k,label,value])=>'<div><dt>'+svg(k)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-}
 export function showTags(c) {
   const s=sheets[c.slug];
   return '<p class="show-tags">'+s.tags.map(tag=>'<span>#'+escape(c.v(tag)).replace(/ /g,'')+'</span>').join('')+'</p>';
@@ -150,44 +137,35 @@ function points(c) {
     '<ol class="point-cards">'+sheets[slug].points.map(([title,line],i)=>'<li style="--i:'+i+'"><span class="point-no">'+String(i+1).padStart(2,'0')+'</span><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></li>').join('')+'</ol></div></section>';
 }
 
-// The hands-on programmes for this tradition. The client asked to drop the "watch, learn and try" heading
-// and the learning outcomes, and keep only these activity cards, without prices.
-function tryIt(c) {
-  const {t,v,slug}=c, s=sheets[slug];
-  const cards=s.try.map(key=>{
-    const row=feeFor(key), href='inquire.html?program='+key.split('.')[0]+'&amp;offer='+encodeURIComponent(key)+'#calendar';
-    return '<article class="try-card"><span class="try-icon">'+svg('hand')+'</span><div><h4>'+escape(v(row.name))+'</h4><p>'+formatNote(c,row)+'</p></div>'+
-      '<a class="learn-add" href="'+href+'">'+t('체험 문의','Enquire')+' →</a></article>';
-  }).join('');
-  return '<section class="show-learn show-try" id="try" aria-labelledby="try-title"><div class="learn-wrap">'+
-    '<div class="show-head"><p class="show-eyebrow">TRY IT</p><h2 id="try-title">'+t('이렇게 체험해요','Hands-on options')+'</h2></div>'+
-    '<div class="try-col try-only">'+cards+(s.tryNote?'<p class="learn-footnote">'+escape(v(s.tryNote))+'</p>':'')+'</div></div></section>';
+// Opens the enquiry basket with one programme already in it.
+export const basketLink = key => 'inquire.html?items=' + encodeURIComponent(key) + '#basket';
+const agreed = c => c.t('시간과 인원은 사무국과 협의하여 진행 가능합니다.', 'Time and group size are agreed with the office.');
+
+// The performance's composition, from the association's heritage notes. Dongnae Yaryu's acts can be chosen one by one.
+function composition(c) {
+  const {t,v,slug}=c, set=compositions[slug], name=v(arts[slug].name);
+  const parts=set.parts.map(([key,title,line],i)=>'<li style="--i:'+i+'"><span class="point-no">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></div>'+
+    (set.pick?'<a class="learn-add" href="'+basketLink('show.'+slug+'.'+key)+'">'+t('이 과장 담기','Add this act')+' +</a>':'')+'</li>').join('');
+  return '<section class="show-compose" id="composition" aria-labelledby="composition-title"><div class="learn-wrap">'+
+    '<div class="show-head"><p class="show-eyebrow">PROGRAMME</p><h2 id="composition-title">'+t('공연 구성','How the performance runs')+'</h2><p class="show-lead">'+escape(v(set.lead))+'</p></div>'+
+    '<ol class="compose-list">'+parts+'</ol>'+
+    '<div class="compose-actions"><a class="learn-primary" href="'+basketLink('show.'+slug)+'">'+escape(t(name+' 공연을 문의에 담기','Add '+name+' to your enquiry'))+' →</a><p class="learn-footnote">'+agreed(c)+'</p></div></div></section>';
 }
 
-// How it differs: a contrast or a "only one" fact, then where it sits among the five.
-function differences(c) {
-  const {t,v,slug}=c, s=sheets[slug];
-  const cards=s.differ.map(item=>{
-    if (item[0]==='vs') {
-      const [,aName,aLine,bName,bLine]=item;
-      return '<div class="differ-card differ-vs"><div><small>'+escape(v(aName))+'</small><p>'+escape(v(aLine))+'</p></div><b aria-hidden="true">VS</b><div class="is-this"><small>'+escape(v(bName))+'</small><p>'+escape(v(bLine))+'</p></div></div>';
-    }
-    const [kind,title,line]=item;
-    return '<div class="differ-card differ-'+kind+'"><b>'+(kind==='only'?'ONLY':'KEY')+'</b><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></div>';
-  }).join('');
-  const rows=order.map(key=>{
-    const here=key===slug, m=learning[key].minutes, tag=here?'div':'a';
-    return '<'+tag+' class="five-row'+(here?' is-here':'')+'"'+(here?' aria-current="page"':' href="'+key+'.html"')+'>'+
-      '<span class="five-name">'+escape(v(arts[key].name))+'</span><span class="five-prop">'+escape(v(sheets[key].prop))+'</span>'+
-      '<span class="five-time">'+m.join('~')+t('분',' min')+'</span></'+tag+'>';
-  }).join('');
-  return '<section class="show-differ" id="compare" aria-labelledby="compare-title"><div class="learn-wrap">'+
-    '<div class="show-head"><p class="show-eyebrow">DIFFERENCE</p><h2 id="compare-title">'+t('무엇이 다를까요?','How is it different?')+'</h2></div>'+
-    '<div class="differ-grid"><div class="differ-cards">'+cards+'</div>'+
-    '<div class="five-board"><h3>'+t('동래 다섯 마당 한눈에','The five side by side')+'</h3><div class="five-key" aria-hidden="true"><span>'+t('종목','Tradition')+'</span><span>'+t('대표 도구','Signature')+'</span><span>'+t('시간','Time')+'</span></div>'+rows+
-    '<p class="five-note">'+t('※공연 시간 및 편성은 행사 성격과 구성에 따라 달라질 수 있습니다.','※ Running times and line-ups vary with the nature and format of each event.')+'</p></div></div></div></section>';
+// The association's hands-on activities for this tradition and its class. Traditional instruments and rhythm runs with all five.
+function tryIt(c) {
+  const {t,v,slug}=c;
+  const list=[...activities.filter(item=>item.arts.includes(slug)), {...lessonFor(slug, arts[slug].name), lesson:true}];
+  const cards=list.map(item=>'<article class="try-card"><span class="try-icon">'+svg('hand')+'</span><div><p class="try-kind">'+(item.lesson?t('교육','Class'):t('체험','Activity'))+
+    (item.kids?'<span class="kid-badge">'+t('유아추천','Good for young children')+'</span>':'')+'</p><h4>'+escape(v(item.name))+'</h4><p>'+escape(v(item.desc))+'</p></div>'+
+    '<a class="learn-add" href="'+basketLink(item.key)+'">'+t('문의에 담기','Add to enquiry')+' +</a></article>').join('');
+  return '<section class="show-learn show-try" id="try" aria-labelledby="try-title"><div class="learn-wrap">'+
+    '<div class="show-head"><p class="show-eyebrow">CLASSES &amp; ACTIVITIES</p><h2 id="try-title">'+t('교육·체험 프로그램','Classes and hands-on activities')+'</h2></div>'+
+    '<div class="try-col try-only">'+cards+'<p class="learn-footnote">'+t('전통악기와 장단 체험은 다섯 종목 모두에서 운영합니다. ','Traditional instruments and rhythm runs with all five traditions. ')+agreed(c)+
+    ' <a href="programs.html#activities">'+t('체험 8가지 모두 보기','See all eight activities')+' →</a></p></div></div></section>';
 }
 
 export function showStory(c) {
-  return points(c)+tryIt(c)+differences(c);
+  return points(c)+composition(c);
 }
+export { tryIt };

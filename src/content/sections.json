@@ -1,32 +1,32 @@
 {
   "about": {
     "name": [
-      "협회 소개",
+      "협회소개",
       "About the association"
     ],
     "desc": [
-      "부산 동래의 다섯 무형유산을 전승하는 협회의 활동과 부산민속예술관을 소개합니다.",
-      "Meet the association, its five living traditions and the Busan Folk Arts Center."
+      "금강공원 숲속에 열린 전통예술의 마당, 부산민속예술관과 부산민속예술보존협회를 소개합니다.",
+      "The Busan Folk Arts Center in Geumgang Park and the association that runs it."
     ]
   },
   "traditions": {
     "name": [
-      "전승 종목",
-      "Living traditions"
+      "무형유산 안내",
+      "Intangible heritage"
     ],
     "desc": [
-      "동래야류·동래학춤·동래지신밟기·동래고무·동래한량춤의 작품 해설, 장면, 공연 영상과 초청 예시를 확인하세요.",
-      "Explore mask theatre, crane dance, village ritual, drum dance and solo fan dance through photographs, films and presenter notes."
+      "국가무형유산 동래야류와 부산시 무형유산 동래학춤·동래지신밟기·동래고무·동래한량춤의 특징, 공연 구성, 교육·체험 프로그램, 사진과 영상을 안내합니다.",
+      "Dongnae Yaryu, a national intangible heritage, and four Busan heritage traditions: what makes each special, how it runs, classes and activities, photographs and films."
     ]
   },
   "programs": {
     "name": [
-      "공연·교육 프로그램",
-      "Performances & education"
+      "공연·교육·체험 프로그램",
+      "Performances, classes & activities"
     ],
     "desc": [
-      "학교, 여행자, 기업, 축제와 국내외 공연장을 위한 부산 전통공연·체험을 찾을 수 있습니다.",
-      "Find traditional performances and hands-on activities for schools, families, festivals, venues and visiting groups."
+      "학교·교육기관, 기업·단체, 관광·여행, 축제·행사, 해외초청·국제교류를 위한 동래 전통공연, 체험 8가지, 종목별 교육을 한눈에 보고 문의에 담아 보세요.",
+      "Dongnae performances, eight hands-on activities and a class for each tradition, for schools, companies, tour groups, festivals and overseas partners. Add what you like to one enquiry."
     ]
   },
   "fees": {
@@ -41,12 +41,12 @@
   },
   "news": {
     "name": [
-      "협회 소식과 공연 일정",
-      "News & calendar"
+      "공연·행사 일정",
+      "Performance calendar"
     ],
     "desc": [
-      "부산민속예술보존협회 공연 공지, 교육 모집, 지난 공연 프로그램과 기록을 확인하세요.",
-      "Find the association’s performance announcements, education notices and programme archive."
+      "송유당 공연, 협회 일정, 보존회 기획공연, 외부 행사를 달력에서 확인하고 공연 정보와 예매·문의처를 바로 보세요.",
+      "Songyudang shows, association dates, heritage productions and outside events in one calendar, with times, venues, tickets and contacts."
     ]
   },
   "routes": {
@@ -81,12 +81,12 @@
   },
   "films": {
     "name": [
-      "공연 영상관",
-      "Performance films"
+      "홍보관",
+      "Media room"
     ],
     "desc": [
-      "동래 다섯 종목의 현장과 협회가 소개하는 공연 영상을 보고 공식 유튜브 채널에서 더 많은 공연을 만나세요.",
-      "Watch films of the five traditions and explore the association’s official YouTube channel."
+      "부산민속예술보존협회 공식 영상과 사진, 찾아가는 활동, 언론보도를 모았습니다.",
+      "The association’s official films and photographs, outside activities and press coverage."
     ]
   },
   "partners": {
@@ -111,12 +111,12 @@
   },
   "rental": {
     "name": [
-      "송유당 대관 문의",
-      "Hire Songyudang"
+      "부산민속예술관 대관",
+      "Hire the Busan Folk Arts Center"
     ],
     "desc": [
-      "부산민속예술관 송유당 공연장의 대관 일정을 확인하고, 대관 절차와 이용 규칙을 본 뒤 사무국에 대관을 문의하세요.",
-      "Check the free dates at Songyudang, the Busan Folk Arts Center theatre, read how hiring works and the house rules, and send the office a hire enquiry."
+      "송유당 공연장, 대연습실·소연습실, 야외 놀이마당의 대관 일정을 달력에서 확인하고 대관신청서와 이용 안내를 본 뒤 사무국에 문의하세요.",
+      "See bookings for the Songyudang theatre, the studios and the outdoor yard in one calendar, read how hiring works and ask the office."
     ]
   }
 }

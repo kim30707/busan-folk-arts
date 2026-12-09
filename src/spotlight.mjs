@@ -102,10 +102,6 @@ const coverMarks = {
   hallyangchum:'<path d="M47 77L8 44Q42-1 86 39L47 77Z"/><path d="M47 77L20 31M47 77L32 24M47 77L45 19M47 77L58 23M47 77L72 29"/>',
 };
 
-function duration(c, seconds) {
-  const minutes = Math.floor(seconds / 60);
-  return c.t(`${minutes}분 ${seconds % 60}초`, `${minutes}:${String(seconds % 60).padStart(2, '0')}`);
-}
 
 export function artIntro(c) {
   const {slug, t, v} = c, art = arts[slug], fee = feeFor(slug);
@@ -124,7 +120,7 @@ export function artIntro(c) {
         <h1>${escape(v(art.name))}</h1><p class="poster-alternate" lang="${otherLanguage}">${escape(art.name[c.lang==='ko'?1:0])}</p>
         <p class="poster-line">${escape(v(art.line))}</p>
         <div class="poster-actions">${button(inquiry(slug),t('이 공연 초청 문의','Invite this performance'),'poster-primary')}
-          <a class="poster-film-link" href="#watch"><span class="poster-play" aria-hidden="true">▶</span>${t('공연 영상','Watch film')} <span>${duration(c,art.seconds)}</span></a></div>
+          <a class="poster-film-link" href="#watch"><span class="poster-play" aria-hidden="true">▶</span>${t('공연 영상','Watch film')}</a></div>
       </div>
       <figure class="poster-image">${photo(c,art.photos[0],{high:true,sizes:'(max-width: 720px) 100vw, 57vw'})}
         <figcaption>${t('동래민속예술축제','Dongnae Folk Arts Festival')} <span aria-hidden="true">·</span> <time datetime="2022-05-07">2022.05.07</time></figcaption></figure>
@@ -173,13 +169,13 @@ export function artFilm(c) {
   const title=v(art.name)+' · '+t('공연 영상','Performance film');
   return `<section id="watch" class="programme-screen"><div class="wrap screen-grid"><div class="screen-copy"><p class="programme-kicker">${t('공연 영상','Performance film')}</p>
     <h2>${t('영상으로 보는 ','Watch ')}${escape(v(art.name))}</h2>
-    <p>Smile In-Mind <span aria-hidden="true">·</span> ${duration(c,art.seconds)}</p>
+    <p>${t('부산민속예술보존협회 공식 영상 · 무형문화재와 함께하는 「판타지 부산」(2020)','Official association film · “Fantasy Busan” with intangible heritage (2020)')}</p>
     <a href="https://www.youtube.com/watch?v=${art.video}">${t('YouTube에서 보기','Watch on YouTube')} ↗</a>
-    <a href="films.html">${t('협회 영상관','Association film room')} →</a>
+    <a href="films.html#video">${t('홍보관 영상','More films in the media room')} →</a>
     <a href="${escape(connection.youtube)}">${t('협회 YouTube 채널의 더 많은 영상','More videos on the association’s YouTube channel')} ↗</a></div>
     <div class="video-block performance-player"><div class="film-stage" data-film-stage>
       ${photo(c,art.photos[1],{sizes:'(max-width: 720px) 93vw, 60vw',decorative:true})}
       <button class="film-start" type="button" hidden data-video="${art.video}" data-title="${escape(title)}" aria-label="${escape(title+' · '+t('재생','Play'))}"><span aria-hidden="true">▶</span></button>
-      <span class="film-duration">${duration(c,art.seconds)}</span></div>
+      </div>
       <p>${t('표지 사진 · 협회 동래민속예술축제 기록','Cover photograph · association festival archive')}</p></div></div></section>`;
 }
