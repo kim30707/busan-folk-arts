@@ -96,7 +96,7 @@ export const compositions = {
 // The eight activities. "kids" marks the association's 유아추천 (good for young children).
 export const activities = [
   ['instrument', ['전통악기와 장단 체험', 'Traditional instruments and rhythm'], ['장구·북·꽹과리 같은 전통악기로 동래의 장단을 직접 쳐 봅니다.', 'Play Dongnae’s rhythms on the janggu, drum and small gong.'], ['yaryu','hakchum','jisinbalgi','gomu','hallyangchum'], true],
-  ['costume', ['동래학춤·동래고무 의상체험', 'Hakchum and Gomu costumes'], ['학춤의 검정 갓과 흰 도포, 고무의 녹의홍상과 한삼을 입어 봅니다.', 'Try on the crane dance’s black hat and white robe, or the drum dance’s green jacket, red skirt and sleeves.'], ['hakchum','gomu'], true],
+  ['costume', ['동래학춤·동래고무 의상체험', 'Hakchum and Gomu costumes'], ['학춤의 검정 갓과 흰 도포, 고무의 녹의홍상과 한삼을 입어 봅니다.', 'Try on the crane dance’s black hat and white robe, or the drum dance’s green jacket, red skirt and sleeves.'], ['hakchum','gomu'], false],
   ['mask', ['동래야류 탈 써보기', 'Try a Dongnae Yaryu mask'], ['말뚝이·양반 같은 동래야류 탈을 써 보고 인물의 몸짓을 따라 합니다.', 'Put on a Dongnae Yaryu mask such as Malttugi or an aristocrat and copy the character’s moves.'], ['yaryu'], true],
   ['fan', ['한량춤 부채 그림 그리기', 'Paint a Hallyangchum fan'], ['한량춤에 쓰는 부채에 나만의 그림을 그려 봅니다.', 'Paint your own design on a fan like the one used in Hallyangchum.'], ['hallyangchum'], true],
   ['jokduri', ['동래고무 미니 족두리 만들기', 'Make a mini Gomu headdress'], ['동래고무 원무가 쓰는 족두리를 작게 만들어 봅니다.', 'Make a small version of the headdress worn by the Gomu dancers.'], ['gomu'], false],

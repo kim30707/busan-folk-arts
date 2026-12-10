@@ -66,12 +66,13 @@ export function description(c) {
 
 function header(c) {
   const { t, v, slug, asset } = c;
-  // The association's menu (December 2026): heritage, promotion hall, performance calendar, the association and directions,
+  // The association's menu (December 2026): heritage, promotion hall, programmes, performance calendar, the association and directions,
   // then two boxed enquiry buttons and a small link to nearby trips. Two items open a short list of their own pages.
   const sub = (items) => `<span class="nav-sub">${items.map(([url, title]) => `<a href="${url}">${title}</a>`).join('')}</span>`;
   const navItems = [
     ['traditions.html', t('무형유산 소개', 'Heritage'), sub(Object.entries(arts).map(([key, item]) => [key + '.html', escape(v(item.name))]))],
     ['films.html', t('홍보관', 'Media'), sub([['films.html#video', t('영상', 'Films')], ['films.html#photos', t('사진', 'Photos')], ['films.html#activities', t('활동', 'Activities')], ['films.html#press', t('언론보도', 'Press')]])],
+    ['programs.html', t('공연·교육·체험 안내', 'Programmes'), sub([['programs.html#shows', t('공연', 'Performances')], ['programs.html#activities', t('체험', 'Activities')], ['programs.html#classes', t('교육', 'Classes')]])],
     ['news.html', t('공연·행사 일정', 'Performance calendar')],
     ['about.html', t('협회소개', 'About')],
     ['visit.html', t('오시는길', 'Visit')],

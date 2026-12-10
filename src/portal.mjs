@@ -46,7 +46,7 @@ export function portal(c,venueDates) {
     case 'about': body=about(c);break;
     case 'traditions': body=collection(c)+`<div class="lp">${compare(c)}</div>`;break;
     case 'programs': body=programmeGuide(c);break;
-    case 'news': body=eventsBlock(c,venueDates)+`<section class="wrap section-pad office-notices"><h2>${t('사무국 공지','Office notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
+    case 'news': body=eventsBlock(c,venueDates)+`<section class="wrap section-pad office-notices"><h2>${t('공연 안내','Performance notices')}</h2><div data-live-posts="all"></div>${boardList(c)}</section>`+archive(c);break;
     case 'routes': body=routeContent(c);break;
     case 'films': body=filmContent(c);break;
     case 'privacy': body=privacy(c);break;

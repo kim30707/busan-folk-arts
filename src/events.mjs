@@ -86,7 +86,7 @@ export function eventsBlock(c, venueDates, compact = false) {
     <p>${t('송유당 대관 공연과 협회 일정, 보존회 기획공연, 협회가 초청받은 외부 행사를 한 달력에 모았습니다. 일정을 누르면 오른쪽에 공연 정보가 열립니다.', 'Songyudang shows, association dates, the heritage companies’ own productions and outside invitations in one calendar. Select an item to see its details.')}</p>
     <p class="cal-legend">${legend(c, eventKinds)}</p></div>
     ${shell(c, 'events', eventKinds, items, chips(c, eventKinds, t('전체 일정', 'Everything')), list)}
-    <p class="small cal-source">${t('부산민속예술보존협회 공식 일정과 송유당 예매 공연, 사무국 공지를 바탕으로 합니다. 일정은 바뀔 수 있으니 방문 전 사무국에 확인해 주세요.', 'Based on the association’s official schedule, Songyudang ticketed shows and office notices. Dates can change; check with the office before you visit.')} · <a href="tel:+82515550092">${officeContact}</a></p></section>`;
+    <p class="small cal-source">${t('부산민속예술보존협회 공식 일정과 송유당 예매 공연, 공연 안내를 바탕으로 합니다. 일정은 바뀔 수 있으니 방문 전 사무국에 확인해 주세요.', 'Based on the association’s official schedule, Songyudang ticketed shows and office notices. Dates can change; check with the office before you visit.')} · <a href="tel:+82515550092">${officeContact}</a></p></section>`;
 }
 
 // The rental calendar: every booking on the official schedule by room, with a filter to show Songyudang only.

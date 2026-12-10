@@ -9,8 +9,8 @@ export const entries=[
 ];
 // New posts from the association's own website, refreshed by every deployment (scripts/official-board.mjs).
 let boardPosts={checked:'',items:[]};
-export function useOfficialBoard(data){boardPosts=data&&Array.isArray(data.items)?data:{checked:'',items:[]};}
-export const officialKind={notice:['협회 공지','Notice'],performance:['공연 안내','Performance'],education:['교육·체험','Classes']};
+export function useOfficialBoard(data){boardPosts=data&&Array.isArray(data.items)?{...data,items:data.items.filter(x=>officialKind[x.board])}:{checked:'',items:[]};}
+export const officialKind={performance:['공연 안내','Performance'],education:['교육·체험','Classes']};
 const dotted=date=>date.replaceAll('-','.');
 // The newest official post of the last 60 days also leads the home banner.
 export function officialLead(){
@@ -20,7 +20,7 @@ export function officialLead(){
 function officialList(c,compact){
   const {t}=c,items=boardPosts.items.slice(0,compact?3:18);
   const rows=items.map(x=>`<article><div class="news-meta"><span>${t(...officialKind[x.board])}</span><time datetime="${x.date}">${dotted(x.date)}</time></div><h3><a href="${escape(x.url)}" lang="ko">${escape(x.title)}<span class="news-ext" aria-hidden="true"> ↗</span></a></h3></article>`).join('');
-  const note=compact?'':`<p class="news-source">${t(`협회 홈페이지(busanminsok.or.kr)의 공지사항·공연안내·교육/체험안내에 올라온 새 글을 자동으로 가져옵니다. 제목을 누르면 원문이 열립니다. 마지막 확인 ${dotted(boardPosts.checked)}.`,`New posts on the association’s Korean website (busanminsok.or.kr) appear here automatically and open the original. Last checked ${dotted(boardPosts.checked)}.`)}</p>`;
+  const note=compact?'':`<p class="news-source">${t(`협회 홈페이지(busanminsok.or.kr)의 공연안내·교육/체험안내에 올라온 새 글을 자동으로 가져옵니다. 제목을 누르면 원문이 열립니다. 마지막 확인 ${dotted(boardPosts.checked)}.`,`New posts on the association’s Korean website (busanminsok.or.kr) appear here automatically and open the original. Last checked ${dotted(boardPosts.checked)}.`)}</p>`;
   return `<div class="news-list news-official">${rows}</div>${note}`;
 }
 export function boardList(c,compact=false) {

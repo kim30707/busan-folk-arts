@@ -1,7 +1,8 @@
 // New posts on the association's own website (busanminsok.or.kr), read at build time.
 // The boards publish no feed, so each list page gives the newest post numbers and each post page its title and date.
 const site = 'https://www.busanminsok.or.kr/';
-export const officialBoards = ['notice', 'performance', 'education'];
+// The office asked for performance and class posts only (10 December 2026); general notices stay on its own website.
+export const officialBoards = ['performance', 'education'];
 const perBoard = 6;
 const headers = { 'User-Agent': 'busan-folk-arts-site-sync' };
 
