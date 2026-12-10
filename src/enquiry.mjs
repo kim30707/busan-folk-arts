@@ -40,7 +40,7 @@ export function enquiries(c,venueDates) {
    `<label class="format-choice"><input type="radio" name="format" value="${fk}"><span><strong>${escape(v(name))}</strong><small>${escape(v(line))}</small></span></label>`).join('')}</fieldset>`).join('');
  const cart='<svg class="cart-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.3l2.2 10.3a1.5 1.5 0 0 0 1.5 1.2h8.1a1.5 1.5 0 0 0 1.5-1.2L20 7.2H6.1"/><circle cx="9.6" cy="19.4" r="1.4"/><circle cx="16.8" cy="19.4" r="1.4"/></svg>';
  const step=(n,title,body,id='')=>`<section class="basket-step"${id?` id="${id}"`:''}><h2><span class="step-no" aria-hidden="true">${n}</span>${title}</h2>${body}</section>`;
- return `<section class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(v(org))}</p><h1>${heading(c)}</h1><p>${t('공연, 체험, 교육을 장바구니처럼 골라 담고 시간·인원·예산을 적어 보내 주세요. 사무국이 가능한 구성과 일정을 회신합니다.','Pick performances, activities and classes like a basket, add the time, group size and budget, and the office will reply with a programme and dates.')}</p></div></section>
+ return `<section class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(v(org))}</p><h1>${heading(c)}</h1><p>${t('동래 전통공연 섭외와 체험·교육, 단체관람 문의를 한곳에서 받습니다. 공연, 체험, 교육을 장바구니처럼 골라 담고 시간·인원·예산을 적어 보내 주세요. 사무국이 가능한 구성과 일정, 비용 견적을 회신합니다.','Pick performances, activities and classes like a basket, add the time, group size and budget, and the office will reply with a programme and dates.')}</p></div></section>
  <section class="wrap enquiry-layout basket-layout section-pad"><div>
  <noscript><p>${t('온라인 접수에는 자바스크립트가 필요합니다. 사무국 전화 또는 이메일로도 문의할 수 있습니다.','Enable JavaScript to use the form, or contact the office by phone or email.')}</p></noscript>
  <form id="inquiry-form" hidden>
@@ -76,7 +76,7 @@ export function enquiries(c,venueDates) {
  <p class="basket-target" data-basket-target>${t('대상을 골라 주세요.','Choose an audience.')}</p>
  <ul class="basket-list" data-basket-list></ul><p class="small" data-basket-empty>${t('아직 담은 프로그램이 없습니다.','Nothing added yet.')}</p>
  <a class="button vermilion basket-go" href="#enquiry-contact">${t('연락처 적고 보내기','Add your details and send')} ↓</a></div>
- <div class="note-panel visit-contact"><h3>${t('협회 사무국','Association office')}</h3><a href="${tel}">${t(phone,'+82 51 555 0092')}</a><a href="mailto:${email}">${email}</a>
- <p>${t('문의 접수 후 사무국과 일정·인원·구성을 확인합니다.','The office will confirm dates, group size and programme.')}</p>
+ <div class="note-panel visit-contact"><h3>${t('협회 사무국 전화번호·이메일','Association office')}</h3><a href="${tel}">${t(phone,'+82 51 555 0092')}</a><a href="mailto:${email}">${email}</a>
+ <p>${t('초청 절차: 문의 접수 → 사무국과 일정·인원·구성 확인 → 비용 안내 → 출연 확정.','How it works: send your enquiry, confirm dates, group size and programme with the office, receive the costs, then the booking is confirmed.')}</p>
  <div class="trade-note"><h3>${t('여행사이신가요?','Travel agency?')}</h3><p>${t('여행사 전용 단가와 홍보자료는 파트너 신청 후 승인되면 볼 수 있습니다.','Partner rates and promotional material are available once your partner application is approved.')}</p>${button('partners.html',t('여행사 파트너 신청','Apply as a partner'),'outline')}</div></div></div></aside></section>`;
 }

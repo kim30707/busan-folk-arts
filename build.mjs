@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { arts, connection, email, hall, map, media, official, org, pages, retiredServices, sections, services } from './src/catalog.mjs';
 import { browserAssetNames, context, description, documentShell, escape, heading } from './src/layout.mjs';
 import { landing, homeQuestions } from './src/landing.mjs';
-import { programme, tradition, visit } from './src/pages.mjs';
+import { programme, programmeFacts, tradition, visit } from './src/pages.mjs';
 import { editorialPage } from './src/editorial.mjs';
 import { audiences, learning, artQuestions } from './src/learning.mjs';
 
@@ -105,7 +105,7 @@ function publicMeta(c) {
     });
   }
   if (service) graph.push({'@type':'Service','@id':page+'#programme',name:c.v(service.title),description:c.data.services[c.slug].lead,provider:id('association'),areaServed:'Busan',url:page,mainEntityOfPage:page});
-  const faqs=item?[...artQuestions(c),...c.data.heritage[c.slug].facts]:service?c.data.services[c.slug].facts:[];
+  const faqs=item?[...artQuestions(c),...c.data.heritage[c.slug].facts]:service?programmeFacts(c):[];
   if(faqs.length) graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   if(['traditions','programs'].includes(c.slug)) graph.push({'@type':'ItemList','@id':page+'#list',itemListElement:Object.entries(c.slug==='traditions'?arts:services).map(([key,item],i)=>({'@type':'ListItem',position:i+1,name:c.v(item.name),url:canonical(c.lang,key)}))});
   if (c.slug === 'films') {

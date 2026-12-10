@@ -34,6 +34,6 @@ export function programmeGuide(c) {
   <section class="wrap section-pad pg-section" id="activities"><p class="overline">${t('체험', 'Activities')}</p><h2>${t('직접 해 보는 체험 8가지', 'Eight hands-on activities')}</h2>
     <p class="section-intro">${t('‘유아추천’ 표시는 유아·저학년에게 알맞은 체험입니다. 전통악기와 장단 체험은 다섯 종목 모두와 함께할 수 있습니다.', '“Good for young children” marks activities suited to pre-school and early-years groups. Traditional instruments and rhythm goes with all five traditions.')}</p><div class="pg-tries">${tries}</div></section>
   <section class="pg-band" id="classes"><div class="wrap section-pad pg-section"><p class="overline">${t('교육', 'Classes')}</p><h2>${t('종목별 배워보기', 'Learn a tradition')}</h2>
-    <p class="section-intro">${t('다섯 종목의 기본 춤사위와 장단을 직접 배워 봅니다.', 'Learn the basic movements and rhythms of each tradition.')} ${escape(v(agreedLine))}</p><div class="pg-tries">${lessons}</div></div></section>
+    <p class="section-intro">${t('전통춤 배우기, 탈춤 배우기, 장구와 풍물 장단 배우기까지 다섯 종목의 기본 춤사위와 장단을 직접 배워 봅니다.', 'Korean folk dance and drum classes: learn the basic movements and rhythms of each tradition.')} ${escape(v(agreedLine))}</p><div class="pg-tries">${lessons}</div></div></section>
   <div class="wrap link-aside"><a class="button vermilion" href="inquire.html#basket">${t('담은 프로그램으로 문의하기', 'Enquire with your selection')}</a> <a class="button outline" href="routes.html">${t('주변 연계 여행', 'Nearby trips')}</a></div>`;
 }

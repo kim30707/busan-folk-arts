@@ -41,8 +41,8 @@
     },
     "experiences": {
       "title": "Hands-on Folk Arts",
-      "lead": "Ask what your group can try, see, or hear up close.",
-      "desc": "At a 2023 festival, visitors had opportunities to try Korean traditional instruments and Crane Dance costumes, and to view a mask exhibition. These are examples of past activities. Tell us what interests your group, and we can discuss what might be possible for your visit or event.",
+      "lead": "Watch a traditional Korean performance and join a hands-on folk arts workshop in Dongnae, Busan. Ask about a cultural activity that fits your itinerary and group.",
+      "desc": "For travel agencies, tourism bodies, guides and visitors to Busan. Tour groups, families and school trips can choose a Korean heritage experience: traditional music and rhythm on Korean instruments, Dongnae Crane Dance costumes, or Dongnae Yaryu masks. This is not a walk-in booking page; each activity is confirmed for your date.",
       "who": "Educators, festival organizers, and group leaders looking for an introduction through objects, sound, or movement.",
       "formats": [
         [
@@ -60,8 +60,8 @@
       ],
       "facts": [
         [
-          "Are the 2023 festival activities always offered?",
-          "No. They are examples, not a standing schedule. Ask which activities and materials are available for your occasion."
+          "Are the activities offered every day?",
+          "No. There is no standing schedule. Ask which activities and materials are available for your date and group."
         ],
         [
           "Can we request just one activity?",
@@ -197,8 +197,8 @@
     },
     "groups": {
       "title": "Group Visits in Dongnae",
-      "lead": "Ask about introducing your group to Dongnae’s folk arts.",
-      "desc": "Planning a Busan itinerary? Tell us what your group would like to learn about Dongnae. We can discuss whether a visit or an introduction to a tradition might fit the group, timing, and other plans for the day.",
+      "lead": "Companies, associations, conference and MICE organisers and delegations can invite a traditional Korean performance to their event, or come to see one as a group in Busan.",
+      "desc": "Tell us whether you are planning an opening, a welcome performance for delegates, an international conference, a corporate workshop or a group outing. We discuss which performance and cultural activity fits, at your venue or on a group visit to the Busan Folk Arts Center.",
       "who": "Travel and study group leaders, cultural delegations, and organizers of community or institutional visits.",
       "formats": [
         [
@@ -277,7 +277,7 @@
   "heritage": {
     "yaryu": {
       "title": "Dongnae Yaryu (Mask Theater)",
-      "lead": "A community mask play that uses dance, dialogue, and satire.",
+      "lead": "A Korean mask play from Dongnae, Busan, that uses dance, dialogue, and satire.",
       "desc": "Dongnae Yaryu grew out of communal celebrations in what is now Busan’s Dongnae district. The broader tradition brings together a procession, communal dancing, and scenes in which masked characters use humor to turn social hierarchies upside down.",
       "points": [
         "Look at how the shape of each mask and the way its wearer moves reveal the character.",
@@ -296,12 +296,16 @@
         [
           "How is it recognized?",
           "Dongnae Yaryu is designated as national intangible heritage in Korea."
+        ],
+        [
+          "Is Dongnae Yaryu a Korean mask dance?",
+          "Yes. It is a Korean mask play, often called a mask dance drama, from Dongnae in Busan. Malttugi, the servant who mocks the aristocrats, is its best-known character."
         ]
       ]
     },
     "hakchum": {
       "title": "Dongnae Hakchum (Crane Dance)",
-      "lead": "A folk dance that evokes the movements of a crane.",
+      "lead": "A Korean folk dance from Dongnae, Busan, that evokes the movements of a crane.",
       "desc": "Dongnae Hakchum suggests a crane through measured steps, shifting balance, and sleeves that open and fold like wings. The dancer wears a traditional robe and hat rather than a bird costume. The dance leaves room for individual expression and improvisation.",
       "points": [
         "Look for the dancer pausing on one leg before shifting weight again.",
@@ -320,12 +324,16 @@
         [
           "How is it recognized?",
           "Busan Metropolitan City designates Dongnae Hakchum as intangible heritage."
+        ],
+        [
+          "Is it a Korean crane dance?",
+          "Yes. Dongnae Hakchum is a Korean folk dance from Busan in which the dancer suggests a crane with sleeves, steps and balance."
         ]
       ]
     },
     "jisinbalgi": {
       "title": "Dongnae Jisinbalgi (New Year Blessing Ritual)",
-      "lead": "A musical procession that brings New Year wishes to homes and neighborhoods.",
+      "lead": "A Korean folk percussion procession that brings New Year wishes to homes and neighborhoods.",
       "desc": "Around the Lunar New Year, a percussion troupe traditionally went from place to place in Dongnae, offering blessings for the well-being of households and the wider community. The practice brings music, movement, and spoken blessings into the spaces where people live.",
       "points": [
         "Listen for the percussion as the troupe moves from one place to the next.",
@@ -344,12 +352,16 @@
         [
           "How is it recognized?",
           "Busan Metropolitan City designates Dongnae Jisinbalgi as intangible heritage."
+        ],
+        [
+          "What kind of performance is it?",
+          "A Korean folk percussion procession with dance and spoken blessings, performed by a troupe moving from place to place."
         ]
       ]
     },
     "gomu": {
       "title": "Dongnae Gomu (Drum Dance)",
-      "lead": "A group dance built around a large central drum.",
+      "lead": "A Korean drum dance for a group, built around a large central drum.",
       "desc": "Dongnae Gomu developed from a court drum dance passed down through the performers attached to Dongnae’s local government offices. The dancers circle the drum in a coordinated pattern, alternating delicate steps and arm gestures with the force of the drum strikes.",
       "points": [
         "Watch how the dancers’ positions change around the drum.",
@@ -368,12 +380,16 @@
         [
           "How is it recognized?",
           "Busan Metropolitan City designates Dongnae Gomu as intangible heritage."
+        ],
+        [
+          "What kind of dance is it?",
+          "A Korean drum dance from Busan: dancers circle one large central drum and strike it as they move."
         ]
       ]
     },
     "hallyangchum": {
       "title": "Dongnae Hallyangchum (Improvisational Dance)",
-      "lead": "A Dongnae solo dance with bold gestures and an unhurried bearing.",
+      "lead": "An improvisational Korean solo dance from Dongnae with bold gestures and an unhurried bearing.",
       "desc": "Dongnae Hallyangchum is rooted in local social gatherings where the men known as hallyang danced for enjoyment. Distinctive Dongnae steps give the dancer a vocabulary to work with, but the timing and choice of gestures leave room for a personal interpretation.",
       "points": [
         "Watch the dancer alternate between broad gestures and small adjustments of the feet or hands.",
@@ -392,6 +408,10 @@
         [
           "How is it recognized?",
           "Busan Metropolitan City designates Dongnae Hallyangchum as intangible heritage."
+        ],
+        [
+          "Is the dance improvised?",
+          "Largely. It is an improvisational Korean solo dance: familiar Dongnae steps, with timing and gestures chosen by the dancer."
         ]
       ]
     }

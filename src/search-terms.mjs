@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 
 // The keyword plan made when the site was first designed (부산민속예술보존협회/03_키워드_검색전략), kept in
 // src/content/search-keywords.json: one entry per page with its audience, priority (1 or 2), main phrase, the Korean and
-// English phrases people search, and the fixed question to ask AI answers. Entries with "added" came later.
+// English phrases people search, and the fixed question to ask AI answers. Entries with "added" came later: the
+// Songyudang and film pages on 9 December 2026, and the programme, calendar, association, heritage, itinerary and
+// travel-trade pages on 10 December, when GPT and Gemini reviewed the plan and three phrases that did not fit were dropped.
 // The Korean title and description of each page carry its main phrase (the build warns if not), and the status board
 // (board.html) lists every phrase with its place on the page and links to check it on each search engine and AI.
 const plan = JSON.parse(readFileSync(new URL('./content/search-keywords.json', import.meta.url), 'utf8'));
@@ -23,8 +25,8 @@ export const searchTitles = {
   groups: '기업행사 전통공연 · 부산 단체 전통문화 체험·관람',
   theater: '송유당 공연 · 부산민속예술관 공연안내·예매',
   rental: '송유당 대관 · 부산민속예술관 공연장·연습실·야외마당',
-  news: '공연·행사 일정 · 송유당 공연과 협회 행사 달력',
-  programs: '공연·교육·체험 프로그램 · 부산 전통문화 체험 8가지',
+  news: '공연·행사 일정 · 부산민속예술관 송유당 공연과 협회 행사 달력',
+  programs: '부산 전통예술 공연·교육·체험 프로그램 · 전통문화 체험 8가지',
   about: '협회소개 · 부산민속예술보존협회와 부산민속예술관',
   visit: '부산민속예술관 오시는 길·주차 (금강공원)',
   films: '동래학춤 영상 · 홍보관 공식 영상·사진·언론보도',

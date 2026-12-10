@@ -37,6 +37,11 @@ export function tradition(c) {
 }
 
 
+// The visiting-performance and arts-centre pages were folded into festivals and events; that page keeps their
+// guidance as two blocks and answers their questions too, so searches for either still land on real content.
+const folded = { festivals: ['outreach', 'venues'] };
+export const programmeFacts = (c, slug = c.slug) => [...c.data.services[slug].facts, ...(folded[slug] || []).flatMap(key => c.data.services[key].facts)];
+
 // The five audience pages (December 2026): the association's formats for each audience, then what can go in the
 // basket. Time and group size are agreed with the office, so no running times or headcounts are given here.
 export function programme(c) {
@@ -49,6 +54,9 @@ export function programme(c) {
   const format = `<section class="wrap section-pad"><div class="section-heading"><div><p class="overline">${escape(v(target.name))}</p>
     <h2>${t('진행 형태', 'Formats')}</h2></div></div><p class="section-intro">${escape(item.desc)} ${escape(v(agreedLine))}</p>
     <div class="format-grid">${target.formats.map(([fk,name,line]) => `<article><h3>${escape(v(name))}</h3><p>${escape(v(line))}</p><a class="text-link" href="${ask}">${t('이 형태로 문의','Enquire about this')}</a></article>`).join('')}</div></section>`;
+  const more = folded[slug] ? `<section class="wrap section-pad" id="visiting"><div class="section-heading"><div><p class="overline">${t('방문공연 · 공연장 초청','Visiting performances · theatres')}</p>
+    <h2>${t('찾아가는 전통공연과 문화예술회관 초청','Performances at your venue and in theatres')}</h2></div></div>
+    <div class="format-grid pair">${folded[slug].map(key => { const part = data.services[key]; return `<article id="${key}"><h3>${escape(part.title)}</h3><p>${escape(part.lead)}</p><p>${escape(part.desc)}</p><a class="text-link" href="${ask}">${t('이 내용으로 문의','Enquire about this')}</a></article>`; }).join('')}</div></section>` : '';
   const kids = activities.filter(x => x.kids).length;
   const basket = `<section class="pg-band"><div class="wrap section-pad pg-section"><p class="overline">${t('골라 담기','Build your programme')}</p><h2>${t('공연·체험·교육을 함께 담아 문의하세요','Combine performances, activities and classes')}</h2>
     <p class="section-intro">${t(`다섯 종목 공연과 체험 ${activities.length}가지(유아추천 ${kids}가지), 종목별 배워보기를 골라 담아 한 번에 문의할 수 있습니다. 예: 동래야류 양반과장 + 학춤 의상체험 + 장구 교육.`,`Choose from the five performances, ${activities.length} activities and a class for each tradition, and send them in one enquiry. For example: the Yangban act of Dongnae Yaryu, crane-dance costumes and a janggu class.`)}</p>
@@ -59,13 +67,13 @@ export function programme(c) {
     <aside class="note-panel"><h3>${t('문의 전 준비할 내용', 'Before you enquire')}</h3>${list(item.prep)}
     <p>${t('희망 일정과 장소를 알려주시면 사무국이 구성과 비용을 안내합니다. 시간과 인원은 사무국과 협의하여 진행 가능합니다.', 'Send your dates and venue, and the office will reply with a programme and costs. Time and group size are agreed with the office.')}</p></aside></div></section>`;
   const supplement = slug === 'international' ? `<div class="wrap film-note">${video(c,'yaryu')}</div>` : '';
-  return first + exampleLinks(c,slug) + format + basket + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,item.facts)
+  return first + exampleLinks(c,slug) + format + more + basket + (['experiences','schools','groups'].includes(slug) ? `<div class="wrap link-aside">${button('routes.html',t('민속관과 함께하는 동래·금정 여행','Explore nearby places'),'outline')}</div>` : '') + prep + supplement + questions(c,programmeFacts(c))
 }
 
 export function visit(c) {
   const {t,v} = c;
   const first = intro(c,{eyebrow:t('부산 동래 · 금강공원', 'Geumgang Park, Dongnae'), image:'hall',
-    lead:t('부산민속예술관은 동래구 금강공원에 있습니다. 관람하실 공연의 날짜와 장소는 회차별 공지에서 확인해 주세요.', 'The Busan Folk Arts Center is in Geumgang Park, Dongnae. Check the notice for your performance before travelling.'),
+    lead:t('부산민속예술관은 동래구 금강공원에 있습니다. 송유당 공연장과 야외 놀이마당에서 동래의 무형유산 전통공연과 전통춤 공연이 열립니다. 관람하실 공연의 날짜와 장소는 회차별 공지에서 확인해 주세요.', 'The Busan Folk Arts Center is in Geumgang Park, Dongnae. Traditional Korean performances are held in the Songyudang theatre and the outdoor yard. See the schedule and the notice for your performance before travelling.'),
     actions:button(map,t('공식 지도·오시는 길','Official map & directions'),'vermilion') + button(notices,t('공연 일정','Performance notices'),'outline')});
   return first + `<section class="wrap story-grid section-pad"><div><p class="overline">${t('대중교통과 주차', 'Transport and parking')}</p>
     <h2>${t('예술관에 오시는 길', 'Getting to the centre')}</h2>

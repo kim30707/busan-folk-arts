@@ -278,6 +278,8 @@ html[lang="en"] .cover h1 { font-family: var(--serif); font-weight: 500; }
 .inline-links a { border: 1px solid var(--line); padding: .45rem .85rem; text-decoration: none; color: var(--jade); background: var(--white); }
 .inline-links a:hover { border-color: var(--jade); }
 .format-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; }
+.format-grid.pair { grid-template-columns: repeat(2,1fr); }
+.format-grid.pair p + p { margin-top: .6rem; }
 .format-grid article { border-top: 2px solid #9aa89b; padding-top: 1rem; }
 .format-grid p { color: var(--muted); }
 .records { list-style: none; padding: 0; margin: 1.15rem 0; border-top: 1px solid var(--line); }
@@ -376,7 +378,7 @@ textarea::placeholder { color: #626b63; }
   .booklets article > a { grid-template-columns: 5.8rem 1fr; }
   .booklet-cover { padding: .45rem; }
   .booklet-cover img { width: 100%; height: auto; }
-  .intro-layout, .format-grid, .gallery-pair, .brief-columns { grid-template-columns: minmax(0, 1fr); }
+  .intro-layout, .format-grid, .format-grid.pair, .gallery-pair, .brief-columns { grid-template-columns: minmax(0, 1fr); }
   .intro-layout { padding-block: 1.4rem 1.65rem; }
   .intro-layout.text-only { padding-block: 1.8rem 2rem; }
   .intro-layout h1 { font-size: clamp(2.2rem,8.5vw,3rem); }

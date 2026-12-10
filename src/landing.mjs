@@ -255,7 +255,7 @@ export function homeQuestions(c) {
   const {t} = c;
   return [
     [t('부산 동래에서는 어떤 전통공연을 볼 수 있나요?','Which traditional performances come from Dongnae, Busan?'),
-      t('국가무형유산 동래야류와 부산시 무형유산인 동래학춤·동래지신밟기·동래고무·동래한량춤, 다섯 종목입니다. 부산민속예술보존협회가 전승하며 회차마다 출연 종목과 장소가 다릅니다.','Five: Dongnae Yaryu (national intangible heritage) and four Busan intangible heritage traditions, Dongnae Hakchum, Jisinbalgi, Gomu and Hallyangchum. The Busan Folklore Conservation Association keeps them; each event has its own line-up.')],
+      t('국가무형유산 동래야류와 부산시 무형유산인 동래학춤·동래지신밟기·동래고무·동래한량춤, 다섯 종목입니다. 탈놀이와 전통춤, 풍물이 어우러진 부산의 전통연희·민속공연으로, 부산민속예술보존협회가 전승하며 회차마다 출연 종목과 장소가 다릅니다.','Five: Dongnae Yaryu (national intangible heritage) and four Busan intangible heritage traditions, Dongnae Hakchum, Jisinbalgi, Gomu and Hallyangchum: Korean mask theatre, folk dance and percussion. The Busan Folk Arts Preservation Association (Busan Folklore Conservation Association) keeps them; each event has its own line-up.')],
     [t('공연 초청 비용은 어떻게 정해지나요?','How are booking costs worked out?'),
       t('담은 공연·체험·교육과 장소, 이동 거리, 무대·장비 조건에 따라 달라집니다. 문의에 골라 담아 보내 주시면 사무국이 행사에 맞는 구성과 비용을 회신으로 안내합니다. 시간과 인원은 사무국과 협의하여 진행 가능합니다.','They depend on the programmes you choose, the venue and distance, and the stage and equipment. Send your selection and the office will reply with a programme and costs. Time and group size are agreed with the office.')],
     [t('학교로 전통공연을 초청하려면 무엇을 준비하나요?','What does a school need to book a performance?'),
