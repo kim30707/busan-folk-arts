@@ -532,6 +532,20 @@ test('a theatre hire enquiry is received without the performance calendar',()=>{
   assert.equal(f.post({...enquiry,requestId:randomUUID(),date:inDays(-3)}).code,'DATE_PAST');
 });
 
+test('each new enquiry is mailed once to the office, and a mail limit never loses an enquiry',()=>{
+  const f=fixture();
+  const enquiry={action:'inquiry',program:'rental',organization:'극단 마당',date:inDays(40),place:'송유당',attendees:'120',reply:'group@example.test',
+    details:'송유당 대관 문의',consent:'2026-12-06',requestId:randomUUID(),website:''};
+  const sent=f.post(enquiry);
+  assert.equal(f.post(enquiry).receipt,sent.receipt);
+  assert.equal(f.mail.length,1,'a repeated submission sends no second mail');
+  const letter=f.mail[0];
+  assert.equal(letter.to,'92@pusanminsok.or.kr');assert.equal(letter.replyTo,'group@example.test');
+  assert.match(letter.subject,/대관 문의.*송유당 대관.*극단 마당/);assert.match(letter.body,new RegExp(sent.receipt));
+  f.setQuota(25);
+  assert.equal(f.post({...enquiry,requestId:randomUUID()}).ok,true);assert.equal(f.mail.length,1);
+});
+
 test('the audience finds its bookings with the email and its booking password, and can set a new one by mail',()=>{
   const f=theatre();
   const pw=f.office('adminStageGroup',{name:'극단 마당',login:'madang',status:'사용',email:'group@example.test'}).result.password;

@@ -50,7 +50,7 @@ export function enquiries(c,venueDates) {
    ${field(t('함께 둘러볼 코스','Local itinerary'),`<select name="route"><option value="">${t('선택 사항','Optional')}</option>${trails.map(([key,ko,en])=>`<option value="${key}">${escape(t(ko,en))}</option>`).join('')}</select>`)}
    ${field(t('회신 이메일 (필수)','Reply email (required)'),'<input name="reply" type="email" autocomplete="email" maxlength="160" required>',true)}</div>
  <label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
- <p class="small">${t('회신 이메일·문의 내용은 답변과 일정 협의를 위해 90일간 보관합니다. 참가자 명단은 적지 않으셔도 됩니다.','Your email and enquiry are kept for 90 days for a reply and scheduling. Participant names are unnecessary.')}</p>
+ <p class="small">${t('회신 이메일·문의 내용은 답변과 일정 협의를 위해 협회 사무국 메일로 전달되며, 접수 자료는 90일간 보관합니다. 참가자 명단은 적지 않으셔도 됩니다.','Your email and enquiry are sent to the association office mailbox for a reply and scheduling, and the record is kept for 90 days. Participant names are unnecessary.')}</p>
  <label class="consent"><input name="consent" type="checkbox" required>${t('문의 개인정보 수집·이용에 동의합니다 (필수).','I agree to the use of my information for this enquiry (required).')}</label>
  <a class="text-link" href="privacy.html">${t('개인정보 안내 보기','Read the privacy notice')}</a>
  <div class="actions"><button type="submit" class="button vermilion">${t('문의 접수하기','Send enquiry')}</button></div><div id="submit-result" class="form-status" role="status" tabindex="-1"></div>`,'enquiry-contact')}</form></div>

@@ -4,6 +4,11 @@ const KINDS_ = ['공지','공연','교육','언론보도'];
 // 'rental' is an enquiry about hiring Songyudang, sent from the hire page (rental.html).
 const PROGRAMS_ = ['general','schools','experiences','outreach','festivals','venues','international','groups','visit','rental','yaryu','hakchum','jisinbalgi','gomu','hallyangchum'];
 const CONSENT_VERSION_ = '2026-12-06';
+// The association asked (December 2026) to receive every enquiry at its office mailbox as well as in the sheet.
+const INQUIRY_MAIL_ = '92@pusanminsok.or.kr';
+const PROGRAM_NAMES_ = {general:'일반 문의',schools:'학교',experiences:'관광·체험',outreach:'방문공연',festivals:'축제',venues:'공연장',
+  international:'해외 초청',groups:'기업·단체',visit:'예술관 방문',rental:'송유당 대관',yaryu:'동래야류',hakchum:'동래학춤',jisinbalgi:'동래지신밟기',
+  gomu:'동래고무',hallyangchum:'동래한량춤'};
 
 function sheet_(name) { return SpreadsheetApp.openById(spreadsheetId_()).getSheetByName(name); }
 function now_() { return new Date().toISOString(); }
@@ -85,6 +90,27 @@ function adminPage_(preferredDate,challenge) {
   view.pairUrl=officePairUrl_();
   return view.evaluate();
 }
+// A new enquiry is mailed to the office; replying to that mail answers the person who asked. The enquiry is already stored,
+// so a mail that cannot be sent never fails it. A few mails are held back for bookings, and a burst stops after thirty.
+function inquiryMail_(id, fields) {
+  const [program, organization, date, place, attendees, reply, details] = fields;
+  const cache = CacheService.getScriptCache();
+  try {
+    if (partnerHits_(cache,'inquiry-mail') >= 30 || MailApp.getRemainingDailyQuota() <= 25) return;
+    const kind = program === 'rental' ? '대관 문의' : '공연 문의';
+    const one = v => v.replace(/\s+/g,' ').slice(0,60);
+    const mail = {to:INQUIRY_MAIL_, name:'부산민속예술보존협회 홈페이지',
+      subject:['[홈페이지 ' + kind + ']', PROGRAM_NAMES_[program], one(organization), date].filter(Boolean).join(' · '),
+      body:['홈페이지에 새 ' + kind + '가 접수되었습니다.', '',
+        '접수번호: ' + id, '문의 종류: ' + PROGRAM_NAMES_[program], '기관·단체: ' + (organization || '-'), '희망일: ' + (date || '-'),
+        '장소: ' + (place || '-'), '인원: ' + (attendees || '-'), '회신 이메일: ' + reply, '', '문의 내용', details, '',
+        '이 메일에 답장하면 문의하신 분에게 갑니다. 문의 내용 속 링크는 확인한 뒤 여세요.',
+        '처리 상태와 메모: ' + OFFICE_WEB_ + ' → 공연문의'].join('\n')};
+    if (/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(reply)) mail.replyTo = reply;
+    MailApp.sendEmail(mail);
+    partnerBump_(cache,'inquiry-mail',21600);
+  } catch (err) {}
+}
 function doGet(e) {
   const view = e && e.parameter && e.parameter.view;
   if (view === 'admin' || view === 'authorize') {
@@ -145,7 +171,7 @@ function doPost(e) {
     const result = lock_(() => {
       const sh = sheet_('공연문의'), rows = rows_(sh,13);
       const prior = rows.find(r => r[11] === key);
-      if (prior) return prior[0];
+      if (prior) return {id:prior[0]};
       // A theatre hire is checked against the theatre's own schedule by the office, not the performance calendar.
       if (d.program === 'rental') { if (fields[2] && fields[2] < stageNow_().day) throw new Error('DATE_PAST'); }
       else checkInquiryDay_(fields[2]);
@@ -155,9 +181,10 @@ function doPost(e) {
       const time = now_(), id = 'DA-' + Utilities.getUuid().slice(0,13).toUpperCase();
       ensureRetention_();
       store_(sh.getRange(sh.getLastRow()+1,1,1,14),[id,time,'접수',...fields,'',key,time,CONSENT_VERSION_]);
-      return id;
+      return {id:id, fresh:true};
     });
-    return json_({ok:true,receipt:result});
+    if (result.fresh) inquiryMail_(result.id, fields);
+    return json_({ok:true,receipt:result.id});
   } catch (err) {
     return json_({ok:false,code:['INVALID','BUSY','RATE_LIMIT','DATE_CLOSED','DATE_PAST','CALENDAR_UNAVAILABLE','SESSION_EXPIRED','SCHEDULE_CONFLICT','CODE_INVALID','CODE_EXPIRED','OFFICE_PASSWORD','OFFICE_WAIT'].includes(err.message) ? err.message : 'UNAVAILABLE'});
   }
