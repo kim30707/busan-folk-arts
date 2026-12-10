@@ -151,6 +151,14 @@
           const img = el('img'); img.src = src; img.alt = x.title + t(' 포스터', ' poster'); img.decoding = 'async';
           poster.replaceChildren(img); poster.classList.add('has-image');
         });
+        // A picture the office put in its own schedule post. If it will not load, the coloured mark stays.
+        else if (/^https:\/\/www\.busanminsok\.or\.kr\/data\/[\w\-./%]+$/.test(x.image || '')) {
+          const img = el('img'), mark = poster.firstChild;
+          img.alt = x.title + t(' 포스터', ' poster'); img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+          img.addEventListener('load', () => { poster.replaceChildren(img); poster.classList.add('has-image'); });
+          img.addEventListener('error', () => { poster.replaceChildren(mark); poster.classList.remove('has-image'); });
+          img.src = x.image;
+        }
         fact(t('공연일시', 'Date'), when);
         fact(t('공연시각', 'Time'), x.time);
         fact(t('공연장소', 'Venue'), x.place);

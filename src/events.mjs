@@ -1,5 +1,5 @@
 // The performance calendar (공연·행사 일정) and the rental calendar (대관 캘린더), from the same official schedule.
-// The office types rooms into titles on its own website; scripts/venue-calendar.mjs reads them. The office's own posts
+// The office types rooms into titles on its own website and details into each post; scripts/venue-calendar.mjs reads them. The office's own posts
 // (with a calendar category) and Songyudang ticketed shows join in the browser (src/events.js).
 import { createHash } from 'node:crypto';
 import { roomNames } from '../scripts/venue-calendar.mjs';
@@ -38,7 +38,8 @@ const cleanTitle = title => String(title).replace(/^\s*[[(](?:송|대|소|놀이
 export function officialEvents(c, venueDates) {
   return (venueDates.events || []).map(item => ({ item, kind: classify(item) })).filter(x => x.kind).map(({ item, kind }) => ({
     id: idOf(item), kinds: [kind], title: cleanTitle(item.title), start: item.start, last: item.last, time: item.time || '',
-    place: placeOf(item.rooms, c.v), contact: officeContact, source: 'official',
+    place: item.place || placeOf(item.rooms, c.v), contact: item.contact || officeContact, source: 'official',
+    ...(item.age ? { age: item.age } : {}), ...(item.fee ? { fee: item.fee } : {}), ...(item.link ? { link: item.link } : {}), ...(item.image ? { image: item.image } : {}),
   }));
 }
 export function roomBookings(c, venueDates) {
