@@ -93,7 +93,7 @@
     const catalogue=JSON.parse(document.getElementById('basket-catalogue')?.textContent||'{"items":{},"targets":{}}');
     const boxes=[...form.querySelectorAll('[data-basket-item]')], list=document.querySelector('[data-basket-list]');
     const store='busan-folk-basket';
-    let basket=[];
+    let basket=[], drawn=null;
     try{basket=JSON.parse(sessionStorage.getItem(store)||'[]').filter(k=>catalogue.items[k]);}catch{}
     for(const key of (query.get('items')||'').split(','))if(catalogue.items[key]&&!basket.includes(key))basket.push(key);
     // Older links named a programme: a tradition puts its performance in the basket, an audience picks the target.
@@ -122,12 +122,27 @@
         li.append(name,remove);list.append(li);
       }
       for(const n of document.querySelectorAll('[data-basket-count]'))n.textContent=basket.length;
+      // A phone shows the basket as a bar along the bottom once something is in it, like a delivery app's cart button.
+      const bar=document.querySelector('[data-basket-bar]');
+      if(bar){
+        const names=basket.map(k=>catalogue.items[k].name);
+        bar.hidden=!basket.length;
+        bar.querySelector('b').textContent=t(`담은 프로그램 ${names.length}개`,`${names.length} in your basket`);
+        bar.querySelector('[data-basket-names]').textContent=names.slice().reverse().join(', ');
+      }
+      document.documentElement.toggleAttribute('data-basket-full',basket.length>0);
+      // The count badges give a short bump when the number changes, so an added programme is noticed.
+      if(drawn!==null&&drawn!==basket.length)for(const n of document.querySelectorAll('[data-basket-count]')){n.classList.remove('is-bump');void n.offsetWidth;n.classList.add('is-bump');}
+      drawn=basket.length;
       document.querySelector('[data-basket-empty]').hidden=basket.length>0;
       const key=chosenTarget(), format=form.querySelector('[name="format"]:checked');
       document.querySelector('[data-basket-target]').textContent=key&&catalogue.targets[key]?catalogue.targets[key].name+(format?' · '+catalogue.targets[key].formats[format.value]:''):key==='general'?t('기타·일반 문의','Other'):t('대상을 골라 주세요.','Choose an audience.');
       syncLanguage();
     }
     function save(){try{sessionStorage.setItem(store,JSON.stringify(basket))}catch{}draw();}
+    // The bar steps aside while the contact form is on screen, where the send button already is.
+    const contact=document.getElementById('enquiry-contact');
+    if(contact&&'IntersectionObserver' in window)new IntersectionObserver(seen=>document.documentElement.toggleAttribute('data-at-contact',seen[0].isIntersecting),{rootMargin:'0px 0px -35% 0px'}).observe(contact);
     // The menu tabs mark the group on screen, like the category chips of a delivery app.
     const tabs=[...document.querySelectorAll('[data-menu-tabs] a[href^="#menu-"]')];
     if(tabs.length&&'IntersectionObserver' in window){

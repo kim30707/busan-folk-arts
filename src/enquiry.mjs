@@ -38,6 +38,7 @@ export function enquiries(c,venueDates) {
    `<label class="target-choice"><input type="radio" name="program" value="general"><span>${t('기타·일반 문의','Other')}</span></label>`;
  const formats=targetOrder.map(key=>`<fieldset class="format-choices" data-format-for="${key}" hidden><legend>${escape(v(targets[key].name))} · ${t('진행 형태','Format')}</legend>${targets[key].formats.map(([fk,name,line])=>
    `<label class="format-choice"><input type="radio" name="format" value="${fk}"><span><strong>${escape(v(name))}</strong><small>${escape(v(line))}</small></span></label>`).join('')}</fieldset>`).join('');
+ const cart='<svg class="cart-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.3l2.2 10.3a1.5 1.5 0 0 0 1.5 1.2h8.1a1.5 1.5 0 0 0 1.5-1.2L20 7.2H6.1"/><circle cx="9.6" cy="19.4" r="1.4"/><circle cx="16.8" cy="19.4" r="1.4"/></svg>';
  const step=(n,title,body,id='')=>`<section class="basket-step"${id?` id="${id}"`:''}><h2><span class="step-no" aria-hidden="true">${n}</span>${title}</h2>${body}</section>`;
  return `<section class="portal-title"><div class="wrap">${crumbs(c)}<p class="overline">${escape(v(org))}</p><h1>${heading(c)}</h1><p>${t('공연, 체험, 교육을 장바구니처럼 골라 담고 시간·인원·예산을 적어 보내 주세요. 사무국이 가능한 구성과 일정을 회신합니다.','Pick performances, activities and classes like a basket, add the time, group size and budget, and the office will reply with a programme and dates.')}</p></div></section>
  <section class="wrap enquiry-layout basket-layout section-pad"><div>
@@ -46,7 +47,7 @@ export function enquiries(c,venueDates) {
  <script id="basket-catalogue" type="application/json">${JSON.stringify(catalogue).replace(/</g,'\\u003c')}</script>
  ${step(1,t('누구를 위한 자리인가요?','Who is it for?'),`<div class="target-choices">${choices}</div>${formats}`,'basket')}
  ${step(2,t('공연·체험·교육 담기','Add performances, activities and classes'),`<p class="basket-help">${t('여러 개를 함께 담을 수 있습니다.','Choose as many as you like.')} <a href="programs.html">${t('프로그램 설명 보기','Read about each programme')} ↗</a></p>
-   <nav class="menu-tabs" data-menu-tabs aria-label="${t('프로그램 종류','Programme types')}"><a href="#menu-show">${t('공연','Performances')}</a><a href="#menu-try">${t('체험','Activities')}</a><a href="#menu-learn">${t('교육','Classes')}</a><a class="menu-cart" href="#basket-title">${t('장바구니','Basket')} <span data-basket-count>0</span></a></nav>
+   <nav class="menu-tabs" data-menu-tabs aria-label="${t('프로그램 종류','Programme types')}"><a href="#menu-show">${t('공연','Performances')}</a><a href="#menu-try">${t('체험','Activities')}</a><a href="#menu-learn">${t('교육','Classes')}</a><a class="menu-cart" href="#basket-title">${cart}${t('장바구니','Basket')} <span data-basket-count>0</span></a></nav>
    ${group('show',t('공연','Performances'),t('다섯 종목의 공연입니다. 동래야류는 과장만 골라 담을 수도 있습니다.','Five performances. Dongnae Yaryu can also be booked act by act.'),shows)}
    ${group('try',t('체험','Activities'),t('직접 해 보는 체험 8가지입니다. ‘유아추천’은 유아·저학년에게 알맞습니다.','Eight hands-on activities. “Good for young children” suits pre-school and early-years groups.'),tries)}
    ${group('learn',t('교육','Classes'),t('종목별 기본 춤사위와 장단을 배웁니다.','Learn the basic movements and rhythms of each tradition.'),lessons)}`)}
@@ -68,12 +69,13 @@ export function enquiries(c,venueDates) {
  <p class="small">${t('회신 이메일·문의 내용은 답변과 일정 협의를 위해 협회 사무국 메일로 전달되며, 접수 자료는 90일간 보관합니다. 참가자 명단은 적지 않으셔도 됩니다.','Your email and enquiry are sent to the association office mailbox for a reply and scheduling, and the record is kept for 90 days. Participant names are unnecessary.')}</p>
  <label class="consent"><input name="consent" type="checkbox" required>${t('문의 개인정보 수집·이용에 동의합니다 (필수).','I agree to the use of my information for this enquiry (required).')}</label>
  <a class="text-link" href="privacy.html">${t('개인정보 안내 보기','Read the privacy notice')}</a>
- <div class="actions"><button type="submit" class="button vermilion">${t('문의 접수하기','Send enquiry')}</button></div><div id="submit-result" class="form-status" role="status" tabindex="-1"></div>`,'enquiry-contact')}</form></div>
- <aside class="basket-panel" aria-labelledby="basket-title"><div class="basket-sticky">
- <h2 id="basket-title">${t('문의 장바구니','Enquiry basket')} <span class="basket-count" data-basket-count>0</span></h2>
+ <div class="actions"><button type="submit" class="button vermilion">${t('문의 접수하기','Send enquiry')}</button></div><div id="submit-result" class="form-status" role="status" tabindex="-1"></div>`,'enquiry-contact')}</form>
+ <div class="basket-bar" data-basket-bar hidden><a class="basket-bar-open" href="#basket-title"><span class="basket-bar-ico">${cart}<span class="basket-count" data-basket-count>0</span></span><span class="basket-bar-text"><b>${t('담은 프로그램','In your basket')}</b><span data-basket-names></span></span></a><a class="button vermilion basket-bar-go" href="#enquiry-contact">${t('문의 보내기','Send enquiry')}</a></div></div>
+ <aside class="basket-panel" aria-labelledby="basket-title"><div class="basket-sticky"><div class="basket-card">
+ <h2 id="basket-title">${cart}${t('문의 장바구니','Enquiry basket')} <span class="basket-count" data-basket-count>0</span></h2>
  <p class="basket-target" data-basket-target>${t('대상을 골라 주세요.','Choose an audience.')}</p>
  <ul class="basket-list" data-basket-list></ul><p class="small" data-basket-empty>${t('아직 담은 프로그램이 없습니다.','Nothing added yet.')}</p>
- <a class="button vermilion basket-go" href="#enquiry-contact">${t('연락처 적고 보내기','Add your details and send')} ↓</a>
+ <a class="button vermilion basket-go" href="#enquiry-contact">${t('연락처 적고 보내기','Add your details and send')} ↓</a></div>
  <div class="note-panel visit-contact"><h3>${t('협회 사무국','Association office')}</h3><a href="${tel}">${t(phone,'+82 51 555 0092')}</a><a href="mailto:${email}">${email}</a>
  <p>${t('문의 접수 후 사무국과 일정·인원·구성을 확인합니다.','The office will confirm dates, group size and programme.')}</p>
  <div class="trade-note"><h3>${t('여행사이신가요?','Travel agency?')}</h3><p>${t('여행사 전용 단가와 홍보자료는 파트너 신청 후 승인되면 볼 수 있습니다.','Partner rates and promotional material are available once your partner application is approved.')}</p>${button('partners.html',t('여행사 파트너 신청','Apply as a partner'),'outline')}</div></div></div></aside></section>`;

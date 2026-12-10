@@ -77,11 +77,11 @@
       const b = el('button', 'cal-item' + (x.id === chosen ? ' is-chosen' : ''));
       b.type = 'button'; b.dataset.item = x.id;
       b.style.setProperty('--k', kinds[x.kinds[0]]?.colour || '#6b7280');
-      if (x.kinds.length > 1) {
-        const dots = el('span', 'cal-dots'); dots.setAttribute('aria-hidden', 'true');
-        for (const k of x.kinds) { const i = el('i'); i.style.background = kinds[k]?.colour || '#6b7280'; dots.append(i); }
-        b.append(dots);
-      }
+      // One dot per kind. A single-kind item hides its dot on a wide screen, where the coloured bar already says it;
+      // on a phone the title is hidden, so the dots are all that shows and they stack downwards.
+      const dots = el('span', 'cal-dots' + (x.kinds.length > 1 ? '' : ' is-single')); dots.setAttribute('aria-hidden', 'true');
+      for (const k of x.kinds) { const i = el('i'); i.style.background = kinds[k]?.colour || '#6b7280'; dots.append(i); }
+      b.append(dots);
       b.append(el('span', 'cal-item-text', (x.time && !small ? x.time + ' ' : '') + x.title));
       b.setAttribute('aria-label', [dayText(x.start), x.kinds.map(k => kinds[k]?.label).join(' · '), x.title].join(', '));
       b.addEventListener('click', () => open(x, b));
