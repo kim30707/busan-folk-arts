@@ -4,8 +4,9 @@ import { calendarPanel } from './calendar-panel.mjs';
 import { trails } from './routes.mjs';
 import { activities, basketItems, compositions, targetOrder, targets } from './offer.mjs';
 
-// 공연·교육·체험 문의: a basket the association asked for (December 2026). Pick the audience and its format, add
-// performances, activities and classes, then the time, group size, budget and anything else. The browser
+// 공연·교육·체험 문의: a basket the association asked for (December 2026). The date calendar comes first (the
+// office asked for that on 10 December 2026) and every #basket link lands on it; then pick the audience and its
+// format, add performances, activities and classes, then the time, group size, budget and anything else. The browser
 // (src/connection.js) writes the basket into the message, so the enquiry sheet keeps its columns.
 export function enquiries(c,venueDates) {
  const {t,v}=c;
@@ -45,7 +46,9 @@ export function enquiries(c,venueDates) {
  <noscript><p>${t('온라인 접수에는 자바스크립트가 필요합니다. 사무국 전화 또는 이메일로도 문의할 수 있습니다.','Enable JavaScript to use the form, or contact the office by phone or email.')}</p></noscript>
  <form id="inquiry-form" hidden>
  <script id="basket-catalogue" type="application/json">${JSON.stringify(catalogue).replace(/</g,'\\u003c')}</script>
- ${step(1,t('누구를 위한 자리인가요?','Who is it for?'),`<div class="target-choices">${choices}</div>${formats}`,'basket')}
+ <div class="basket-first" id="basket">
+ ${calendarPanel(c,venueDates)}</div>
+ ${step(1,t('누구를 위한 자리인가요?','Who is it for?'),`<div class="target-choices">${choices}</div>${formats}`)}
  ${step(2,t('공연·체험·교육 담기','Add performances, activities and classes'),`<p class="basket-help">${t('여러 개를 함께 담을 수 있습니다.','Choose as many as you like.')} <a href="programs.html">${t('프로그램 설명 보기','Read about each programme')} ↗</a></p>
    <nav class="menu-tabs" data-menu-tabs aria-label="${t('프로그램 종류','Programme types')}"><a href="#menu-show">${t('공연','Performances')}</a><a href="#menu-try">${t('체험','Activities')}</a><a href="#menu-learn">${t('교육','Classes')}</a><a class="menu-cart" href="#basket-title">${cart}${t('장바구니','Basket')} <span data-basket-count>0</span></a></nav>
    ${group('show',t('공연','Performances'),t('다섯 종목의 공연입니다. 동래야류는 과장만 골라 담을 수도 있습니다.','Five performances. Dongnae Yaryu can also be booked act by act.'),shows)}
@@ -59,7 +62,6 @@ export function enquiries(c,venueDates) {
    <label class="field-check"><input type="checkbox" name="gear" value="1">${t('무대·음향·조명 등 장비가 필요해요','We need stage, sound or lighting equipment')}</label>
    ${field(t('기타 요청 사항','Anything else'),`<textarea name="details" rows="4" maxlength="400" placeholder="${t('행사 목적, 진행 순서, 바라는 점을 적어 주세요.','The occasion, the running order and anything you would like.')}"></textarea>`,true)}</div>
    <p class="small">${t('시간과 인원은 사무국과 협의하여 진행 가능합니다.','Time and group size are agreed with the office.')}</p>`)}
- ${calendarPanel(c,venueDates)}
  ${step(4,t('연락처','Your details'),`<div class="form-grid">
    ${field(t('기관·단체명','Organisation or group'),'<input name="organization" autocomplete="organization" maxlength="120">')}
    ${field(t('장소 (행사장·주소)','Venue or address'),'<input name="place" maxlength="120">')}
