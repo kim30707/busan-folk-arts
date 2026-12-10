@@ -134,7 +134,8 @@ function points(c) {
   const {t,v,slug}=c;
   return '<section class="show-points" id="points" aria-labelledby="points-title"><div class="learn-wrap">'+
     '<div class="show-head"><p class="show-eyebrow">POINT</p><h2 id="points-title">'+t('이 공연만의 매력','What makes it special')+'</h2></div>'+
-    '<ol class="point-cards">'+sheets[slug].points.map(([title,line],i)=>'<li style="--i:'+i+'"><span class="point-no">'+String(i+1).padStart(2,'0')+'</span><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></li>').join('')+'</ol></div></section>';
+    '<ol class="point-cards">'+sheets[slug].points.map(([title,line],i)=>'<li style="--i:'+i+'"><span class="point-no">'+String(i+1).padStart(2,'0')+'</span><h3>'+escape(v(title))+'</h3><p>'+escape(v(line))+'</p></li>').join('')+'</ol>'+
+    '<div class="compose-actions"><a class="learn-add" href="'+basketLink('show.'+slug)+'">'+escape(t(v(arts[slug].name)+' 공연을 문의에 담기','Add '+v(arts[slug].name)+' to your enquiry'))+' +</a></div></div></section>';
 }
 
 // Opens the enquiry basket with one programme already in it.

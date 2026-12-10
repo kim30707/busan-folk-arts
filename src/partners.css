@@ -59,11 +59,11 @@
 .partner-kind { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--action); background: #e9edfa; border-radius: 4px; padding: .1rem .45rem; }
 
 @media (max-width: 960px) {
-  .partner-desk { grid-template-columns: 1fr; }
+  .partner-desk { grid-template-columns: minmax(0, 1fr); }
   .partner-signin { position: static; }
 }
 @media (max-width: 760px) {
-  .partner-offer, .partner-files, .partner-steps { grid-template-columns: 1fr; }
+  .partner-offer, .partner-files, .partner-steps { grid-template-columns: minmax(0, 1fr); }
   .partner-rates thead { display: none; }
   .partner-rates tr { display: grid; grid-template-columns: 1fr 1fr; padding: .7rem 0; border-bottom: 1px solid var(--line); }
   .partner-rates th, .partner-rates td { border: 0; padding: .25rem .4rem; }

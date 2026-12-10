@@ -51,7 +51,7 @@
 .admin-entry {max-width:46rem;border-top:4px solid var(--jade)}.admin-entry p:not(.overline){margin:1rem 0}
 .honey {position:absolute;left:-9999px}.consent {display:flex;align-items:flex-start;gap:.65rem;margin:.65rem 0}.consent input{width:1.2rem;height:1.2rem;margin:.22rem 0}.form-price,.form-status:not(:empty){background:#e7f2f2;padding:.8rem 1rem;color:var(--jade);font-weight:650}
 #inquiry-form .actions {margin-top:1.2rem}
-#inquiry-form button[type=submit] {min-height:3.25rem;min-width:15rem;font-size:1.02rem;box-shadow:0 10px 24px -12px rgba(192,38,29,.7)}
+#inquiry-form button[type=submit] {min-height:3.25rem;min-width:min(15rem,100%);font-size:1.02rem;box-shadow:0 10px 24px -12px rgba(192,38,29,.7)}
 @media(max-width:640px){#inquiry-form button[type=submit] {width:100%}}
 .form-status:not(:empty){margin-top:1rem}
 .film-grid,.screening {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3rem;margin:1.5rem 0 2rem}
@@ -59,9 +59,9 @@
 .screening{grid-template-columns:.75fr 1fr;align-items:start}.screening .vertical-film{grid-row:span 2}
 .screening video{display:block;width:100%;height:auto;background:#111;border-radius:3px}.screening h3{margin:.6rem 0 .2rem}.screening p{color:var(--muted)}
 @media(max-width:1050px) and (min-width:961px){.mast-inner,.main-nav,.mast-actions{gap:.7rem}.brand img{width:155px}.main-nav a{font-size:.89rem}}
-@media(max-width:760px){.home-desk,.about-grid,.trail-grid,.places,.screening{grid-template-columns:1fr}.home-desk .news-list article{grid-template-columns:1fr;gap:0}.film-grid{grid-template-columns:1fr 1fr}.screening .vertical-film{grid-row:auto}.vertical-film video{max-height:68vh;background:#172a23}.portal-title h1{font-size:2.4rem}
+@media(max-width:760px){.home-desk,.about-grid,.trail-grid,.places,.screening{grid-template-columns: minmax(0, 1fr)}.home-desk .news-list article{grid-template-columns: minmax(0, 1fr);gap:0}.film-grid{grid-template-columns:1fr 1fr}.screening .vertical-film{grid-row:auto}.vertical-film video{max-height:68vh;background:#172a23}.portal-title h1{font-size:2.4rem}
 .fee-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fee-table tbody,.fee-table tr {display:block}.fee-table tr{border:1px solid var(--line);margin:.7rem 0;padding:.75rem;background:var(--white)}.fee-table tbody th,.fee-table td{display:block;border:none;width:100%;padding:.18rem 0}.fee-table th a{font-size:1.04rem}.fee-table td[data-label]::before{content:attr(data-label) "  ";font-weight:400;color:var(--muted)}.fee-table td:nth-child(4){font-size:.92rem;margin-top:.35rem}.fee-table td[data-label]{display:inline-block;width:auto;margin-right:1rem}}
-@media(max-width:380px){.quick-links{grid-template-columns:1fr}}
+@media(max-width:380px){.quick-links{grid-template-columns: minmax(0, 1fr)}}
 
 .work-yaryu { --stage: #bf1336; --accent: #ffdae2; --second: #fa778f; --tone: #9a2352; --sheet: #ffedf2; --crop: 52% 48%; --photo-base: #ead1db; }
 .work-hakchum { --stage: #006f4f; --accent: #b2f4df; --second: #4bc6d0; --tone: #00665d; --sheet: #e4f6f1; --crop: 51% 49%; --photo-base: #c0d9d6; }
@@ -86,4 +86,4 @@
 /* 2026 footage: the festival film leads across the row, the three event clips sit beneath it. */
 .screening.screening-recent{grid-template-columns:repeat(3,minmax(0,1fr))}.screening-recent article:first-child{grid-column:1/-1}
 .films > .overline:not(:first-child){margin-top:clamp(2rem,5vw,3.5rem)}
-@media(max-width:760px){.screening.screening-recent{grid-template-columns:1fr}}
+@media(max-width:760px){.screening.screening-recent{grid-template-columns: minmax(0, 1fr)}}

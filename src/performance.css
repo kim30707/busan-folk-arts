@@ -156,7 +156,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
   .poster-category { margin: 0 3.7rem .6rem 0; font-size: .73rem; }
   .poster-mark { right: var(--gutter); top: .4rem; width: 3.4rem; }
   .poster-type::before { top: -2.4rem; right: -1.1rem; width: 6.4rem; }
-  .poster-type h1 { font-size: clamp(2.85rem,10.2vw,4rem); }
+  .poster-type h1 { font-size: clamp(2rem,10.2vw,4rem); }
   html[lang="en"] .poster-type h1 { font-size: clamp(2.3rem,8.1vw,3.6rem); }
   .poster-alternate { margin-top: .35rem; font-size: .85rem; }
   .poster-line { margin: .72rem 0 .8rem; font-size: 1rem; }
@@ -176,7 +176,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
   .programme-plates { grid-template-columns: 1fr 1fr; }
   .programme-plates figure:first-child { grid-column: 1 / -1; grid-row: auto; }
   .programme-plates figcaption strong { font-size: .94rem; }
-  .programme-gallery>header { align-items: start; }
+  .programme-gallery>header { align-items: start; flex-wrap: wrap; }
   .programme-gallery header .text-link { flex: 0 0 auto; }
   .screen-copy a { display: inline-block; margin: 0 .8rem .2rem 0; }
 }
@@ -242,7 +242,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .learning-page .programme-plates figure:first-child figcaption {border-top-color:var(--on-stage,#fff)}
 .learn-wrap {width:min(1280px,calc(100% - var(--gutter) * 2));margin-inline:auto}
 .learning-hero {background:linear-gradient(110deg,#fff 35%,var(--learn-wash));color:var(--learn-ink)}
-.learn-breadcrumb {display:flex;align-items:center;gap:.65rem;min-height:3.4rem;color:#41516a;font-size:.83rem}
+.learn-breadcrumb {display:flex;flex-wrap:wrap;align-items:center;gap:0 .65rem;min-height:3.4rem;color:#41516a;font-size:.83rem}
 .learn-breadcrumb a {display:inline-flex;align-items:center;min-height:2.75rem}
 .learning-page .guide-link {display:inline-block;padding-block:.35rem}
 .learn-breadcrumb a:hover {text-decoration:underline}
@@ -300,7 +300,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .learn-fees .learn-disclosure {margin-top:1.25rem}
 .learning-page .programme-gallery header a,.learning-page .screen-copy a {text-decoration:underline;text-underline-offset:.25em}
 @media(max-width:760px){
-  .learn-cover {grid-template-columns:1fr}
+  .learn-cover {grid-template-columns: minmax(0, 1fr)}
   .learn-title {padding:1.45rem}
   .learn-cover-photo {min-height:0;aspect-ratio:2.15/1}
   .learn-actions {margin:.9rem 0 .5rem}
@@ -308,7 +308,7 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
   .learn-meaning {font-size:.9rem}
 }
 @media(max-width:420px){
-  .learning-page .learn-title h1 {font-size:2.8rem}
+  .learning-page .learn-title h1 {font-size:clamp(1.9rem,10vw,2.8rem);overflow-wrap:anywhere}
   .learn-wrap,.learning-page .programme-guide .wrap,.learning-page .programme-gallery,.learning-page .programme-screen .wrap,.learning-page .questions {width:calc(100% - var(--gutter) * 2)}
   .learn-breadcrumb {min-height:2.7rem}
   .learn-subtitle {margin-top:.5rem}
@@ -354,10 +354,10 @@ html[lang="en"] .poster-type h1 { font-size: clamp(3rem,4.8vw,5.25rem); letter-s
 .group-board .learn-footnote {margin-top:1rem;color:rgba(255,255,255,.6)}
 @media (max-width:1050px) {.board-cards {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px) {
-  .board-best {grid-template-columns:1fr}
+  .board-best {grid-template-columns: minmax(0, 1fr)}
   .board-best figure {min-height:0;aspect-ratio:16/10}
-  .board-best dl>div {grid-template-columns:1fr;gap:.1rem}
-  .board-cards {grid-template-columns:1fr;gap:.5rem}
+  .board-best dl>div {grid-template-columns: minmax(0, 1fr);gap:.1rem}
+  .board-cards {grid-template-columns: minmax(0, 1fr);gap:.5rem}
   .board-card {grid-template-columns:auto 1fr auto;align-items:center;column-gap:.85rem;row-gap:0;min-height:0;padding:.95rem 1rem}
   .board-icon {grid-row:span 2;margin:0}
   .board-card small {grid-column:2}
@@ -448,7 +448,7 @@ a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2e
   .show-sheet {grid-template-columns:repeat(4,minmax(0,1fr))}
   .show-sheet>div:nth-child(5) {border-left:0}
   .show-sheet>div:nth-child(n+5) {border-top:1px solid #e1e7ef}
-  .learn-try,.differ-grid {grid-template-columns:1fr}
+  .learn-try,.differ-grid {grid-template-columns: minmax(0, 1fr)}
 }
 @media (max-width:760px) {
   .show-sheet {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -456,15 +456,15 @@ a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2e
   .show-sheet>div:nth-child(-n+2) {border-top:0}
   .show-sheet>div:nth-child(even) {border-left:1px solid #e1e7ef}
   .show-sheet>div:last-child {grid-column:1/-1;border-left:0}
-  .point-cards {grid-template-columns:1fr}
+  .point-cards {grid-template-columns: minmax(0, 1fr)}
   .point-cards li {min-height:0;grid-template-columns:auto 1fr;column-gap:1rem}
   .point-no {grid-row:span 2;font-size:2.4rem}
   .learning-page .point-cards h3 {margin:0}
-  .learn-list li {grid-template-columns:1fr;gap:.45rem}
+  .learn-list li {grid-template-columns: minmax(0, 1fr);gap:.45rem}
   .try-card {grid-template-columns:2.4rem 1fr;gap:.8rem}
   .try-card .learn-add {grid-column:2;justify-self:start}
   .try-icon {width:2.4rem;height:2.4rem}
-  .differ-vs {grid-template-columns:1fr}
+  .differ-vs {grid-template-columns: minmax(0, 1fr)}
   .differ-vs>b {margin:-1.3rem auto;justify-self:center}
   .differ-vs .is-this {padding-left:1.15rem;padding-top:1.6rem}
   .five-key {display:none}
@@ -497,7 +497,7 @@ a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2e
   .show-sheet>div:nth-child(-n+2) {border-top:0}
   .show-sheet>div:nth-child(even) {border-left:1px solid #e1e7ef}
   .show-sheet>div:last-child {grid-column:auto}
-  .try-only {grid-template-columns:1fr}
+  .try-only {grid-template-columns: minmax(0, 1fr)}
   .five-row {grid-template-columns:minmax(0,1fr) 5.6rem 3.8rem}
   .five-prop {display:block}
 }
@@ -505,7 +505,7 @@ a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2e
 /* Performance composition (공연 구성) and the activity labels, December 2026 revision */
 .learning-page .show-compose {padding-block:clamp(2.8rem,6vw,5rem);background:var(--learn-wash,#f4f7fc)}
 .learning-page .show-lead {margin:.6rem 0 0;max-width:46rem;color:#36475b}
-.compose-list {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:clamp(.7rem,1.6vw,1.1rem)}
+.compose-list {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 14rem),1fr));gap:clamp(.7rem,1.6vw,1.1rem)}
 .compose-list li {display:grid;grid-template-columns:auto 1fr;align-content:start;gap:.3rem .9rem;padding:1.2rem 1.25rem;border-radius:.9rem;background:#fff;border:1px solid #d5dee9}
 .compose-list .point-no {font-size:2rem}
 .learning-page .compose-list h3 {margin:0;font-size:1.12rem;letter-spacing:-.03em;color:var(--learn-ink)}
@@ -515,3 +515,6 @@ a.five-row:hover .five-name {text-decoration:underline;text-underline-offset:.2e
 .compose-actions .learn-footnote {margin:0}
 .try-kind {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .25rem!important;font-size:.78rem!important;font-weight:760;letter-spacing:.04em;color:var(--learn-accent)!important}
 .try-card .kid-badge {letter-spacing:0}
+@media(max-width:640px){
+  .learning-nav .learn-wrap {flex-wrap:wrap;overflow:visible;gap:0 1.1rem}
+}

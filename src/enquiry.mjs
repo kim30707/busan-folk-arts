@@ -1,5 +1,5 @@
-import { arts, org, email, tel, phone } from './catalog.mjs';
-import { escape, button, crumbs, heading } from './layout.mjs';
+import { arts, level, org, email, tel, phone } from './catalog.mjs';
+import { escape, button, crumbs, heading, photo } from './layout.mjs';
 import { calendarPanel } from './calendar-panel.mjs';
 import { trails } from './routes.mjs';
 import { activities, basketItems, compositions, targetOrder, targets } from './offer.mjs';
@@ -15,13 +15,25 @@ export function enquiries(c,venueDates) {
    targets:Object.fromEntries(targetOrder.map(key=>[key,{name:v(targets[key].name),formats:Object.fromEntries(targets[key].formats.map(([fk,name])=>[fk,v(name)]))}])),
  };
  const field=(label,input,full=false)=>`<label class="field ${full?'full':''}"><span>${escape(label)}</span>${input}</label>`;
- const box=(key,label,extra='')=>`<label class="basket-check"><input type="checkbox" value="${escape(key)}" data-basket-item><span>${label}</span>${extra}</label>`;
+ // Step 2 reads like a delivery-app menu (the association asked for this, December 2026): name and a short description on
+ // the left, a photograph with a round add button on the right, and no prices. Each row is still a checkbox, so the
+ // basket script is unchanged. Activities and classes have no photographs of their own yet, so they borrow a
+ // performance photograph of their tradition.
+ const pictures={'show.yaryu':'mask-play','show.hakchum':'crane','show.jisinbalgi':'village','show.gomu':'drum-yard','show.hallyangchum':'fan-close',
+   'try.instrument':'musicians','try.costume':'drum-2026','try.mask':'mask','try.fan':'fan','try.jokduri':'drum','try.gat':'crane-line','try.sotdae':'village-2026','try.papertoy':'mask-yard',
+   'learn.yaryu':'mask-2026','learn.hakchum':'crane-above','learn.jisinbalgi':'village-drums','learn.gomu':'hall','learn.hallyangchum':'fan-above'};
+ const row=(key,name,desc,tags,after='')=>`<div class="menu-cell"><label class="menu-item"><input type="checkbox" value="${escape(key)}" data-basket-item>
+   <span class="menu-copy"><span class="menu-tags">${tags.map(([label,kind=''])=>`<small${kind?` class="${kind}"`:''}>${escape(label)}</small>`).join('')}</span><strong>${escape(name)}</strong><span class="menu-desc">${escape(desc)}</span><span class="menu-state" aria-hidden="true">${t('담았어요','Added')}</span></span>
+   <span class="menu-photo">${photo(c,pictures[key],{sizes:'112px',decorative:true})}<span class="menu-plus" aria-hidden="true"></span></span></label>${after}</div>`;
+ const artNames=list=>list.length===5?t('다섯 종목 모두','All five traditions'):list.map(a=>v(arts[a].name)).join(' · ');
  const shows=Object.entries(arts).map(([key,art])=>{
    const set=compositions[key];
-   return `<div class="basket-show">${box('show.'+key,escape(v(art.name))+' '+t('공연','performance'))}${set.pick?`<div class="basket-parts">${set.parts.map(([pk,name])=>box('show.'+key+'.'+pk,escape(v(name)))).join('')}</div>`:''}</div>`;
+   const acts=set.pick?`<div class="menu-options"><span>${t('과장만 골라 담기','Or choose single acts')}</span>${set.parts.map(([pk,name])=>`<label class="menu-option"><input type="checkbox" value="show.${key}.${pk}" data-basket-item><span>${escape(v(name))}</span></label>`).join('')}</div>`:'';
+   return row('show.'+key,v(art.name)+' '+t('공연','performance'),v(set.lead),[[v(art.kind)],[v(level(key))]],acts);
  }).join('');
- const tries=activities.map(item=>box(item.key,escape(v(item.name)),item.kids?`<small class="kid-badge">${t('유아추천','Kids')}</small>`:'')).join('');
- const lessons=items.filter(item=>item.kind==='learn').map(item=>box(item.key,escape(v(item.name)))).join('');
+ const tries=activities.map(item=>row(item.key,v(item.name),v(item.desc),[...(item.kids?[[t('유아추천','Good for young children'),'kid']]:[]),[artNames(item.arts)]])).join('');
+ const lessons=items.filter(item=>item.kind==='learn').map(item=>row(item.key,v(item.name),v(item.desc),[[t('교육','Class')],[artNames(item.arts)]])).join('');
+ const group=(id,title,line,rows)=>`<div class="menu-group" id="menu-${id}" role="group" aria-labelledby="menu-${id}-title"><h3 id="menu-${id}-title">${title}</h3><p class="menu-sub">${line}</p><div class="menu-list">${rows}</div></div>`;
  const choices=targetOrder.map(key=>`<label class="target-choice"><input type="radio" name="program" value="${key}"><span>${escape(v(targets[key].name))}</span></label>`).join('')+
    `<label class="target-choice"><input type="radio" name="program" value="general"><span>${t('기타·일반 문의','Other')}</span></label>`;
  const formats=targetOrder.map(key=>`<fieldset class="format-choices" data-format-for="${key}" hidden><legend>${escape(v(targets[key].name))} · ${t('진행 형태','Format')}</legend>${targets[key].formats.map(([fk,name,line])=>
@@ -34,7 +46,10 @@ export function enquiries(c,venueDates) {
  <script id="basket-catalogue" type="application/json">${JSON.stringify(catalogue).replace(/</g,'\\u003c')}</script>
  ${step(1,t('누구를 위한 자리인가요?','Who is it for?'),`<div class="target-choices">${choices}</div>${formats}`,'basket')}
  ${step(2,t('공연·체험·교육 담기','Add performances, activities and classes'),`<p class="basket-help">${t('여러 개를 함께 담을 수 있습니다.','Choose as many as you like.')} <a href="programs.html">${t('프로그램 설명 보기','Read about each programme')} ↗</a></p>
-   <div class="basket-groups"><fieldset><legend>${t('공연','Performances')}</legend>${shows}</fieldset><fieldset><legend>${t('체험','Activities')}</legend>${tries}</fieldset><fieldset><legend>${t('교육','Classes')}</legend>${lessons}</fieldset></div>`)}
+   <nav class="menu-tabs" data-menu-tabs aria-label="${t('프로그램 종류','Programme types')}"><a href="#menu-show">${t('공연','Performances')}</a><a href="#menu-try">${t('체험','Activities')}</a><a href="#menu-learn">${t('교육','Classes')}</a><a class="menu-cart" href="#basket-title">${t('장바구니','Basket')} <span data-basket-count>0</span></a></nav>
+   ${group('show',t('공연','Performances'),t('다섯 종목의 공연입니다. 동래야류는 과장만 골라 담을 수도 있습니다.','Five performances. Dongnae Yaryu can also be booked act by act.'),shows)}
+   ${group('try',t('체험','Activities'),t('직접 해 보는 체험 8가지입니다. ‘유아추천’은 유아·저학년에게 알맞습니다.','Eight hands-on activities. “Good for young children” suits pre-school and early-years groups.'),tries)}
+   ${group('learn',t('교육','Classes'),t('종목별 기본 춤사위와 장단을 배웁니다.','Learn the basic movements and rhythms of each tradition.'),lessons)}`)}
  ${step(3,t('시간·인원·예산','Time, group size and budget'),`<div class="form-grid">
    ${field(t('진행 시간','Time available'),`<input name="duration" maxlength="40" placeholder="${t('예: 40분','e.g. 40 minutes')}">`)}
    ${field(t('인원','Group size'),`<input name="attendees" maxlength="45" placeholder="${t('예: 고등학생 200명','e.g. 200 high-school students')}">`)}

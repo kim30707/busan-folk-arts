@@ -174,7 +174,8 @@ export function compare(c) {
   const {t,v} = c;
   const rows = Object.entries(arts).map(([slug,item]) => `<tr style="--tone:${tone[slug]}">
       <th scope="row"><a href="${slug}.html"><i class="lp-dot" aria-hidden="true"></i>${escape(v(item.name))}</a><small>${escape(v(item.kind))} · ${escape(v(level(slug)))}</small></th>
-      <td data-label="${t('특징','What it is')}">${escape(v(item.line))} <span class="lp-feature-more">${escape(v(learning[slug].meaning))}</span></td></tr>`).join('');
+      <td data-label="${t('특징','What it is')}">${escape(v(item.line))} <span class="lp-feature-more">${escape(v(learning[slug].meaning))}</span>
+        <a class="lp-row-add" href="inquire.html?items=show.${slug}#basket">${t('문의에 담기','Add to enquiry')} <span aria-hidden="true">+</span></a></td></tr>`).join('');
   return `<section class="lp-sec lp-compare" id="compare" aria-labelledby="compare-title"><div class="lp-wrap">
     ${head(c,'compare',t('다섯 마당 한눈에','At a glance'),t('종목별 특징','What makes each one'))}
     <div class="lp-table-wrap" data-reveal><table class="lp-table lp-table-feature"><caption class="lp-sr">${t('동래 다섯 종목의 특징','What makes each of the five Dongnae traditions')}</caption>

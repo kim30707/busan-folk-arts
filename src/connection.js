@@ -121,13 +121,19 @@
         remove.addEventListener('click',()=>{basket=basket.filter(k=>k!==key);save();});
         li.append(name,remove);list.append(li);
       }
-      document.querySelector('[data-basket-count]').textContent=basket.length;
+      for(const n of document.querySelectorAll('[data-basket-count]'))n.textContent=basket.length;
       document.querySelector('[data-basket-empty]').hidden=basket.length>0;
       const key=chosenTarget(), format=form.querySelector('[name="format"]:checked');
       document.querySelector('[data-basket-target]').textContent=key&&catalogue.targets[key]?catalogue.targets[key].name+(format?' · '+catalogue.targets[key].formats[format.value]:''):key==='general'?t('기타·일반 문의','Other'):t('대상을 골라 주세요.','Choose an audience.');
       syncLanguage();
     }
     function save(){try{sessionStorage.setItem(store,JSON.stringify(basket))}catch{}draw();}
+    // The menu tabs mark the group on screen, like the category chips of a delivery app.
+    const tabs=[...document.querySelectorAll('[data-menu-tabs] a[href^="#menu-"]')];
+    if(tabs.length&&'IntersectionObserver' in window){
+      const seen=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)for(const tab of tabs)tab.classList.toggle('is-on',tab.hash==='#'+entry.target.id);},{rootMargin:'-30% 0px -60% 0px'});
+      for(const tab of tabs){const group=document.querySelector(tab.hash);if(group)seen.observe(group);}
+    }
     for(const b of boxes)b.addEventListener('change',()=>{
       basket=b.checked?[...basket.filter(k=>k!==b.value),b.value]:basket.filter(k=>k!==b.value);
       // A whole Yaryu performance and its single acts are alternatives: choosing one clears the other.

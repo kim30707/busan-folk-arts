@@ -2,7 +2,7 @@ import { arts, info, level, media } from './catalog.mjs';
 import { escape, photo, questions } from './layout.mjs';
 import { artGallery, artFilm } from './spotlight.mjs';
 import { audiences, learning, artQuestions } from './learning.mjs';
-import { showTags, showStory, tryIt } from './show-sheet.mjs';
+import { basketLink, showTags, showStory, tryIt } from './show-sheet.mjs';
 
 const icons = {
   school:'<path d="m2 9 10-5 10 5-10 5zM6 11v5q6 5 12 0v-5m3-2v7"/>',
@@ -39,11 +39,12 @@ export function exampleLinks(c, group) {
 function hero(c) {
   const {slug,t,v}=c, work=arts[slug], entry=learning[slug];
   const others=Object.entries(arts).map(([key,item])=>'<a href="'+key+'.html"'+(key===slug?' aria-current="page"':'')+'>'+escape(v(item.name))+'</a>').join('');
-  return '<header class="learning-hero" id="overview"><div class="learn-wrap"><div class="learn-breadcrumb"><a href="traditions.html">'+t('전승 종목','Traditions')+'</a><span aria-hidden="true">/</span><span>'+escape(v(work.name))+'</span>'+
+  return '<header class="learning-hero" id="overview"><div class="learn-wrap"><div class="learn-breadcrumb"><a href="traditions.html">'+t('무형유산 안내','Heritage guide')+'</a><span aria-hidden="true">/</span><span>'+escape(v(work.name))+'</span>'+
     '<details class="show-switcher"><summary>'+t('다른 공연','All performances')+'</summary><nav aria-label="'+t('종목 선택','Choose a tradition')+'">'+others+'</nav></details></div>'+
     '<div class="learn-cover"><div class="learn-title"><p class="learn-category">'+t('부산 동래','Dongnae, Busan')+' · '+escape(v(level(slug)))+'</p><h1>'+escape(v(work.name))+'</h1>'+
     '<p class="learn-subtitle">'+escape(v(entry.subtitle))+'</p>'+showTags(c)+'<p class="learn-meaning" id="sec-points">'+escape(v(entry.meaning))+'</p>'+
-    '<div class="learn-actions"><a class="learn-primary" href="#audiences">'+t('우리 단체 초청 예시','Explore group ideas')+' ↓</a><a class="learn-secondary" href="#watch"><i aria-hidden="true">▶</i> '+t('공연 영상','Watch film')+'</a></div>'+
+    '<div class="learn-actions"><a class="learn-primary" href="#audiences">'+t('우리 단체 초청 예시','Explore group ideas')+' ↓</a><a class="learn-secondary" href="#watch"><i aria-hidden="true">▶</i> '+t('공연 영상','Watch film')+'</a>'+
+    '<a class="learn-add" href="'+basketLink('show.'+slug)+'">'+t('공연을 문의에 담기','Add to enquiry')+' +</a></div>'+
     '</div>'+
     '<figure class="learn-cover-photo">'+photo(c,entry.hero,{high:true,sizes:'(max-width: 700px) 100vw, 57vw'})+'<figcaption><a href="'+escape(media[entry.hero].post)+'">'+t('동래민속예술축제 · 협회 기록 사진','Dongnae Folk Arts Festival · association archive')+' ↗</a></figcaption></figure></div>'+'</div></header>';
 }
