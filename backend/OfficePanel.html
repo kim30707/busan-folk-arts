@@ -80,15 +80,16 @@ function saveForm(form,title,work){
  const submit=element('button',title,'primary');submit.type='submit';form.append(submit);
  form.onsubmit=e=>{e.preventDefault();change(submit,()=>work(Object.fromEntries(new FormData(form))))};
 }
-function feeEditor(trade){
- const pick=$(trade?'tradePick':'pricePick'),holder=$(trade?'tradeEditor':'priceList');
- const rows=(trade?state.trade?.rates:state.prices)||[];setChoices(pick,rows.map(r=>[r.key,r.name]));
+// Only the travel-trade rates are edited here: the public site shows no prices, so the general price menu is gone.
+function feeEditor(){
+ const pick=$('tradePick'),holder=$('tradeEditor');
+ const rows=state.trade?.rates||[];setChoices(pick,rows.map(r=>[r.key,r.name]));
  const item=rows.find(r=>r.key===pick.value);holder.replaceChildren();if(!item)return;
  const form=element('form',null,'editor rate-form'),grid=element('div',null,'grid');form.append(element('h3',item.name),grid);
  editorField(grid,'admission','1인 관람·체험료 (원)',item.admission,'number');
  editorField(grid,'invitation','단체 초청료 · 1회 (원)',item.invitation,'number');
  editorField(grid,'note','적용 조건',item.note,'textarea',300);editorField(grid,'noteEn','영문 적용 조건',item.noteEn,'textarea',350);
- saveForm(form,trade?'여행사 요금 저장':'요금 저장',d=>call(trade?'adminPartnerRate':'adminPrice',{...d,key:item.key,version:item.version}));
+ saveForm(form,'여행사 요금 저장',d=>call('adminPartnerRate',{...d,key:item.key,version:item.version}));
  holder.append(form);
 }
 function tradeFilesEditor(){
@@ -289,9 +290,9 @@ function stageCsv(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='송유당예매_'+s.date+'_'+s.title.replace(/[\\/:*?"<>|]/g,'').slice(0,30)+'.csv';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-function drawOfficeEditors(){feeEditor(false);feeEditor(true);tradeFilesEditor();if(siteCatalog)contentFields()}
+function drawOfficeEditors(){feeEditor();tradeFilesEditor();if(siteCatalog)contentFields()}
 function initOffice(){
- $('pricePick').onchange=()=>feeEditor(false);$('tradePick').onchange=()=>feeEditor(true);$('tradeFilePick').onchange=tradeFilesEditor;
+ $('tradePick').onchange=feeEditor;$('tradeFilePick').onchange=tradeFilesEditor;
  $('contentTab').onclick=()=>tab('siteEdit');$('contentField').onchange=contentFields;$('contentSearch').oninput=contentFields;
  $('contentPage').onchange=()=>{$('contentSearch').value='';contentFields()};
  $('stageTab').onclick=()=>tab('stage');$('stageGroupNew').onclick=()=>stageGroupEditor(null);$('stageShowNew').onclick=()=>stageShowEditor(null);
