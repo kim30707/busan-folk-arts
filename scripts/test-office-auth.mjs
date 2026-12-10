@@ -182,6 +182,9 @@ test('the office saves rates privately and publishes only the edited page copy',
   assert.equal(live.content[0].value,item.value);assert.equal(live.inquiries,undefined);
   assert.equal(f.ctx.doGet({parameter:{page:'en.index'}}).content.length,0);
   assert.equal(command('adminContent',{...item,value:'',version:live.content[0].version}).ok,true);
+  // The show and hire pages are in the editor's list as well.
+  for(const page of ['ko.theater','en.theater','ko.rental','en.rental'])assert.equal(command('adminContent',{...item,page}).ok,true,page);
+  assert.equal(command('adminContent',{...item,page:'ko.admin'}).code,'INVALID');
 });
 
 test('incorrect attempts expire together and a successful login starts a fresh session',()=>{

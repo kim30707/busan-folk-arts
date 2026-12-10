@@ -1,5 +1,6 @@
 const SITE_EDIT_SHEET_='홈페이지 콘텐츠';
-const SITE_EDIT_PAGES_=/^(ko|en)\.(index|yaryu|hakchum|jisinbalgi|gomu|hallyangchum|schools|experiences|outreach|festivals|venues|international|groups|about|traditions|programs|fees|news|routes|privacy|films|partners|visit|inquire)$/;
+// Every page the office editor lists (dist/office-catalog.json) must be named here, or its edits are refused.
+const SITE_EDIT_PAGES_=/^(ko|en)\.(index|yaryu|hakchum|jisinbalgi|gomu|hallyangchum|schools|experiences|outreach|festivals|venues|international|groups|about|traditions|programs|fees|news|routes|privacy|films|partners|theater|rental|visit|inquire)$/;
 function siteContent_(page) {
   const sh=sheet_(SITE_EDIT_SHEET_);
   if(!sh)return [];
