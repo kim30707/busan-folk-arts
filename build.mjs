@@ -399,6 +399,8 @@ for (const { key, page, main } of searchTerms) {
 await writeFile(join(output,'board.html'),boardPage(base ? base.href : './', coverage));
 if(existsSync(join(source,'docs','manual.pdf')))await cp(join(source,'docs','manual.pdf'),join(output,'manual.pdf'));
 else console.warn('src/docs/manual.pdf is missing; run node scripts/manual-pdf.mjs');
+// The hire application form, downloaded straight from the hire page.
+await mkdir(join(output,'docs'),{recursive:true});await cp(join(source,'docs','hire-form.hwp'),join(output,'docs','hire-form.hwp'));
 if (base) {
   const sitemapEntries = languages.flatMap(lang => pages.filter(slug=>slug!=='admin'&&slug!=='fees'&&!retiredServices[slug]).map(slug => ({
     location: canonical(lang, slug),

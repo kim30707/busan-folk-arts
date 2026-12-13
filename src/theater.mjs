@@ -139,7 +139,10 @@ function renderOptions(c, stage) {
 // rehearsal rooms and the outdoor yard, each with its own steps and notes in the association's words.
 export function rentalContent(c, venueDates) {
   const {t} = c;
-  const forms = `<a class="button outline" href="${escape(hireForms)}">${t('대관신청서 내려받기','Download the hire form')} ↗</a>`;
+  // The form itself is served from this site so one press downloads it (the association asked for that; its own site
+  // refuses a direct file address). src/docs/hire-form.hwp is a copy of "1_부산민속예술관_대관신청서_2025.hwp" taken from
+  // the form library post on 14 December 2026: replace it when the association changes the form.
+  const forms = `<a class="button outline" href="${escape(c.asset('docs/hire-form.hwp'))}" download="${t('부산민속예술관_대관신청서.hwp','Busan-Folk-Arts-Center-hire-form.hwp')}">${t('대관신청서 내려받기 (한글 파일)','Download the hire form (HWP)')} ↓</a><a class="text-link" href="${escape(hireForms)}">${t('대관료 기준·취소 신청서 등 서식 전체','All forms, fees and the cancellation form')} ↗</a>`;
   const ask = [t('일정 확인','Check dates'),t('위 대관 캘린더에서 공간별 일정을 확인합니다.','Check each room in the calendar above.')];
   const tell = [t('대관 문의','Ask the office'),t('희망일과 사용 내용을 보내면 사무국이 일정을 확인해 회신합니다.','Send your date and plans; the office checks and replies.')];
   const send = [t('신청서 제출','Send the form'),t('대관신청서를 내려받아 작성해 이메일 또는 우편으로 보냅니다.','Download the hire form, fill it in and send it by email or post.')];

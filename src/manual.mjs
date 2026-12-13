@@ -7,7 +7,7 @@ import { activities } from './offer.mjs';
 import { searchTerms } from './search-terms.mjs';
 
 const site = 'https://kim30707.github.io/busan-folk-arts/';
-export const manualDate = '2026.12.10';
+export const manualDate = '2026.12.14';
 // Counted from the site's own data so the manual cannot drift from it.
 const kidsNames = activities.filter(x => x.kids).map(x => x.name[0]);
 const phraseCount = lang => searchTerms.reduce((sum, entry) => sum + entry[lang].length, 0);
@@ -82,7 +82,7 @@ ${steps(['협회 공식 홈페이지 <b>행사일정</b>에 대관을 올릴 때
   '게시물 <b>본문</b>에 한 줄에 하나씩 <b>일시 : </b>(시각 포함), <b>장소 : </b>, <b>관람연령 : </b>, <b>관람료 : </b>, <b>예매 : </b>(https 주소), <b>문의 : </b>(전화번호)를 적으면 공연·행사 달력의 공연 정보에 그대로 나옵니다. 장소에 송유당·대연습실·소연습실1·소연습실2·놀이마당을 적으면 제목에 표시가 없어도 공간을 나눕니다. 본문에 넣은 첫 사진은 포스터로 나옵니다. 오늘 이후 일정만 읽습니다.',
   '제목에 재정비·휴관·점검이 들어간 일정은 모든 공간을 막은 날로 보입니다.'])}
 ${bullets(['송유당·연습실 안내에는 무형유산 전수교육이 있는 일요일(1월·8월 제외) 13시 이전 사용 제한과, 평일 문화대학 수업으로 연습실 사용이 어려울 수 있다는 안내가 들어 있습니다.',
-  '대관신청서 내려받기 버튼은 지금 협회 서식자료실 글로 연결됩니다. 파일을 직접 받게 하려면 사무국이 대관신청서 파일을 보내 주세요.',
+  '<b>대관신청서 내려받기</b> 버튼을 누르면 대관신청서 한글 파일이 바로 내려받아집니다(2026년 12월 14일 협회 서식자료실의 파일을 옮겨 둔 것). 서식이 바뀌면 홈페이지에는 자동으로 반영되지 않으니 제작 담당에게 새 파일을 보내 주세요. 대관료 기준과 취소 신청서는 버튼 옆 <b>서식 전체</b> 링크로 서식자료실에서 받습니다.',
   '대관 문의는 <b>공연문의</b> 접수함으로 들어오고, 사용 공간(송유당·대연습실·소연습실1·소연습실2·야외 놀이마당)이 함께 적혀 옵니다.'])}`],
 
   ['content', '홈페이지 편집', `
