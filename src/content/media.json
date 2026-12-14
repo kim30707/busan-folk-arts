@@ -459,8 +459,8 @@
       960
     ],
     "alt": [
-      "거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실",
-      "A small rehearsal room with a mirror wall and wooden floor."
+      "기둥 옆 거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실2",
+      "Small rehearsal room 2, with a mirror wall beside a pillar and a wooden floor."
     ],
     "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
     "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
@@ -475,6 +475,21 @@
     "alt": [
       "거울 벽과 나무 바닥이 넓게 깔린 부산민속예술관 대연습실",
       "The large rehearsal room with a long mirror wall and wooden floor."
+    ],
+    "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
+    "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"
+  },
+  "rehearsal-small-1": {
+    "width": 1440,
+    "height": 960,
+    "widths": [
+      576,
+      1040,
+      1440
+    ],
+    "alt": [
+      "창문 아래 거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실1",
+      "Small rehearsal room 1, with windows above a mirror wall and a wooden floor."
     ],
     "post": "https://www.busanminsok.or.kr/bbs/board.php?bo_table=reference&wr_id=36",
     "original": "https://www.busanminsok.or.kr/bbs/download.php?bo_table=reference&wr_id=36&no=3"

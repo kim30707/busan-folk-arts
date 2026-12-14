@@ -22,7 +22,8 @@ const photos = [
   ['dressing-room', 12, 80, '거울과 분장대, 의자가 놓인 부산민속예술관 1층 분장실', 'The ground-floor dressing room with mirrors, make-up tables and chairs.'],
   ['waiting-room', 15, 60, '긴 의자와 텔레비전이 있는 송유당 옆 대기실', 'The waiting room beside Songyudang, with a long bench and a television.'],
   ['changing-room', 16, 60, '분장실 옆 남자 탈의실 입구와 커튼', 'The men’s changing room beside the dressing room.'],
-  ['rehearsal-small', 8, null, '거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실', 'A small rehearsal room with a mirror wall and wooden floor.'],
+  ['rehearsal-small-1', 6, 60, '창문 아래 거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실1', 'Small rehearsal room 1, with windows above a mirror wall and a wooden floor.'],
+  ['rehearsal-small', 8, null, '기둥 옆 거울 벽과 나무 바닥이 있는 부산민속예술관 소연습실2', 'Small rehearsal room 2, with a mirror wall beside a pillar and a wooden floor.'],
   ['rehearsal-large', 10, null, '거울 벽과 나무 바닥이 넓게 깔린 부산민속예술관 대연습실', 'The large rehearsal room with a long mirror wall and wooden floor.'],
 ];
 

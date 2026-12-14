@@ -168,7 +168,8 @@ export function rentalContent(c, venueDates) {
   ];
   const practiceRooms = [
     ['rehearsal-large', t('대연습실 (10~30명 권장)','Large rehearsal room (10–30 people)')],
-    ['rehearsal-small', t('소연습실 (5~10명 권장)','Small rehearsal room (5–10 people)')],
+    ['rehearsal-small-1', t('소연습실1 (10~15명 권장)','Small room 1 (10–15 people)')],
+    ['rehearsal-small', t('소연습실2 (5~10명 권장)','Small room 2 (5–10 people)')],
   ];
   const jump = [['rental-calendar',t('대관 캘린더','Calendar')],['songyudang',t('송유당','Songyudang')],['practice-rooms',t('연습실','Rehearsal rooms')],['yard',t('야외 놀이마당','Outdoor yard')],['hire-form',t('대관 문의','Enquiry')]];
   return `<div class="stage-page stage-page-hire" data-stage-page>
