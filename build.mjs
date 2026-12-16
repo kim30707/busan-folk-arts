@@ -62,9 +62,8 @@ function publicMeta(c) {
   const id = (key) => ({'@id': site + '#' + key});
   const selectedImage = learning[c.slug]?.hero ?? services[c.slug]?.photo ?? (c.slug === 'visit' ? 'hall' : ['theater','rental'].includes(c.slug) ? 'songyudang' : 'fan-close');
   const graph = [
-    // Both English names in use and the hall's name, so answer engines see one association; the office has yet to confirm
-    // which English name is the official one.
-    { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:[org[1], 'Busan Folk Arts Preservation Association', '부산민속예술관'], url:official, sameAs:[official, connection.youtube, 'https://www.youtube.com/@busanminsok', 'https://www.instagram.com/busanminsok/', 'https://www.facebook.com/pusanfolkart2019'],
+    // Both English names are in use. The office has yet to confirm which is official.
+    { '@type':'PerformingGroup', ...id('association'), name:org[0], alternateName:[org[1], 'Busan Folk Arts Preservation Association'], url:official, sameAs:[...new Set([official, connection.youtube, 'https://www.youtube.com/@busanminsok', 'https://www.instagram.com/busanminsok/', 'https://www.facebook.com/pusanfolkart2019'])],
       foundingDate:'1965', logo:new URL('media/association.png',base).href, image:new URL('media/fan-close.jpg',base).href,
       description:c.t('부산 동래의 국가무형유산 동래야류와 부산시 무형유산 동래학춤·동래지신밟기·동래고무·동래한량춤을 전승하고 공연·체험·초청 공연을 운영하는 단체','Keeps Dongnae Yaryu (national intangible heritage) and four Busan intangible heritage traditions, and presents performances, workshops and invited shows.'),
       knowsAbout:Object.values(arts).flatMap(item => item.name), areaServed:[{'@type':'City',name:c.t('부산광역시','Busan')},{'@type':'Country',name:'KR'}],
@@ -84,6 +83,14 @@ function publicMeta(c) {
     graph.push({'@type':'FAQPage','@id':page+'#faq',inLanguage:c.lang,mainEntity:homeQuestions(c).map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
     graph[3].about = id('association');
     graph[3].mainEntity = id('association');
+  }
+  if (c.slug === 'rental' || c.slug === 'theater') {
+    graph.push({
+      '@type':'PerformingArtsTheater', ...id('songyudang'),
+      name:c.t('송유당', 'Songyudang'), alternateName:c.t('부산민속예술관 송유당', 'Songyudang theatre'),
+      containedInPlace:id('arts-center'), url:canonical(c.lang, 'theater'),
+    });
+    graph[3].about = c.slug === 'rental' ? [id('arts-center'), id('songyudang')] : id('songyudang');
   }
   const modified = modifiedDate(c.slug,c.lang);
   if (modified) graph[3].dateModified = modified;
